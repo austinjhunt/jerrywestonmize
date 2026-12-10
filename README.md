@@ -136,7 +136,7 @@ if ($data['metaData']) {
 
 ...
 
-// begin mods with fallback values 
+// ADD THE ELSE IF CONDITION
 if ($data['description']) {
 	$stripeData['description'] = $data['description'];
 } else if (!empty($data['metaData']['Customer Name'])) {
@@ -149,6 +149,7 @@ if ($customerId) {
 	$stripeData = array_merge($stripeData, ['customer' => $customerId]);
 }
 
+// ADD THE ELSE IF CONDITION
 if (!empty($data['customerData']) && !empty($data['customerData']['email'])) {
 	$stripeData['receipt_email'] = $data['customerData']['email'];
 } else if (!empty($data['metaData']['Customer Email'])) {
