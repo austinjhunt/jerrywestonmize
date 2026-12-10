@@ -261,7 +261,9 @@ class GoogleFontsLocalLoader {
 					'key'    => md5( $query ),
 				),
 				site_url()
-			)
+			),
+			array(),
+			COLIBRI_PAGE_BUILDER_VERSION
 		);
 	}
 

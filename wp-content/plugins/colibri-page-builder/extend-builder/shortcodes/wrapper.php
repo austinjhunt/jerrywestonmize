@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode( 'colibri_wrapper', '\ExtendBuilder\colibri_wrapper' );
 add_shortcode( 'colibri_wrapper_state', '\ExtendBuilder\colibri_wrapper_state' );
 

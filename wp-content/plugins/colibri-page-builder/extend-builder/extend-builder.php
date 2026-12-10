@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function colibri_user_can_customize() {
 	return is_user_logged_in() && current_user_can( 'edit_theme_options' );
 }
@@ -91,9 +95,21 @@ function colibri_editor_add_editor_role() {
 colibri_editor_add_editor_role();
 
 
+/**
+ * Whether the design picked in the theme's notice is the theme's own default design: the theme's
+ * remote_import_slug filter gives it the same import as design 0 ( the standalone and child themes map design 3
+ * to their own slug ). The Customizer settings are then kept, as when the plugin is activated without a design.
+ */
+function colibri_front_page_design_is_theme_default( $front_page_design ) {
+	$default_slug = apply_filters( 'colibri_page_builder/remote_import_slug', false, 0 );
+	$design_slug  = apply_filters( 'colibri_page_builder/remote_import_slug', false, $front_page_design );
+
+	return $default_slug && $design_slug === $default_slug;
+}
+
 function colibri_theme_default_theme_data() {
 	$front_page_design = get_option( 'colibriwp_predesign_front_page_index', 0 );
-	if ( $front_page_design != 0 ) {
+	if ( $front_page_design != 0 && ! colibri_front_page_design_is_theme_default( $front_page_design ) ) {
 		return;
 	}
 
@@ -160,6 +176,7 @@ function get_attachment_id_by_url( $url ) {
 			'post_type'   => 'attachment',
 			'post_status' => 'inherit',
 			'fields'      => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one-off lookup by file name, as core's attachment_url_to_postid().
 			'meta_query'  => array(
 				array(
 					'value'   => $file,

@@ -2,6 +2,9 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_shortcode( 'colibri_blog_posts', '\ExtendBuilder\colibri_blog_posts_shortcode' );
 //phpcs:ignore 	WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
@@ -258,8 +261,8 @@ function colibri_blog_posts_normal_item( $atts ) {
 				if ( $atts['show_title'] === 'true' ) : ?>
                     <div class="colibri_post_title">
                         <a href="<?php the_permalink(); ?>">
-                            <<?php echo $title_type; ?>
-                            > <?php wp_kses_post(the_title()); ?>  </<?php echo $title_type; ?>>
+                            <<?php echo tag_escape( $title_type ); ?>
+                            > <?php wp_kses_post(the_title()); ?>  </<?php echo tag_escape( $title_type ); ?>>
                         </a>
                     </div>
 				<?php endif; ?>

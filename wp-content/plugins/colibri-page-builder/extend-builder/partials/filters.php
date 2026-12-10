@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\ThemeHooks;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function get_templates_style($template, $path = '', $fallback = null ) {
 	$path_base = "global.templates.{$template}.props.descendants";
 	if ( $path ) {

@@ -25,22 +25,40 @@ use WP_Error;
  */
 class Google_Proxy {
 
-	const PRODUCTION_BASE_URL       = 'https://sitekit.withgoogle.com';
-	const STAGING_BASE_URL          = 'https://site-kit-dev.appspot.com';
-	const DEVELOPMENT_BASE_URL      = 'https://site-kit-local.appspot.com';
-	const OAUTH2_SITE_URI           = '/o/oauth2/site/';
-	const OAUTH2_REVOKE_URI         = '/o/oauth2/revoke/';
-	const OAUTH2_TOKEN_URI          = '/o/oauth2/token/';
-	const OAUTH2_AUTH_URI           = '/o/oauth2/auth/';
-	const OAUTH2_DELETE_SITE_URI    = '/o/oauth2/delete-site/';
-	const SETUP_V3_URI              = '/v3/site-management/setup/';
-	const PERMISSIONS_URI           = '/site-management/permissions/';
-	const FEATURES_URI              = '/site-management/features/';
-	const SURVEY_TRIGGER_URI        = '/survey/trigger/';
-	const SURVEY_EVENT_URI          = '/survey/event/';
-	const SUPPORT_LINK_URI          = '/support';
-	const INTENT_URI                = '/intent/%s/';
-	const INTENT_COMPLETE_URI       = '/intent/%s/complete/';
+	const PRODUCTION_BASE_URL      = 'https://sitekit.withgoogle.com';
+	const STAGING_BASE_URL         = 'https://site-kit-dev.appspot.com';
+	const DEVELOPMENT_BASE_URL     = 'https://site-kit-local.appspot.com';
+	const OAUTH2_SITE_URI          = '/o/oauth2/site/';
+	const OAUTH2_REVOKE_URI        = '/o/oauth2/revoke/';
+	const OAUTH2_TOKEN_URI         = '/o/oauth2/token/';
+	const OAUTH2_AUTH_URI          = '/o/oauth2/auth/';
+	const OAUTH2_DELETE_SITE_URI   = '/o/oauth2/delete-site/';
+	const SETUP_V3_URI             = '/v3/site-management/setup/';
+	const PERMISSIONS_URI          = '/site-management/permissions/';
+	const FEATURES_URI             = '/site-management/features/';
+	const SURVEY_TRIGGER_URI       = '/survey/trigger/';
+	const SURVEY_EVENT_URI         = '/survey/event/';
+	const FEEDBACK_URI             = '/feedback/';
+	const SUPPORT_LINK_URI         = '/support';
+	const INTENT_URI               = '/intent/%s/';
+	const INTENT_COMPLETE_URI      = '/intent/%s/complete/';
+	const BENCHMARKING_INSIGHT_URI = '/v1/ai/benchmarking';
+
+	/**
+	 * Endpoint of the conversion insight request.
+	 *
+	 * @since 1.193.0
+	 */
+	const CONVERSION_INSIGHT_URI = '/v1/ai/conversion-insights';
+
+	/**
+	 * Endpoint of an AI operation, with its ID in place of `%s`.
+	 *
+	 * @since 1.192.0
+	 * @since 1.193.0 Renamed from `BENCHMARKING_INSIGHT_OPERATION_URI`.
+	 */
+	const AI_OPERATION_URI = '/v1/ai/operations/%s';
+
 	const ACTION_EXCHANGE_SITE_CODE = 'googlesitekit_proxy_exchange_site_code';
 	const ACTION_SETUP              = 'googlesitekit_proxy_setup';
 	const ACTION_SETUP_START        = 'googlesitekit_proxy_setup_start';
@@ -64,6 +82,9 @@ class Google_Proxy {
 	/**
 	 * Required scopes list.
 	 *
+	 * Only set by setup, when an administrator signs in. Site Kit's service treats a site fields sync
+	 * without scopes as unattended and doesn't let it change the site's URL.
+	 *
 	 * @since 1.68.0
 	 * @var array
 	 */
@@ -82,6 +103,8 @@ class Google_Proxy {
 
 	/**
 	 * Sets required scopes to use when the site is registering at proxy.
+	 *
+	 * Call this only for a sync started by an administrator signing in; see `$required_scopes`.
 	 *
 	 * @since 1.68.0
 	 *
@@ -270,9 +293,11 @@ class Google_Proxy {
 	}
 
 	/**
-	 * Sends a POST request to the Google Proxy server.
+	 * Sends a request to the Google Proxy server.
 	 *
 	 * @since 1.27.0
+	 * @since 1.192.0 Added the `method` argument.
+	 * @since 1.193.0 The error of a failed response carries the response's `code` as `reason`, and its `Retry-After` header as `retryAfter`, when it has them.
 	 *
 	 * @param string      $uri Endpoint to send the request to.
 	 * @param Credentials $credentials Credentials instance.
@@ -286,6 +311,8 @@ class Google_Proxy {
 			'timeout' => isset( $args['timeout'] ) ? $args['timeout'] : 15,
 		);
 
+		$method = isset( $args['method'] ) && 'GET' === $args['method'] ? 'GET' : 'POST';
+
 		if ( $credentials && $credentials instanceof Credentials ) {
 			if ( ! $credentials->has() ) {
 				return new WP_Error(
@@ -295,9 +322,13 @@ class Google_Proxy {
 				);
 			}
 
-			$creds                               = $credentials->get();
-			$request_args['body']['site_id']     = $creds['oauth2_client_id'];
-			$request_args['body']['site_secret'] = $creds['oauth2_client_secret'];
+			$creds                           = $credentials->get();
+			$request_args['body']['site_id'] = $creds['oauth2_client_id'];
+
+			// A GET request sends these values in the URL, so the site secret is only added to POST requests.
+			if ( 'POST' === $method ) {
+				$request_args['body']['site_secret'] = $creds['oauth2_client_secret'];
+			}
 		}
 
 		if ( ! empty( $args['access_token'] ) && is_string( $args['access_token'] ) ) {
@@ -309,13 +340,19 @@ class Google_Proxy {
 			$request_args['blocking'] = false;
 		}
 
-		if ( ! empty( $args['json_request'] ) ) {
+		$url = $this->url( $uri );
+
+		if ( 'GET' === $method ) {
+			$url = add_query_arg( urlencode_deep( $request_args['body'] ), $url );
+			unset( $request_args['body'] );
+		} elseif ( ! empty( $args['json_request'] ) ) {
 			$request_args['headers']['Content-Type'] = 'application/json';
 			$request_args['body']                    = wp_json_encode( $request_args['body'] );
 		}
 
-		$url      = $this->url( $uri );
-		$response = wp_remote_post( $url, $request_args );
+		$request_args['method'] = $method;
+		$response               = wp_remote_request( $url, $request_args );
+
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
@@ -324,20 +361,7 @@ class Google_Proxy {
 		$body = wp_remote_retrieve_body( $response );
 		$body = json_decode( $body, true );
 		if ( $code < 200 || 299 < $code ) {
-			$message    = '';
-			$error_code = 'request_failed';
-
-			if ( is_array( $body ) ) {
-				if ( ! empty( $body['error'] ) ) {
-					$message = $body['error'];
-				}
-
-				if ( ! empty( $body['error_code'] ) ) {
-					$error_code = $body['error_code'];
-				}
-			}
-
-			return new WP_Error( $error_code, $message, array( 'status' => $code ) );
+			return $this->get_response_error( $response, $code, $body );
 		}
 
 		if ( ! empty( $args['return'] ) && 'response' === $args['return'] ) {
@@ -353,6 +377,50 @@ class Google_Proxy {
 		}
 
 		return $body;
+	}
+
+	/**
+	 * Gets the error of a response with a status other than 2xx.
+	 *
+	 * The error has the response's `error` as its message and its `error_code`
+	 * as its code, or `request_failed` without one. Its data has the status,
+	 * and also the response's `code` as `reason` and its `Retry-After` header
+	 * as `retryAfter` when the response has them: the service's newer
+	 * endpoints name an error with a machine-readable `code`, which a client
+	 * matches on rather than on the message.
+	 *
+	 * @since 1.193.0
+	 *
+	 * @param array      $response The response.
+	 * @param int        $code     The response's status.
+	 * @param mixed|null $body     The response's decoded body.
+	 * @return WP_Error The error.
+	 */
+	private function get_response_error( $response, $code, $body ) {
+		$message    = '';
+		$error_code = 'request_failed';
+		$error_data = array( 'status' => $code );
+
+		if ( is_array( $body ) ) {
+			if ( ! empty( $body['error'] ) ) {
+				$message = $body['error'];
+			}
+
+			if ( ! empty( $body['error_code'] ) ) {
+				$error_code = $body['error_code'];
+			}
+
+			if ( ! empty( $body['code'] ) && is_string( $body['code'] ) ) {
+				$error_data['reason'] = $body['code'];
+			}
+		}
+
+		$retry_after = wp_remote_retrieve_header( $response, 'retry-after' );
+		if ( is_numeric( $retry_after ) ) {
+			$error_data['retryAfter'] = (int) $retry_after;
+		}
+
+		return new WP_Error( $error_code, $message, $error_data );
 	}
 
 	/**
@@ -529,6 +597,7 @@ class Google_Proxy {
 	 * Sends site fields to the proxy.
 	 *
 	 * @since 1.68.0
+	 * @since 1.192.0 Includes the `state` value that the proxy returns on every `oauth2callback` redirect.
 	 *
 	 * @param Credentials $credentials Credentials instance.
 	 * @param string      $mode        Sync mode.
@@ -547,6 +616,8 @@ class Google_Proxy {
 					$this->get_metadata_fields(),
 					array(
 						'scope' => implode( ' ', $this->required_scopes ),
+						// Binds the authorization the proxy starts to the current user, like `OAuth_Client::get_authentication_url()`.
+						'state' => wp_create_nonce( OAuth_Client::STATE_NONCE_ACTION ),
 					)
 				),
 			)
@@ -612,7 +683,7 @@ class Google_Proxy {
 	 * @since 1.167.0 Added `amp_mode` to request.
 	 *
 	 * @param Credentials $credentials Credentials instance.
-	 * @return array|WP_Error Response of the wp_remote_post request.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
 	 */
 	public function get_features( Credentials $credentials ) {
 		global $wp_version;
@@ -689,7 +760,7 @@ class Google_Proxy {
 	 * @param Credentials $credentials  Credentials instance.
 	 * @param string      $access_token Access token.
 	 * @param string      $trigger_id   Token ID.
-	 * @return array|WP_Error Response of the wp_remote_post request.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
 	 */
 	public function send_survey_trigger( Credentials $credentials, $access_token, $trigger_id ) {
 		return $this->request(
@@ -717,7 +788,7 @@ class Google_Proxy {
 	 * @param string          $access_token Access token.
 	 * @param array|\stdClass $session      Session object.
 	 * @param array|\stdClass $event        Event object.
-	 * @return array|WP_Error Response of the wp_remote_post request.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
 	 */
 	public function send_survey_event( Credentials $credentials, $access_token, $session, $event ) {
 		return $this->request(
@@ -730,6 +801,108 @@ class Google_Proxy {
 					'session' => $session,
 					'event'   => $event,
 				),
+			)
+		);
+	}
+
+	/**
+	 * Sends feedback to the proxy.
+	 *
+	 * @since 1.192.0
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param array       $feedback     Feedback data, with `namespace`, `group`, `key`, and `value` keys.
+	 * @return array|WP_Error Decoded JSON body of the proxy's response, or WP_Error on failure.
+	 */
+	public function send_feedback( Credentials $credentials, $access_token, array $feedback ) {
+		return $this->request(
+			self::FEEDBACK_URI,
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'json_request' => true,
+				'body'         => array_merge(
+					$feedback,
+					array(
+						'language'       => get_user_locale(),
+						'plugin_version' => GOOGLESITEKIT_VERSION,
+					)
+				),
+			)
+		);
+	}
+
+	/**
+	 * Sends a benchmarking insight request to the proxy.
+	 *
+	 * @since 1.192.0
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param array       $payload      Benchmarking insight request payload.
+	 * @param string      $language_tag Language tag for the generated insight, such as `de-DE`.
+	 * @return array|WP_Error Operation, or generated insight when the proxy returns it from its cache, or WP_Error on failure.
+	 */
+	public function send_benchmarking_insight_request( Credentials $credentials, $access_token, array $payload, $language_tag ) {
+		return $this->request(
+			add_query_arg( 'hl', $language_tag, self::BENCHMARKING_INSIGHT_URI ),
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'json_request' => true,
+				'body'         => array_merge( $payload, array( 'async' => true ) ),
+			)
+		);
+	}
+
+	/**
+	 * Sends a conversion insight request to the proxy.
+	 *
+	 * The request names the plugin release in its `User-Agent` header, so the
+	 * service can tie each request to the release that computed it.
+	 *
+	 * @since 1.193.0
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param array       $payload      Conversion insight request payload.
+	 * @param string      $language_tag Language tag for the generated insight, such as `de-DE`.
+	 * @return array|WP_Error Operation, or generated insight when the proxy returns it from its cache, or WP_Error on failure.
+	 */
+	public function send_conversion_insight_request( Credentials $credentials, $access_token, array $payload, $language_tag ) {
+		return $this->request(
+			add_query_arg( 'hl', $language_tag, self::CONVERSION_INSIGHT_URI ),
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'json_request' => true,
+				'headers'      => array(
+					'User-Agent' => self::get_application_name(),
+				),
+				'body'         => array_merge( $payload, array( 'async' => true ) ),
+			)
+		);
+	}
+
+	/**
+	 * Gets an AI operation from the proxy.
+	 *
+	 * @since 1.192.0
+	 * @since 1.193.0 Renamed from `get_benchmarking_insight_operation()`.
+	 *
+	 * @param Credentials $credentials  Credentials instance.
+	 * @param string      $access_token Access token.
+	 * @param string      $operation_id Operation ID.
+	 * @return array|WP_Error Operation, or WP_Error on failure.
+	 */
+	public function get_ai_operation( Credentials $credentials, $access_token, $operation_id ) {
+		return $this->request(
+			sprintf( self::AI_OPERATION_URI, rawurlencode( $operation_id ) ),
+			$credentials,
+			array(
+				'access_token' => $access_token,
+				'method'       => 'GET',
 			)
 		);
 	}

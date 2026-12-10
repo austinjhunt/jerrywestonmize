@@ -2,6 +2,10 @@
 
 use ExtendBuilder\PostData;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action( 'jetpack_copy_post', function ( $source_post, $target_post_id, $update_results ) {
 	/** @var WP_Post $source_post */
 

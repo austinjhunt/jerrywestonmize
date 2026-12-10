@@ -94,15 +94,61 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
     /**
      * Capture an approved PayPal order (called after the buyer approves).
      *
+     * The order amount and currency are checked against the expected amount before capturing,
+     * and the capture itself must be COMPLETED for the expected amount. Any other outcome is
+     * returned as an unsuccessful response, so the payment is never recorded as paid.
+     *
      * @param array $data
      *
-     * @return PayPalResponse
      * @throws Exception
      */
-    public function complete($data)
+    public function complete($data): PayPalResponse
     {
+        $orderId  = isset($data['transactionReference']) ? (string)$data['transactionReference'] : '';
+        $currency = (string)$this->settingsService->getCategorySettings('payments')['currency'];
+        $expected = isset($data['amount']) && is_numeric($data['amount']) ? (float)$data['amount'] : null;
+
+        if ($expected === null || $expected <= 0) {
+            return $this->rejectCapture($orderId, 'Expected payment amount is missing');
+        }
+
+        if ($orderId === '') {
+            return $this->rejectCapture($orderId, 'PayPal order id is missing');
+        }
+
         try {
-            $response = $this->getClient()->captureOrder($data['transactionReference']);
+            $order = $this->getClient()->getOrder($orderId);
+        } catch (Exception $e) {
+            $this->logger->error(
+                'PayPal order lookup failed',
+                ['gateway' => 'paypal', 'exception' => $e]
+            );
+
+            throw $e;
+        }
+
+        $orderResponse = new PayPalResponse($order);
+
+        if (!$orderResponse->isSuccessful()) {
+            $this->logger->error(
+                'PayPal order lookup failed',
+                ['gateway' => 'paypal', 'message' => $orderResponse->getMessage()]
+            );
+
+            return $orderResponse;
+        }
+
+        $units = !empty($order['purchase_units']) && is_array($order['purchase_units']) ? $order['purchase_units'] : [];
+
+        if (
+            count($units) !== 1 ||
+            !$this->isExpectedAmount(!empty($units[0]['amount']) ? $units[0]['amount'] : [], $expected, $currency)
+        ) {
+            return $this->rejectCapture($orderId, 'Order amount does not match the booking amount');
+        }
+
+        try {
+            $response = $this->getClient()->captureOrder($orderId);
         } catch (Exception $e) {
             $this->logger->error(
                 'PayPal order capture failed',
@@ -122,9 +168,62 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
                     'message' => $payPalResponse->getMessage(),
                 ]
             );
+
+            return $payPalResponse;
+        }
+
+        $captures = !empty($response['purchase_units'][0]['payments']['captures']) &&
+            is_array($response['purchase_units'][0]['payments']['captures'])
+            ? $response['purchase_units'][0]['payments']['captures']
+            : [];
+
+        if (count($captures) !== 1) {
+            return $this->rejectCapture($orderId, 'Unexpected number of captures');
+        }
+
+        $captureStatus = !empty($captures[0]['status']) ? (string)$captures[0]['status'] : '';
+
+        if ($captureStatus !== 'COMPLETED') {
+            // PENDING captures may still settle later, DECLINED/FAILED never will; neither is paid now.
+            return $this->rejectCapture($orderId, 'Capture status is ' . ($captureStatus ?: 'unknown'));
+        }
+
+        if (!$this->isExpectedAmount(!empty($captures[0]['amount']) ? $captures[0]['amount'] : [], $expected, $currency)) {
+            return $this->rejectCapture($orderId, 'Captured amount does not match the booking amount');
         }
 
         return $payPalResponse;
+    }
+
+    /**
+     * Whether a PayPal amount object ({currency_code, value}) equals the expected amount and currency.
+     *
+     * @param array<string, mixed> $amount
+     */
+    private function isExpectedAmount(array $amount, float $expected, string $currency): bool
+    {
+        if (!isset($amount['value'], $amount['currency_code']) || !is_numeric($amount['value'])) {
+            return false;
+        }
+
+        // Same formatting as PayPalClient::createOrder, so the order we created always matches.
+        return strtoupper((string)$amount['currency_code']) === strtoupper($currency) &&
+            PayPalClient::formatAmount((float)$amount['value'], $currency) === PayPalClient::formatAmount($expected, $currency);
+    }
+
+    /**
+     * Log a rejected capture and return an unsuccessful response for it.
+     */
+    private function rejectCapture(string $orderId, string $reason): PayPalResponse
+    {
+        $this->logger->error(
+            'PayPal payment rejected',
+            ['gateway' => 'paypal', 'orderId' => $orderId, 'reason' => $reason]
+        );
+
+        return new PayPalResponse(
+            ['_http_code' => 422, 'id' => $orderId, 'message' => 'PayPal payment could not be verified']
+        );
     }
 
     /**
@@ -132,10 +231,9 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
      *
      * @param array $data
      *
-     * @return array
      * @throws Exception
      */
-    public function getPaymentLink($data)
+    public function getPaymentLink($data): array
     {
         $transfers = [];
 
@@ -145,7 +243,7 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
             $approveUrl = $response->getRedirectUrl();
 
             if ($approveUrl) {
-                return ['link' => $approveUrl, 'status' => 200];
+                return ['link' => $approveUrl, 'status' => 200, 'orderId' => $response->getTransactionReference()];
             }
         }
 
@@ -157,10 +255,9 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
      *
      * @param array $data
      *
-     * @return array
      * @throws Exception
      */
-    public function refund($data)
+    public function refund($data): array
     {
         $payment = $this->getTransaction($data['id']);
 
@@ -173,7 +270,11 @@ class PayPalService extends AbstractPaymentService implements PaymentServiceInte
                 return ['error' => 'No capture found for this PayPal order'];
             }
 
-            $currency   = $this->settingsService->getCategorySettings('payments')['currency'];
+            // A refund must be in the currency of the capture, which may differ from the current setting.
+            $currency = !empty($payment['purchase_units'][0]['payments']['captures'][0]['amount']['currency_code'])
+                ? (string)$payment['purchase_units'][0]['payments']['captures'][0]['amount']['currency_code']
+                : (string)$this->settingsService->getCategorySettings('payments')['currency'];
+
             $refundData = ['currency' => $currency];
 
             if (!empty($data['amount'])) {

@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp_colibri_v1_newsletter_get_default_shortcode()
 {
     if(!colibri_user_can_customize()) {

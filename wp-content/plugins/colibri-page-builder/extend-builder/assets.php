@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function isDev()
 {
     return defined('EXTEND_BUILDER_DEBUG');
@@ -84,7 +88,7 @@ function registerBuilderAssets()
     $ver = version();
 
     if (!isDev()) {
-        wp_enqueue_script('h-vendor', builderUrl("vendor.js", "js"), array(), $ver);
+        wp_enqueue_script('h-vendor', builderUrl("vendor.js", "js"), array(), $ver, false);
     }
 }
 
@@ -116,7 +120,7 @@ function enqueue_assets($assets, $ver)
         $src = assetUrl($asset['src']);
 
         if ($type == "js") {
-            wp_enqueue_script($handle, $src, $deps, $ver);
+            wp_enqueue_script($handle, $src, $deps, $ver, false);
         } else {
             wp_enqueue_style($handle, $src, $deps, $ver);
         }
@@ -361,5 +365,5 @@ add_action(
 );
 
 add_action('admin_enqueue_scripts', function() {
-    wp_enqueue_style( 'colibri_admin_pages_css', assetUrl('css/adminpages.css') );
+    wp_enqueue_style( 'colibri_admin_pages_css', assetUrl('css/adminpages.css'), array(), version() );
 });

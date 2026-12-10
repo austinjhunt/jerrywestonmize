@@ -304,7 +304,7 @@ class Export {
         //phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
 		$value = var_export( $data, true );
 		$result
-		       = '<?php namespace ExtendBuilder; load_file_value(\'' . $key
+		       = '<?php namespace ExtendBuilder; if ( ! defined( \'ABSPATH\' ) ) { exit; } load_file_value(\'' . $key
 		         . '\', ' . $value . ');';
 
 		return $result;
@@ -381,7 +381,7 @@ class Export {
 		);
 
 		$result
-			= '<?php namespace ExtendBuilder; load_file_value(\'theme_default\', '
+			= '<?php namespace ExtendBuilder; if ( ! defined( \'ABSPATH\' ) ) { exit; } load_file_value(\'theme_default\', '
             //phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
 			  . var_export( $export, true ) . ');';
 

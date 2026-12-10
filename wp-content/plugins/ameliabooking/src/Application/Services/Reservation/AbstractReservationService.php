@@ -10,6 +10,7 @@ use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
 use AmeliaBooking\Application\Services\Booking\EventApplicationService;
 use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicationService;
 use AmeliaBooking\Application\Services\Helper\HelperService;
+use AmeliaBooking\Application\Services\Invoice\InvoiceAmountService;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
 use AmeliaBooking\Application\Services\User\CustomerApplicationService;
 use AmeliaBooking\Domain\Common\Exceptions\BookingCancellationException;
@@ -268,7 +269,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @throws QueryExecutionException
      * @throws Exception
      */
-    public function processRequest($data, $reservation, $save, $paymentVerified = false)
+    public function processRequest($data, $reservation, $save, $paymentVerified = false): CommandResult
     {
         $result = new CommandResult();
 
@@ -333,72 +334,41 @@ abstract class AbstractReservationService implements ReservationServiceInterface
         /** @var SettingsService $settingsService */
         $settingsService = $this->container->get('domain.settings.service');
 
-        if (
-            !empty($data['ivy'])
-            && $settingsService->isFeatureEnabled('ivy')
-            && PluginInstaller::isPluginActive('ivyforms')
-        ) {
-            $entryId = null;
+        // A gateway that only reserves the booking here has not been paid yet - a Stripe PaymentIntent is created
+        // again each time the customer returns to Stripe - so its entry is saved once the payment is confirmed
+        // (see PaymentApplicationService::updateAppointmentAndCache), not for every reservation that is released
+        if ($save && !empty($data['ivy']) && !$this->isDeferredPaymentGateway($data['payment'])) {
+            $bookingIds = [];
 
-            try {
-                $ivyFormsData = IvyFormsService::addFormEntry($data['ivy']);
+            $packageCustomerId = null;
 
-                $entryId = $ivyFormsData['data']['data']['entry']['id'] ?? null;
-            } catch (Exception $e) {
-            }
+            if ($type === Entities::PACKAGE) {
+                /** @var PackageCustomerService $packageCustomerService */
+                foreach ($reservation->getPackageCustomerServices()->getItems() as $packageCustomerService) {
+                    $packageCustomerId = $packageCustomerService->getPackageCustomer()->getId()->getValue();
 
-            if (!empty($entryId)) {
-                switch ($type) {
-                    case (Entities::APPOINTMENT):
-                    case (Entities::EVENT):
-                        /** @var CustomerBookingRepository $customerBookingRepository */
-                        $customerBookingRepository = $this->container->get('domain.booking.customerBooking.repository');
+                    break;
+                }
+            } else {
+                $bookingIds[] = $reservation->getBooking()->getId()->getValue();
 
-                        $customerBookingRepository->updateFieldById(
-                            $reservation->getBooking()->getId()->getValue(),
-                            $entryId,
-                            'ivyEntryId'
-                        );
-
-                        /** @var Reservation $recurringReservation */
-                        foreach ($reservation->getRecurring()->getItems() as $recurringReservation) {
-                            $customerBookingRepository->updateFieldById(
-                                $recurringReservation->getBooking()->getId()->getValue(),
-                                $entryId,
-                                'ivyEntryId'
-                            );
-                        }
-
-                        break;
-
-                    case (Entities::PACKAGE):
-                        /** @var PackageCustomerRepository $packageCustomerRepository */
-                        $packageCustomerRepository = $this->container->get('domain.bookable.packageCustomer.repository');
-
-                        /** @var PackageCustomerService $packageCustomerService */
-                        foreach ($reservation->getPackageCustomerServices()->getItems() as $packageCustomerService) {
-                            $packageCustomerId = $packageCustomerService->getPackageCustomer()->getId()->getValue();
-
-                            $packageCustomerRepository->updateFieldById(
-                                $packageCustomerId,
-                                $entryId,
-                                'ivyEntryId'
-                            );
-
-                            break;
-                        }
-
-                        break;
+                /** @var Reservation $recurringReservation */
+                foreach ($reservation->getRecurring()->getItems() as $recurringReservation) {
+                    $bookingIds[] = $recurringReservation->getBooking()->getId()->getValue();
                 }
             }
+
+            $this->addIvyFormsEntry($data['ivy'], $type, $bookingIds, $packageCustomerId);
         }
 
-        // Mollie and Barion only reserve the booking here, so their payment callback subscribes the customer instead
+        // Mollie, Barion and Razorpay only reserve the booking here - the customer has not paid yet when this
+        // runs, so their payment callback subscribes the customer instead (see
+        // PaymentApplicationService::updateAppointmentAndCache)
         if (
             $save &&
             !in_array(
                 isset($data['payment']['gateway']) ? $data['payment']['gateway'] : null,
-                [PaymentType::MOLLIE, PaymentType::BARION],
+                [PaymentType::MOLLIE, PaymentType::BARION, PaymentType::RAZORPAY],
                 true
             ) &&
             $settingsService->isFeatureEnabled('mailchimp') &&
@@ -624,6 +594,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
         }
 
         $newUserId = null;
+        $isNewCustomer = false;
 
         /** @var UserRepository $userRepository */
         $userRepository = $this->container->get('domain.users.repository');
@@ -653,7 +624,8 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                 $appointmentData['bookings'][0]['customer'],
                 $result,
                 true,
-                $save
+                $save,
+                $this->getType()
             );
 
             if ($user && $user->getTranslations()) {
@@ -663,6 +635,10 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             if ($result->getResult() === CommandResult::RESULT_ERROR) {
                 return;
             }
+
+            /** @var Id|null $matchedUserId */
+            $matchedUserId = $user->getId();
+            $isNewCustomer = $matchedUserId === null;
 
             if ($save && !$user->getId()) {
                 if (!($newUserId = $userRepository->add($user))) {
@@ -729,9 +705,22 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             }
         }
 
+        $resolvedCustomerId = !empty($appointmentData['bookings'][0]['customer']['id'])
+            ? (int)$appointmentData['bookings'][0]['customer']['id']
+            : null;
+
+        /** @var BookingApplicationService $bookingAS */
+        $bookingAS = $this->container->get('application.booking.booking.service');
+
+        $canWriteCustomerProfile =
+            $isNewCustomer ||
+            $resolvedCustomerId === null ||
+            $bookingAS->canUseExistingCustomerData($resolvedCustomerId, $this->getType());
+
         $customerCustomFields = null;
 
         if (
+            $canWriteCustomerProfile &&
             !empty($appointmentData['bookings'][0]['customer']) &&
             !empty($appointmentData['bookings'][0]['customer']['customFields'])
         ) {
@@ -787,12 +776,26 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             return;
         }
 
-        if ($save && $customerCustomFields !== null && isset($appointmentData['bookings'][0]['customer']['id'])) {
+        if (
+            $save &&
+            $canWriteCustomerProfile &&
+            $customerCustomFields !== null &&
+            isset($appointmentData['bookings'][0]['customer']['id'])
+        ) {
             $userRepository->updateFieldById(
                 $appointmentData['bookings'][0]['customer']['id'],
                 json_encode($customerCustomFields),
                 'customFields'
             );
+        }
+
+        $customerId = $appointmentData['bookings'][0]['customer']['id'] ?? null;
+        $birthday   = $this->normalizeCustomerBirthday(
+            $appointmentData['bookings'][0]['customer']['birthday'] ?? null
+        );
+
+        if ($save && $canWriteCustomerProfile && $customerId && $birthday !== '') {
+            $userRepository->updateFieldById($customerId, $birthday, 'birthday');
         }
 
         $reservation->setLocale(new Label(isset($appointmentData['locale']) ? $appointmentData['locale'] : ''));
@@ -807,7 +810,12 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             $reservation->setUploadedCustomerCustomFieldFilesInfo($appointmentData['uploadedCustomerCustomFieldFilesInfo']);
         }
 
-        if ($save && $customerCustomFields && isset($appointmentData['bookings'][0]['customer']['id'])) {
+        if (
+            $save &&
+            $canWriteCustomerProfile &&
+            $customerCustomFields &&
+            isset($appointmentData['bookings'][0]['customer']['id'])
+        ) {
             $userRepository->updateFieldById(
                 $appointmentData['bookings'][0]['customer']['id'],
                 json_encode($customerCustomFields),
@@ -885,6 +893,10 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                 break;
         }
 
+        /** @var BooleanValueObject|null $isNewUser */
+        $isNewUser = $reservation->isNewUser();
+        $isNewUserFlag = $isNewUser ? (bool)$isNewUser->getValue() : false;
+
         if (!$reservation->getBooking() && $reservation->getPackageReservations()->length() === 0) {
             $result->setResult(CommandResult::RESULT_SUCCESS);
             $result->setMessage('Successfully added booking');
@@ -906,6 +918,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                     'isPackageAppointment'     => true,
                     'package'                  => [],
                     'isCart'                   => $isCart,
+                    'isNewUser'                => $isNewUserFlag,
                     'recurring'                => [],
                     'bookable'                 => $reservation->getBookable()->toArray(),
                     'paymentId'                => $payment->getId()->getValue(),
@@ -999,6 +1012,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                         $payment->getPackageCustomerId()->getValue() : null,
                     'payment'   => $payment ? $payment->toArray() : null,
                     'isCart'    => $isCart,
+                    'isNewUser' => $isNewUserFlag,
                     'packageCustomerToken' => $reservation->getPackageCustomer() && $reservation->getPackageCustomer()->getToken()
                         ? $reservation->getPackageCustomer()->getToken()->getValue() : null,
                 ]
@@ -1054,19 +1068,20 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @param Tax   $tax
      * @param float $amount
      *
-     * @return float|string
+     * @return float
      */
-    protected function getTaxAmount($tax, $amount)
+    protected function getTaxAmount($tax, $amount): float
     {
         switch ($tax->getType()->getValue()) {
             case (AmountType::PERCENTAGE):
                 return round($amount / 100 * (float)$tax->getAmount()->getValue(), 4);
 
             case (AmountType::FIXED):
-                return $tax->getAmount()->getValue();
+                // A fully discounted amount carries no fixed tax
+                return round((float)$amount, 2) > 0 ? (float)$tax->getAmount()->getValue() : 0.0;
         }
 
-        return 0;
+        return 0.0;
     }
 
     /**
@@ -1091,6 +1106,18 @@ abstract class AbstractReservationService implements ReservationServiceInterface
     }
 
     /**
+     * Coupons loaded from the database have an id. One built from request data does not and must not discount the price.
+     */
+    protected function getPersistedCoupon(?Coupon $coupon): ?Coupon
+    {
+        if (!$coupon || !$coupon->getId()) {
+            return null;
+        }
+
+        return $coupon;
+    }
+
+    /**
      * @param Coupon $coupon
      * @param float  $amount
      *
@@ -1109,7 +1136,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      *
      * @return array
      */
-    abstract public function getPaymentAmount($booking, $bookable, $invoice = false);
+    abstract public function getPaymentAmount($booking, $bookable, $invoice = false): array;
 
     /** @noinspection MoreThanThreeArgumentsInspection */
     /**
@@ -1169,7 +1196,9 @@ abstract class AbstractReservationService implements ReservationServiceInterface
         }
 
         if (!empty($paymentData['deposit'])) {
-            $paymentStatus = PaymentStatus::PARTIALLY_PAID;
+            // a deposit of 0 collects nothing, so there is no partial payment yet - the whole
+            // amount is still due and the payment stays pending
+            $paymentStatus = $amount > 0 ? PaymentStatus::PARTIALLY_PAID : PaymentStatus::PENDING;
         }
 
         if (
@@ -1184,7 +1213,8 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                 'customerBookingId' => $bookingId,
                 'packageCustomerId' => $packageCustomerId,
                 'amount'            => $paymentAmount,
-                'status'            => $amount > 0 ? $paymentStatus : PaymentStatus::PAID,
+                'status'            => $amount > 0 || !empty($paymentData['deposit']) ?
+                    $paymentStatus : PaymentStatus::PAID,
                 'gateway'           => $paymentData['gateway'],
                 'dateTime'          => ($paymentData['gateway'] === PaymentType::ON_SITE) ?
                     $dateTime->format('Y-m-d H:i:s') : DateTimeService::getNowDateTimeObject()->format('Y-m-d H:i:s'),
@@ -1261,6 +1291,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @param array  $customerData
      * @param int    $paymentId
      * @param int    $packageCustomerId
+     * @param bool|null $notifyCustomer "Notify the customer(s)" of a package booking made from the admin panel
      *
      * @return CommandResult
      *
@@ -1278,8 +1309,9 @@ abstract class AbstractReservationService implements ReservationServiceInterface
         $paymentId,
         $packageCustomerId,
         $isPackageAppointment,
-        $packageBookingFromBackend
-    ) {
+        $packageBookingFromBackend,
+        $notifyCustomer = null
+    ): CommandResult {
         $result = new CommandResult();
 
         /** @var ReservationServiceInterface $reservationService */
@@ -1356,7 +1388,8 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                     'paymentId'                         => $paymentId,
                     'packageCustomerId'                 => $packageCustomerId,
                     'isPackageAppointment'              => $isPackageAppointment,
-                    'packageBookingFromBackend'         => $packageBookingFromBackend
+                    'packageBookingFromBackend'         => $packageBookingFromBackend,
+                    'notifyCustomer'                    => $notifyCustomer,
                 ],
                 [
                     'customer'  => $customerData,
@@ -1379,7 +1412,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @throws QueryExecutionException
      * @throws NotFoundException
      */
-    public function runPostBookingActions($result)
+    public function runPostBookingActions($result): void
     {
         if ($result->getResult() === CommandResult::RESULT_SUCCESS) {
             $recurring = [];
@@ -1462,7 +1495,8 @@ abstract class AbstractReservationService implements ReservationServiceInterface
                 !empty($result->getData()['isPackageAppointment']) ?
                     $result->getData()['isPackageAppointment'] : null,
                 !empty($result->getData()['packageBookingFromBackend']) ?
-                    $result->getData()['packageBookingFromBackend'] : null
+                    $result->getData()['packageBookingFromBackend'] : null,
+                $result->getData()['notifyCustomer'] ?? null
             );
 
 
@@ -1624,8 +1658,12 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      */
     public function applyDeposit($bookable, $applyDeposit)
     {
-        $depositPaymentEnabled = $bookable->getDeposit() &&
-                                 $bookable->getDeposit()->getValue() > 0 &&
+        // an enabled deposit type of 0 - or with no amount set at all - is still a deposit booking:
+        // there is simply nothing to prepay, so its whole amount is left to be paid later and none
+        // of it may be charged upfront. This is the same reading the booking form applies (see
+        // hasZeroDeposit in v3), and the two have to agree or the customer is charged what the
+        // form did not ask for
+        $depositPaymentEnabled = $bookable->getDepositPayment() &&
                                  $bookable->getDepositPayment()->getValue() !== DepositType::DISABLED;
 
         $fullPaymentEnabled =
@@ -1634,6 +1672,37 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             $bookable->getFullPayment()->getValue();
 
         return $applyDeposit ? $depositPaymentEnabled : $depositPaymentEnabled && !$fullPaymentEnabled;
+    }
+
+    /**
+     * @param mixed $birthday
+     *
+     * @return string
+     */
+    protected function normalizeCustomerBirthday($birthday): string
+    {
+        if ($birthday instanceof \DateTime) {
+            $birthday = $birthday->format('Y-m-d');
+        } elseif (is_array($birthday) && !empty($birthday['date'])) {
+            $birthday = explode(' ', $birthday['date'])[0];
+        }
+
+        if (!is_string($birthday) || $birthday === '') {
+            return '';
+        }
+
+        $birthday     = substr($birthday, 0, 10);
+        $birthdayDate = \DateTime::createFromFormat('Y-m-d', $birthday);
+
+        if (
+            !$birthdayDate instanceof \DateTime ||
+            $birthdayDate->format('Y-m-d') !== $birthday ||
+            $birthdayDate >= new \DateTime('tomorrow')
+        ) {
+            return '';
+        }
+
+        return $birthday;
     }
 
     /**
@@ -1665,7 +1734,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @return array
      * @throws InvalidArgumentException
      */
-    protected function getCommonPaymentSummary($booking, $bookable, $data, $invoices)
+    protected function getCommonPaymentSummary($booking, $bookable, $data, $invoices): array
     {
         $paymentAmountData = $this->getPaymentAmount($booking, $bookable, true);
 
@@ -1715,6 +1784,22 @@ abstract class AbstractReservationService implements ReservationServiceInterface
             $result['wcDiscount'] += $item['wcDiscount'];
         }
 
+        // Finance (Transactions and Invoices) prints these row by row: round them as the invoice does, so
+        // that they add up to the amount charged (99.99 with 20% included less 10% is 83.33 - 8.33 + 14.99)
+        /** @var InvoiceAmountService $invoiceAmountService */
+        $invoiceAmountService = $this->container->get('application.invoice.amount.service');
+
+        $rounded = $invoiceAmountService->getSummary(
+            (float)$result['subtotal'],
+            (float)$result['discount'],
+            (float)$result['tax']
+        );
+
+        $result['bookable'] = $rounded['subtotal'] - round($result['subtotal'] - $result['bookable'], 2);
+        $result['subtotal'] = $rounded['subtotal'];
+        $result['discount'] = $rounded['discount'];
+        $result['tax']      = $rounded['tax'];
+
         return $result;
     }
 
@@ -1724,7 +1809,7 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      * @return void
      * @throws QueryExecutionException
      */
-    abstract public function manageTaxes(&$data);
+    abstract public function manageTaxes(&$data): void;
 
     /**
      * @param int $bookingId
@@ -1733,6 +1818,61 @@ abstract class AbstractReservationService implements ReservationServiceInterface
      *
      */
     abstract public function deleteBooking($bookingId);
+
+    /**
+     * @param array    $ivyData
+     * @param string   $type
+     * @param int[]    $bookingIds
+     * @param int|null $packageCustomerId
+     *
+     * @return void
+     * @throws QueryExecutionException
+     */
+    public function addIvyFormsEntry(array $ivyData, string $type, array $bookingIds, ?int $packageCustomerId): void
+    {
+        /** @var SettingsService $settingsService */
+        $settingsService = $this->container->get('domain.settings.service');
+
+        if (!$settingsService->isFeatureEnabled('ivy') || !PluginInstaller::isPluginActive('ivyforms')) {
+            return;
+        }
+
+        $entryId = null;
+
+        try {
+            $ivyFormsData = IvyFormsService::addFormEntry($ivyData);
+
+            $entryId = $ivyFormsData['data']['data']['entry']['id'] ?? null;
+        } catch (Exception $e) {
+        }
+
+        if (empty($entryId)) {
+            return;
+        }
+
+        switch ($type) {
+            case (Entities::APPOINTMENT):
+            case (Entities::EVENT):
+                /** @var CustomerBookingRepository $customerBookingRepository */
+                $customerBookingRepository = $this->container->get('domain.booking.customerBooking.repository');
+
+                foreach ($bookingIds as $bookingId) {
+                    $customerBookingRepository->updateFieldById($bookingId, $entryId, 'ivyEntryId');
+                }
+
+                break;
+
+            case (Entities::PACKAGE):
+                if ($packageCustomerId) {
+                    /** @var PackageCustomerRepository $packageCustomerRepository */
+                    $packageCustomerRepository = $this->container->get('domain.bookable.packageCustomer.repository');
+
+                    $packageCustomerRepository->updateFieldById($packageCustomerId, $entryId, 'ivyEntryId');
+                }
+
+                break;
+        }
+    }
 
     /**
      * @param array $paymentData
@@ -1764,5 +1904,57 @@ abstract class AbstractReservationService implements ReservationServiceInterface
         $bookingRepository = $this->container->get('domain.booking.customerBooking.repository');
 
         return $bookingRepository->getById((int)$bookingId);
+    }
+
+    /**
+     * @param Reservation $reservation
+     *
+     * @return array
+     */
+    abstract public function getReservationPaymentSummary($reservation): array;
+
+    /**
+     * @param CustomerBooking  $booking
+     * @param AbstractBookable $bookable
+     *
+     * @return array
+     * @throws QueryExecutionException
+     * @throws InvalidArgumentException
+     */
+    protected function getCommonBookingPaymentSummary($booking, $bookable): array
+    {
+        $amountData = $this->getPaymentAmount($booking, $bookable, true);
+
+        /** @var PaymentApplicationService $paymentAS */
+        $paymentAS = $this->container->get('application.payment.service');
+
+        $wcTax = 0;
+        $wcDiscount = 0;
+        $paid = 0;
+
+        /** @var Payment $payment */
+        foreach ($booking->getPayments()->getItems() as $payment) {
+            if ($payment->getStatus()->getValue() === 'paid' || $payment->getStatus()->getValue() === 'partiallyPaid') {
+                $paid += $payment->getAmount()->getValue();
+            }
+
+            $paymentItem = $payment->toArray();
+
+            $paymentAS->addWcFields($paymentItem);
+
+            $wcTax += !empty($paymentItem['wcItemTaxValue']) ? $paymentItem['wcItemTaxValue'] : 0;
+
+            $wcDiscount += !empty($paymentItem['wcItemCouponValue']) ? $paymentItem['wcItemCouponValue'] : 0;
+        }
+
+        return [
+            'subtotal'   => $amountData['subtotal'],
+            'bookable'   => $amountData['bookable'],
+            'discount'   => $amountData['discount'] + $amountData['deduction'],
+            'tax'        => $amountData['total_tax'],
+            'wcTax'      => $wcTax,
+            'wcDiscount' => $wcDiscount,
+            'paid'       => $paid,
+        ];
     }
 }

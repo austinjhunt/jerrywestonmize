@@ -10,7 +10,6 @@ class GetOutlookMiddlewareAuthURLController extends Controller
 {
     public $allowedFields = [
         'redirectUri',
-        'isBackend'
     ];
     /**
      * Instantiates the Get Google Auth URL command to hand it over to the Command Handler
@@ -20,9 +19,11 @@ class GetOutlookMiddlewareAuthURLController extends Controller
      *
      * @return GetOutlookMiddlewareAuthURLCommand
      */
-    protected function instantiateCommand(Request $request, $args)
+    protected function instantiateCommand(Request $request, $args): GetOutlookMiddlewareAuthURLCommand
     {
         $command = new GetOutlookMiddlewareAuthURLCommand($args);
+
+        $command->setToken($request);
 
         $params = (array)$request->getQueryParams();
         if (isset($params['redirectUri'])) {

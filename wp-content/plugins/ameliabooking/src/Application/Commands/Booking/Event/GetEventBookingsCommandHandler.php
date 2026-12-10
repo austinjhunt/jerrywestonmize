@@ -10,6 +10,7 @@ use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicatio
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
 use AmeliaBooking\Application\Services\User\ProviderApplicationService;
 use AmeliaBooking\Application\Services\User\UserApplicationService;
+use AmeliaBooking\Application\Services\Reservation\EventReservationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\CustomerBooking;
@@ -47,7 +48,7 @@ class GetEventBookingsCommandHandler extends CommandHandler
      * @throws QueryExecutionException
      * @throws Exception
      */
-    public function handle(GetEventBookingsCommand $command)
+    public function handle(GetEventBookingsCommand $command): CommandResult
     {
         /** @var AbstractUser $user */
         $user = $command->authorize();
@@ -70,6 +71,8 @@ class GetEventBookingsCommandHandler extends CommandHandler
         $providerAS = $this->container->get('application.user.provider.service');
         /** @var AbstractCustomFieldApplicationService $customFieldService */
         $customFieldService = $this->container->get('application.customField.service');
+        /** @var EventReservationService $reservationService */
+        $reservationService = $this->container->get('application.reservation.service')->get(Entities::EVENT);
 
         $params = $command->getField('params');
 
@@ -77,17 +80,23 @@ class GetEventBookingsCommandHandler extends CommandHandler
             unset($params['dates']);
         }
 
-        $isCabinetPage = $command->getPage() === 'cabinet';
+        $isCabinetPage = $command->isCabinetOrMobilePage();
+
+        $visibleCriteria = [];
 
         if ($user && $userAS->isAmeliaUser($user) && $userAS->isCustomer($user)) {
             $params['customers'] = [$user->getId()->getValue()];
+            $visibleCriteria['customers'] = $params['customers'];
         }
 
         if ($user && $user->getType() === AbstractUser::USER_ROLE_PROVIDER) {
             $params['providers'] = [$user->getId()->getValue()];
+            $visibleCriteria['providers'] = $params['providers'];
         }
 
-        $providerTimeZoneSet = ($user instanceof Provider) && $user->getTimeZone() && $user->getTimeZone()->getValue();
+        $providerTimeZoneSet = ($user instanceof Provider) && $user->getTimeZone() && $user->getTimeZone()->getValue()
+            ? $user->getTimeZone()->getValue()
+            : null;
 
         if (!empty($params['dates'])) {
             if (!empty($params['dates'][0])) {
@@ -176,10 +185,12 @@ class GetEventBookingsCommandHandler extends CommandHandler
                         $waitingCapacity += $ticket->getWaitingListSpots()->getValue();
                     }
                 } else {
-                    $waitingCapacity = $eventSettings['waitingList']['maxCapacity'];
+                    $waitingCapacity = (int)($eventSettings['waitingList']['maxCapacity'] ?? 0);
                 }
             }
         }
+
+        $totalCount = sizeof($bookingRepository->getEventBookingIdsByCriteria($visibleCriteria));
 
         $bookingIds = $bookingRepository->getEventBookingIdsByCriteria($params, !empty($params['limit']) ? $params['limit'] : 10);
 
@@ -195,7 +206,7 @@ class GetEventBookingsCommandHandler extends CommandHandler
             $result->setData(
                 [
                     Entities::BOOKINGS => [],
-                    'totalCount'       => sizeof($bookingRepository->getEventBookingIdsByCriteria()),
+                    'totalCount'       => $totalCount,
                     'filteredCount'    => 0,
                     'attendeeCount'    => 0,
                     'waitingCount'     => 0,
@@ -235,6 +246,8 @@ class GetEventBookingsCommandHandler extends CommandHandler
         foreach ($bookings as &$booking) {
             $customFields = [];
 
+            $booking['payments'] = !empty($booking['payments']) ? $booking['payments'] : [];
+
             ksort($booking['payments']);
 
             if ($noShowTagEnabled) {
@@ -246,15 +259,14 @@ class GetEventBookingsCommandHandler extends CommandHandler
                 $period['periodEnd']   = DateTimeService::getCustomDateTimeFromUtc($period['periodEnd']);
                 if ($providerTimeZoneSet) {
                     $period['periodStart'] =
-                        DateTimeService::getCustomDateTimeObjectInTimeZone($period['periodStart'], $user->getTimeZone()->getValue())->format('Y-m-d H:i:s');
+                        DateTimeService::getCustomDateTimeObjectInTimeZone($period['periodStart'], $providerTimeZoneSet)->format('Y-m-d H:i:s');
                     $period['periodEnd']   =
-                        DateTimeService::getCustomDateTimeObjectInTimeZone($period['periodEnd'], $user->getTimeZone()->getValue())->format('Y-m-d H:i:s');
+                        DateTimeService::getCustomDateTimeObjectInTimeZone($period['periodEnd'], $providerTimeZoneSet)->format('Y-m-d H:i:s');
                 }
             }
 
             $persons = $booking['persons'];
             if (!empty($booking['event']['customPricing']) && !empty($booking['ticketsData'])) {
-                /** @var CustomerBookingEventTicket $bookedTicket */
                 foreach ($booking['ticketsData'] as $bookedTicket) {
                     $persons += $bookedTicket['persons'];
                 }
@@ -339,6 +351,7 @@ class GetEventBookingsCommandHandler extends CommandHandler
                     'total'  => $paymentAS->calculateAppointmentPrice($booking, BookableType::EVENT) + $wcTax - $wcDiscount,
                     'paid'   => $paid,
                 ],
+                'paymentSummary' => $reservationService->getBookingPaymentSummary(CustomerBookingFactory::create($booking)),
                 'customFields' => $customFields,
                 'payments' => array_values($booking['payments']),
                 'qrCodes' => !empty($booking['qrCodes']) ? $booking['qrCodes'] : null,
@@ -376,7 +389,7 @@ class GetEventBookingsCommandHandler extends CommandHandler
         $result->setData(
             [
                 Entities::BOOKINGS => $eventBookings,
-                'totalCount'       => sizeof($bookingRepository->getEventBookingIdsByCriteria()),
+                'totalCount'       => $totalCount,
                 'filteredCount'    => sizeof(
                     $bookingRepository->getEventBookingIdsByCriteria($params)
                 ),

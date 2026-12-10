@@ -8,7 +8,6 @@
 namespace AmeliaBooking\Infrastructure\WP\EventListeners\Booking\Appointment;
 
 use AmeliaBooking\Application\Commands\CommandResult;
-use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
 use AmeliaBooking\Application\Services\Booking\IcsApplicationService;
 use AmeliaBooking\Application\Services\Integration\ApplicationIntegrationService;
@@ -19,6 +18,7 @@ use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\CustomerBooking;
 use AmeliaBooking\Domain\Entity\Entities;
+use AmeliaBooking\Domain\Entity\Booking\Appointment\Appointment;
 use AmeliaBooking\Domain\Factory\Booking\Appointment\AppointmentFactory;
 use AmeliaBooking\Domain\Factory\Booking\Appointment\CustomerBookingFactory;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
@@ -60,7 +60,7 @@ class AppointmentEditedEventHandler
      * @throws QueryExecutionException
      * @throws GraphException
      */
-    public static function handle($commandResult, $container)
+    public static function handle($commandResult, $container): void
     {
         /** @var ApplicationNotificationService $applicationNotificationService */
         $applicationNotificationService = $container->get('application.notification.service');
@@ -93,16 +93,24 @@ class AppointmentEditedEventHandler
 
         $appointmentZoomUsersLicenced = $commandResult->getData()['appointmentZoomUsersLicenced'];
 
+        /** @var Appointment $reservationObject */
         $reservationObject = AppointmentFactory::create($appointment);
 
         $bookingApplicationService->setReservationEntities($reservationObject);
 
+        /** @var Collection $removedBookings */
         $removedBookings = new Collection();
 
         $notifyWaitingCustomers = false;
 
+        $appointmentBookingIds = array_column($appointment['bookings'], 'id');
+
         foreach ($bookings as $booking) {
-            if ($booking['isChangedStatus'] && $booking['status'] === BookingStatus::REJECTED) {
+            if (
+                $booking['isChangedStatus'] &&
+                $booking['status'] === BookingStatus::REJECTED &&
+                !in_array($booking['id'], $appointmentBookingIds, true)
+            ) {
                 $removedBookings->addItem(CustomerBookingFactory::create($booking));
             }
 
@@ -171,27 +179,34 @@ class AppointmentEditedEventHandler
 
         if ($appointmentStatusChanged || $appointmentEmployeeChanged) {
             $applicationNotificationService->sendAppointmentProviderStatusNotifications(
-                $reservationObject
+                $reservationObject,
+                null,
+                [
+                    'sendPush' => !$appointmentEmployeeChanged,
+                ]
             );
+        }
+
+        if ($appointmentEmployeeChanged) {
+            $applicationNotificationService->sendAppointmentAssignedNotification($reservationObject);
         }
 
         $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
             $reservationObject,
             $reservationObject->getBookings(),
-            true,
-            true,
-            $settingsService->isFeatureEnabled('invoices')
-                && !empty($settingsService->getSetting('notifications', 'sendInvoice')),
-            $reservationObject->isNotifyParticipants()
+            [
+                'sendInvoice'     => $settingsService->isFeatureEnabled('invoices')
+                    && !empty($settingsService->getSetting('notifications', 'sendInvoice')),
+                'notifyCustomers' => $reservationObject->isNotifyParticipants(),
+            ]
         );
 
         $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
             $reservationObject,
             $removedBookings,
-            true,
-            true,
-            false,
-            $reservationObject->isNotifyParticipants()
+            [
+                'notifyCustomers' => $reservationObject->isNotifyParticipants(),
+            ]
         );
 
         if ($notifyWaitingCustomers) {
@@ -209,7 +224,9 @@ class AppointmentEditedEventHandler
         ) {
             $applicationNotificationService->sendAppointmentRescheduleNotifications(
                 $reservationObject,
-                !$appointmentEmployeeChanged
+                [
+                    'notifyProvider' => !$appointmentEmployeeChanged,
+                ]
             );
         }
 
@@ -222,9 +239,11 @@ class AppointmentEditedEventHandler
         ) {
             $applicationNotificationService->sendAppointmentUpdatedNotifications(
                 $reservationObject,
-                $appointmentEmployeeChanged,
-                $oldAppointmentStatus === BookingStatus::APPROVED,
-                !$appointmentStatusChanged && !$appointmentRescheduled
+                [
+                    'changedProviderId' => $appointmentEmployeeChanged,
+                    'notifyProvider'    => $oldAppointmentStatus === BookingStatus::APPROVED,
+                    'notifyCustomers'   => !$appointmentStatusChanged && !$appointmentRescheduled,
+                ]
             );
         }
 
@@ -235,9 +254,10 @@ class AppointmentEditedEventHandler
         ) {
             $applicationNotificationService->sendAppointmentUpdatedNotifications(
                 $reservationObject,
-                null,
-                !$appointmentEmployeeChanged,
-                !$appointmentEmployeeChanged
+                [
+                    'notifyProvider'  => !$appointmentEmployeeChanged,
+                    'notifyCustomers' => !$appointmentEmployeeChanged,
+                ]
             );
         }
 

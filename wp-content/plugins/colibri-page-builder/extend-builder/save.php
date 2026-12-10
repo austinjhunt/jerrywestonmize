@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter('wp_revisions_to_keep', function ($revisions, $post) {
     $extend_builder_revisions = 20;
     $extend_builder_posts_types = array('extb_post_json', 'extb_post_main');

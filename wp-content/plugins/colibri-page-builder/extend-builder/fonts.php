@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\GoogleFontsLocalLoader;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter('extend_builder/google_fonts', function ($fonts) {
 	$page_fonts = array();
 	$data = get_current_data();
@@ -52,6 +56,7 @@ function enqueue_google_fonts()
 
 
 		$fontsURL = add_query_arg($query_args, 'https://fonts.googleapis.com/css');
+		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- remote Google Fonts URL, a ?ver= has no effect on it.
 		wp_enqueue_style(prefix() . '-fonts', $fontsURL, array(), null);
 	} else {
 		$fontsQueryString = implode('|', $fontQuery);

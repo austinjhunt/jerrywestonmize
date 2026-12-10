@@ -6,6 +6,10 @@ namespace ExtendBuilder;
 use ColibriWP\Theme\Core\Utils;
 use ColibriWP\Theme\Defaults;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ColibriThemeDataImporter {
 
 	const UNDEFINED = "__ColibriThemeDataImporter__UNDEFINED__DATA__";

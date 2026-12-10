@@ -64,7 +64,7 @@ class __TwigTemplate_b2e90aa663ee76ef09938814932102214bf0368922c2c205f621d8de927
       <br>
       <strong>";
             // line 9
-            yield $this->env->getRuntime('MailPoetVendor\Twig\Runtime\EscaperRuntime')->escape(($context["subscriberEmail"] ?? null));
+            yield MailPoet\Util\Helpers::encodeSquareBrackets($this->env->getRuntime('MailPoetVendor\Twig\Runtime\EscaperRuntime')->escape(($context["subscriberEmail"] ?? null)));
             yield "</strong>
     </p>
   ";
@@ -76,7 +76,7 @@ class __TwigTemplate_b2e90aa663ee76ef09938814932102214bf0368922c2c205f621d8de927
         yield $this->extensions['MailPoet\Twig\I18n']->translate("Simply click on this link to stop receiving emails from us.");
         yield "
     <br>
-    <a href=\"#\" onclick=\"this.closest('form').submit(); return false;\" rel=\"nofollow\">";
+    <a href=\"#\" onclick=\"this.closest(\x27form\x27).submit(); return false;\" rel=\"nofollow\">";
         // line 15
         yield $this->extensions['MailPoet\Twig\I18n']->translateWithContext("Yes, unsubscribe me", "Text in unsubscribe link");
         yield "</a>
@@ -104,6 +104,6 @@ class __TwigTemplate_b2e90aa663ee76ef09938814932102214bf0368922c2c205f621d8de927
 
     public function getSourceContext()
     {
-        return new Source("", "subscription/confirm_unsubscribe.html", "/home/circleci/mailpoet/mailpoet/views/subscription/confirm_unsubscribe.html");
+        return new Source("", "subscription/confirm_unsubscribe.html", "/home/runner/work/mailpoet/mailpoet/mailpoet/views/subscription/confirm_unsubscribe.html");
     }
 }

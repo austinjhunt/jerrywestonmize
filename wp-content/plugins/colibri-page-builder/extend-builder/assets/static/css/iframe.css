@@ -34004,6 +34004,9 @@ body > #colibri-drag-image-backup {
 .h-ui-panel-opened .h-component-overlay.h-ui-selected.h-ui-inside-panel {
   display: block;
 }
+body:has(> .h-offcanvas-panel.h-ui-panel.open) #page-top.new-stacking-context {
+  z-index: auto;
+}
 .h-ui-row-spacer-wrapper {
   -webkit-transition: all 1s linear;
   transition: all 1s linear;

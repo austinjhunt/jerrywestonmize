@@ -67,7 +67,7 @@ use AmeliaBooking\Infrastructure\Repository\Payment\PaymentRepository;
 use AmeliaBooking\Infrastructure\Repository\User\CustomerRepository;
 use AmeliaBooking\Infrastructure\Repository\User\ProviderRepository;
 use AmeliaBooking\Infrastructure\Repository\User\UserRepository;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 use AmeliaBooking\Infrastructure\WP\Translations\FrontendStrings;
 use DateTime;
 use Exception;
@@ -142,12 +142,21 @@ class AppointmentReservationService extends AbstractReservationService
             $appointmentData['bookings'][0]['customerId']
         ) : 0;
 
-        if ($allowedCouponLimit > 0 && $coupon->getServiceList()->keyExists($appointmentData['serviceId'])) {
+        $appointmentData['bookings'][0]['coupon'] = null;
+
+        $appointmentData['bookings'][0]['couponId'] = null;
+
+        if (
+            ($allowedCouponLimit === null || $allowedCouponLimit > 0) &&
+            $coupon->getServiceList()->keyExists($appointmentData['serviceId'])
+        ) {
             $appointmentData['bookings'][0]['coupon'] = $coupon->toArray();
 
             $appointmentData['bookings'][0]['couponId'] = $coupon->getId()->getValue();
 
-            $allowedCouponLimit--;
+            if ($allowedCouponLimit !== null) {
+                $allowedCouponLimit--;
+            }
         }
 
         $appointmentsDateTimes = !empty($appointmentData['recurring']) ? DateTimeService::getSortedDateTimeStrings(
@@ -235,14 +244,16 @@ class AppointmentReservationService extends AbstractReservationService
                 }
 
                 if (
-                    $allowedCouponLimit > 0 &&
+                    ($allowedCouponLimit === null || $allowedCouponLimit > 0) &&
                     $coupon->getServiceList()->keyExists($recurringAppointmentData['serviceId'])
                 ) {
                     $recurringAppointmentData['bookings'][0]['coupon'] = $coupon->toArray();
 
                     $recurringAppointmentData['bookings'][0]['couponId'] = $coupon->getId()->getValue();
 
-                    $allowedCouponLimit--;
+                    if ($allowedCouponLimit !== null) {
+                        $allowedCouponLimit--;
+                    }
                 } else {
                     $recurringAppointmentData['bookings'][0]['coupon'] = null;
 
@@ -252,7 +263,7 @@ class AppointmentReservationService extends AbstractReservationService
                 $isRecurringAndOnSite = !$reservation->isCart()->getValue() &&
                     $index >= $bookable->getRecurringPayment()->getValue();
 
-                if ($isRecurringAndOnSite) {
+                if ($isRecurringAndOnSite && !empty($recurringAppointmentData['payment']['gateway'])) {
                     $recurringAppointmentData['payment']['gateway'] = PaymentType::ON_SITE;
 
                     $recurringAppointmentData['bookings'][0]['deposit'] = 0;
@@ -360,11 +371,13 @@ class AppointmentReservationService extends AbstractReservationService
         $maximumAppointmentDateTime,
         $inspectTimeSlot,
         $save
-    ) {
+    ): void {
         /** @var AppointmentApplicationService $appointmentAS */
         $appointmentAS = $this->container->get('application.booking.appointment.service');
         /** @var AppointmentDomainService $appointmentDS */
         $appointmentDS = $this->container->get('domain.booking.appointment.service');
+        /** @var BookingApplicationService $bookingAS */
+        $bookingAS = $this->container->get('application.booking.booking.service');
         /** @var LocationRepository $locationRepository */
         $locationRepository = $this->container->get('domain.locations.repository');
         /** @var UserRepository $userRepository */
@@ -376,13 +389,16 @@ class AppointmentReservationService extends AbstractReservationService
         /** @var WaitingListService $waitingListService */
         $waitingListService = $this->container->get('application.waitingList.service');
 
+        unset($appointmentData['bookings'][0]['id']);
+
         $appointmentStatusChanged = false;
 
         /** @var Service $service */
         $service = $bookableAS->getAppointmentService($appointmentData['serviceId'], $appointmentData['providerId']);
 
         $appointmentData['bookings'][0]['deposit'] =
-            !empty($appointmentData['payment']['gateway']) &&
+            !empty($appointmentData['payment']) &&
+            array_key_exists('gateway', $appointmentData['payment']) &&
             $appointmentData['payment']['gateway'] !== PaymentType::ON_SITE &&
             $this->applyDeposit(
                 $service,
@@ -400,17 +416,53 @@ class AppointmentReservationService extends AbstractReservationService
             ->getGeneralSettings()
             ->getDefaultAppointmentStatus();
 
-        $appointmentData['bookings'][0]['status'] = (!empty($appointmentData['packageBookingFromBackend']) ||
-            isset($appointmentData['bookings'][0]['status']) &&
-            $appointmentData['bookings'][0]['status'] === BookingStatus::WAITING) ?
-            $appointmentData['bookings'][0]['status'] : $bookingStatus;
+        $canUseBackendBooking =
+            !empty($appointmentData['packageBookingFromBackend']) &&
+            $bookingAS->isBackendAdminOrManager();
 
-        /** @var Appointment $existingAppointment */
+        if (!$canUseBackendBooking) {
+            unset($appointmentData['packageBookingFromBackend']);
+        }
+
+        $requestedWaitingStatus =
+            !$canUseBackendBooking &&
+            isset($appointmentData['bookings'][0]['status']) &&
+            $appointmentData['bookings'][0]['status'] === BookingStatus::WAITING &&
+            $waitingListService->isWaitingListEnabledForService($service);
+
+        if ($requestedWaitingStatus) {
+            $appointmentData['bookings'][0]['status'] = BookingStatus::WAITING;
+        } elseif (!$canUseBackendBooking || empty($appointmentData['bookings'][0]['status'])) {
+            $appointmentData['bookings'][0]['status'] = $bookingStatus;
+        }
+
+        /** @var Appointment|null $existingAppointment */
         $existingAppointment = $appointmentAS->getAlreadyBookedAppointment(
             $appointmentData,
-            empty($appointmentData['packageBookingFromBackend']),
+            !$canUseBackendBooking,
             $service
         );
+
+        if ($requestedWaitingStatus) {
+            $probeBooking = CustomerBookingFactory::create(
+                [
+                    'persons' => $appointmentData['bookings'][0]['persons'] ?? 1,
+                ]
+            );
+
+            if (
+                !$existingAppointment ||
+                !$waitingListService->isAllowedWaitingForAppointmentBooking($service, $existingAppointment, $probeBooking)
+            ) {
+                $appointmentData['bookings'][0]['status'] = $bookingStatus;
+
+                $existingAppointment = $appointmentAS->getAlreadyBookedAppointment(
+                    $appointmentData,
+                    true,
+                    $service
+                );
+            }
+        }
 
         // an order status only exists for WooCommerce, where Amelia reads it off the actual order - it is
         // never taken from the request, so it must not map the booking status for any other gateway
@@ -574,15 +626,15 @@ class AppointmentReservationService extends AbstractReservationService
             /** @var ApplicationTimeSlotService $applicationTimeSlotService */
             $applicationTimeSlotService = $this->container->get('application.timeSlot.service');
 
+            // Amount lookup passes inspectTimeSlot false and must not treat this session's pending
+            // Stripe hold as customerAlreadyBooked. A real booking still rejects it here.
             // if not new appointment, check if customer has already made booking
             if (
                 $appointment->getId() !== null &&
                 !$settingsDS->getSetting('appointments', 'bookMultipleTimes')
             ) {
-                foreach ($appointment->getBookings()->keys() as $bookingKey) {
-                    /** @var CustomerBooking $customerBooking */
-                    $customerBooking = $appointment->getBookings()->getItem($bookingKey);
-
+                /** @var CustomerBooking $customerBooking */
+                foreach ($appointment->getBookings()->getItems() as $customerBooking) {
                     if (
                         $customerBooking->getStatus()->getValue() !== BookingStatus::CANCELED &&
                         $booking->getCustomerId() &&
@@ -849,7 +901,7 @@ class AppointmentReservationService extends AbstractReservationService
      * @throws BookingCancellationException
      * @throws BookingUnavailableException
      */
-    public function updateStatus($booking, $requestedStatus, $inspectCancellationTime = true)
+    public function updateStatus($booking, $requestedStatus, $inspectCancellationTime = true): array
     {
         /** @var CustomerBookingRepository $bookingRepository */
         $bookingRepository = $this->container->get('domain.booking.customerBooking.repository');
@@ -882,6 +934,8 @@ class AppointmentReservationService extends AbstractReservationService
             $appointment->getProviderId()->getValue()
         );
 
+        $appointment->setService($service);
+
         $requestedStatus = $requestedStatus === null ? $settingsDS
             ->getEntitySettings($service->getSettings())
             ->getGeneralSettings()
@@ -896,6 +950,8 @@ class AppointmentReservationService extends AbstractReservationService
             $this->inspectMinimumCancellationTime($appointment->getBookingStart()->getValue(), $minimumCancelTime);
         }
 
+        $previousBookingsCount = $appointmentDS->getBookingsStatusesCount($appointment);
+
         $appointment->getBookings()->getItem($booking->getId()->getValue())->setStatus(
             new BookingStatus($requestedStatus)
         );
@@ -906,16 +962,24 @@ class AppointmentReservationService extends AbstractReservationService
 
         $bookingsCount = $appointmentDS->getBookingsStatusesCount($appointment);
 
+        $pendingTakesSpot = !$settingsDS->getSetting('appointments', 'allowBookingIfPending');
+
         $currentBookedPersons = $bookingsCount['approvedBookings'] +
-            ($settingsDS->getSetting('appointments', 'allowBookingIfPending') ? 0 : $bookingsCount['pendingBookings']);
+            ($pendingTakesSpot ? $bookingsCount['pendingBookings'] : 0);
+
+        $previousBookedPersons = $previousBookingsCount['approvedBookings'] +
+            ($pendingTakesSpot ? $previousBookingsCount['pendingBookings'] : 0);
 
         $serviceSettings = $service->getSettings() && json_decode($service->getSettings()->getValue(), true) ?
             json_decode($service->getSettings()->getValue(), true) : null;
 
+        // Only a change that adds people is checked: an appointment can already be over capacity (e.g. the
+        // capacity was lowered after booking), and cancelling or rejecting a booking there must still work.
         if (
-            $currentBookedPersons > $capacity || (
+            ($currentBookedPersons > $capacity && $currentBookedPersons > $previousBookedPersons) || (
             isset($serviceSettings['waitingList']['enabled']) && $serviceSettings['waitingList']['enabled'] &&
-            $bookingsCount['waitingBookings'] > $serviceSettings['waitingList']['maxCapacity'])
+            $bookingsCount['waitingBookings'] > $serviceSettings['waitingList']['maxCapacity'] &&
+            $bookingsCount['waitingBookings'] > $previousBookingsCount['waitingBookings'])
         ) {
             throw new BookingUnavailableException();
         }
@@ -1028,15 +1092,28 @@ class AppointmentReservationService extends AbstractReservationService
     }
 
     /**
-     * @param Appointment      $reservation
-     * @param CustomerBooking  $booking
-     * @param Service          $bookable
+     * @param Appointment           $reservation
+     * @param CustomerBooking|null  $booking
+     * @param Service               $bookable
      *
      * @return array
      * @throws InvalidArgumentException
      */
-    public function getBookingPeriods($reservation, $booking, $bookable)
+    public function getBookingPeriods($reservation, $booking, $bookable): array
     {
+        if (!$booking) {
+            return [
+                [
+                    'start' => DateTimeService::getCustomDateTimeInUtc(
+                        $reservation->getBookingStart()->getValue()->format('Y-m-d H:i:s')
+                    ),
+                    'end'   => DateTimeService::getCustomDateTimeInUtc(
+                        $reservation->getBookingEnd()->getValue()->format('Y-m-d H:i:s')
+                    ),
+                ]
+            ];
+        }
+
         $duration = ($booking->getDuration() && $booking->getDuration()->getValue() !== $bookable->getDuration()->getValue())
             ? $booking->getDuration()->getValue() : $bookable->getDuration()->getValue();
 
@@ -1227,6 +1304,10 @@ class AppointmentReservationService extends AbstractReservationService
                         'phone'           => $customer->getPhone()->getValue(),
                         'countryPhoneIso' => $customer->getCountryPhoneIso() ?
                             $customer->getCountryPhoneIso()->getValue() : null,
+                        'birthday'        => $this->normalizeCustomerBirthday(
+                            $requestData['bookings'][0]['customer']['birthday']
+                                ?? ($customer->getBirthday() ? $customer->getBirthday()->getValue() : null)
+                        ),
                         'customFields'    => $customer->getCustomFields() ?
                             json_decode($customer->getCustomFields()->getValue(), true) : null,
                         'subscribeToMailchimp' => $this->isMailchimpSubscriptionRequested($requestData),
@@ -1319,6 +1400,7 @@ class AppointmentReservationService extends AbstractReservationService
                         'lastName'        => $customer['lastName'],
                         'phone'           => $customer['phone'],
                         'countryPhoneIso' => $customer['countryPhoneIso'],
+                        'birthday'        => $this->normalizeCustomerBirthday($customer['birthday'] ?? null),
                     ],
                     'info'         => $booking['info'],
                     'persons'      => $booking['persons'],
@@ -1393,8 +1475,11 @@ class AppointmentReservationService extends AbstractReservationService
                     }
                 }
 
-                if (WooCommerceService::isEnabled()) {
-                    WooCommerceService::updateItemMetaData(
+                if (AbstractWooCommerceService::isEnabled()) {
+                    /** @var AbstractWooCommerceService $wooCommerceService */
+                    $wooCommerceService = $this->container->get('infrastructure.woocommerce.service');
+
+                    $wooCommerceService::updateItemMetaData(
                         $payment->getWcOrderId()->getValue(),
                         $payment->getWcOrderItemId() ? $payment->getWcOrderItemId()->getValue() : null,
                         $appointmentArrayModified
@@ -1434,13 +1519,15 @@ class AppointmentReservationService extends AbstractReservationService
      *
      * @throws InvalidArgumentException
      */
-    public function getPaymentAmount($booking, $bookable, $invoice = false)
+    public function getPaymentAmount($booking, $bookable, $invoice = false): array
     {
         /** @var TaxApplicationService $taxApplicationService */
         $taxApplicationService = $this->container->get('application.tax.service');
 
         /** @var Tax $serviceTax */
         $serviceTax = $this->getTax($booking->getTax());
+
+        $coupon = $this->getPersistedCoupon($booking->getCoupon());
 
         $persons = $booking->getPersons() ? $booking->getPersons()->getValue() : null;
 
@@ -1454,22 +1541,22 @@ class AppointmentReservationService extends AbstractReservationService
 
         $serviceBookingAmount = $serviceAmount;
 
-        if ($serviceTax && !$serviceTax->getExcluded()->getValue() && ($booking->getCoupon() || $invoice)) {
+        if ($serviceTax && !$serviceTax->getExcluded()->getValue() && ($coupon || $invoice)) {
             $serviceAmount = $taxApplicationService->getBasePrice($serviceBookingAmount, $serviceTax);
         }
 
         $serviceAmountWithoutDiscount = $serviceAmount;
 
-        $fullDiscount = $this->getCouponDiscountAmount($booking->getCoupon(), $serviceBookingAmount);
+        $fullDiscount = $this->getCouponDiscountAmount($coupon, $serviceBookingAmount);
 
-        $serviceDiscountAmount = $this->getCouponDiscountAmount($booking->getCoupon(), $serviceAmount);
+        $serviceDiscountAmount = $this->getCouponDiscountAmount($coupon, $serviceAmount);
 
         $serviceDiscountedAmount = $serviceAmount - $serviceDiscountAmount;
 
         $serviceAmount = $serviceDiscountedAmount;
 
-        $deduction = $booking->getCoupon() && $booking->getCoupon()->getDeduction()
-            ? (float)$booking->getCoupon()->getDeduction()->getValue()
+        $deduction = $coupon && $coupon->getDeduction()
+            ? (float)$coupon->getDeduction()->getValue()
             : 0;
 
         $serviceDeductionAmount = 0;
@@ -1493,7 +1580,7 @@ class AppointmentReservationService extends AbstractReservationService
 
         $serviceTaxAmount = 0;
 
-        if ($serviceTax && !$serviceTax->getExcluded()->getValue() && ($booking->getCoupon() || $invoice)) {
+        if ($serviceTax && !$serviceTax->getExcluded()->getValue() && ($coupon || $invoice)) {
             $serviceAmount    = $taxApplicationService->getBasePrice($serviceBookingAmount, $serviceTax);
             $serviceTaxAmount = $this->getTaxAmount(
                 $serviceTax,
@@ -1528,15 +1615,15 @@ class AppointmentReservationService extends AbstractReservationService
 
             $extraBookingAmount = $extraAmount;
 
-            if ($extraTax && !$extraTax->getExcluded()->getValue() && ($booking->getCoupon() || $invoice)) {
+            if ($extraTax && !$extraTax->getExcluded()->getValue() && ($coupon || $invoice)) {
                 $extraAmount = $taxApplicationService->getBasePrice($extraBookingAmount, $extraTax);
             }
 
             $extraAmountWithoutDiscount = $extraAmount;
 
-            $fullDiscount += $this->getCouponDiscountAmount($booking->getCoupon(), $extraBookingAmount);
+            $fullDiscount += $this->getCouponDiscountAmount($coupon, $extraBookingAmount);
 
-            $extraDiscountAmount = $this->getCouponDiscountAmount($booking->getCoupon(), $extraAmount);
+            $extraDiscountAmount = $this->getCouponDiscountAmount($coupon, $extraAmount);
 
             $extraDiscountedAmount = $extraAmount - $extraDiscountAmount;
 
@@ -1559,7 +1646,7 @@ class AppointmentReservationService extends AbstractReservationService
             $reductionAmount['discount'] += $extraDiscountAmount;
 
             $extraTaxAmount = 0;
-            if ($extraTax && !$extraTax->getExcluded()->getValue() && ($booking->getCoupon() || $invoice)) {
+            if ($extraTax && !$extraTax->getExcluded()->getValue() && ($coupon || $invoice)) {
                 $extraAmount = $taxApplicationService->getBasePrice($extraBookingAmount, $extraTax);
 
                 $extraTaxAmount = $this->getTaxAmount(
@@ -1860,12 +1947,17 @@ class AppointmentReservationService extends AbstractReservationService
             /** @var HelperService $helperService */
             $helperService = $this->container->get('application.helper.service');
 
+            /** @var Id|null $customerEntityId */
+            $customerEntityId = $customer->getId();
+
             $customerCabinetUrl = $helperService->getCustomerCabinetUrl(
                 $customer->getEmail()->getValue(),
-                'email',
+                null,
                 $appointment->getBookingStart()->getValue()->format('Y-m-d'),
                 $appointment->getBookingEnd()->getValue()->format('Y-m-d'),
-                $infoJson['locale']
+                is_array($infoJson) && !empty($infoJson['locale']) ? $infoJson['locale'] : '',
+                false,
+                $customerEntityId ? $customerEntityId->getValue() : null
             );
         }
 
@@ -1967,12 +2059,17 @@ class AppointmentReservationService extends AbstractReservationService
             /** @var HelperService $helperService */
             $helperService = $this->container->get('application.helper.service');
 
+            /** @var Id|null $customerEntityId */
+            $customerEntityId = $customer->getId();
+
             $customerCabinetUrl = $helperService->getCustomerCabinetUrl(
                 $customer->getEmail()->getValue(),
-                'email',
+                null,
                 $appointment->getBookingStart()->getValue()->format('Y-m-d'),
                 $appointment->getBookingEnd()->getValue()->format('Y-m-d'),
-                $infoJson['locale']
+                is_array($infoJson) && !empty($infoJson['locale']) ? $infoJson['locale'] : '',
+                false,
+                $customerEntityId ? $customerEntityId->getValue() : null
             );
         }
 
@@ -2105,7 +2202,7 @@ class AppointmentReservationService extends AbstractReservationService
      * @return void
      * @throws QueryExecutionException
      */
-    public function manageTaxes(&$data)
+    public function manageTaxes(&$data): void
     {
         /** @var TaxApplicationService $taxAS */
         $taxAS = $this->container->get('application.tax.service');
@@ -2113,59 +2210,90 @@ class AppointmentReservationService extends AbstractReservationService
         /** @var SettingsService $settingsService */
         $settingsService = $this->container->get('domain.settings.service');
 
-        if ($settingsService->isFeatureEnabled('tax')) {
-            /** @var Collection $taxes */
-            $taxes = $taxAS->getAll();
+        $taxesEnabled = $settingsService->isFeatureEnabled('tax');
 
+        /** @var Collection $taxes */
+        $taxes = $taxesEnabled ? $taxAS->getAll() : new Collection();
+
+        if (!empty($data['bookings']) && is_array($data['bookings'])) {
             foreach ($data['bookings'] as $bookingKey => $booking) {
-                if (empty($data['bookings'][$bookingKey]['packageCustomerService'])) {
-                    $data['bookings'][$bookingKey]['tax'] = $taxAS->getTaxData(
-                        $data['serviceId'],
-                        Entities::SERVICE,
-                        $taxes
-                    );
-
-                    if (!empty($data['bookings'][$bookingKey]['extras'])) {
-                        foreach ($data['bookings'][$bookingKey]['extras'] as $extraKey => $bookingData) {
-                            $data['bookings'][$bookingKey]['extras'][$extraKey]['tax'] = $taxAS->getTaxData(
-                                $bookingData['extraId'],
-                                Entities::EXTRA,
-                                $taxes
-                            );
-                        }
-                    }
+                if (!is_array($booking)) {
+                    continue;
                 }
+
+                $this->assignBookingTax($data['bookings'][$bookingKey], $data['serviceId'], $taxes, $taxesEnabled);
+            }
+        }
+
+        foreach (!empty($data['recurring']) && is_array($data['recurring']) ? $data['recurring'] : [] as $key => $recurringData) {
+            if (!is_array($recurringData)) {
+                continue;
             }
 
-            foreach (!empty($data['recurring']) ? $data['recurring'] : [] as $key => $recurringData) {
-                if (empty($recurringData['bookings'][0]['packageCustomerService'])) {
-                    $data['recurring'][$key]['bookings'][0]['tax'] = $taxAS->getTaxData(
-                        !empty($recurringData['serviceId']) ? $recurringData['serviceId'] : $data['serviceId'],
-                        Entities::SERVICE,
-                        $taxes
-                    );
+            // Cart items arrive without a nested booking, but book() reads their tax from bookings[0].
+            if (empty($recurringData['bookings'][0]) || !is_array($recurringData['bookings'][0])) {
+                $data['recurring'][$key]['bookings'][0] = [];
+            }
 
-                    if (!empty($recurringData['bookings'][0]['extras'])) {
-                        foreach ($recurringData['bookings'][0]['extras'] as $extraKey => $bookingData) {
-                            $data['recurring'][$key]['bookings'][0]['extras'][$extraKey]['tax'] = $taxAS->getTaxData(
-                                $bookingData['extraId'],
-                                Entities::EXTRA,
-                                $taxes
-                            );
-                        }
+            $serviceId = !empty($recurringData['serviceId']) ? $recurringData['serviceId'] : $data['serviceId'];
+
+            $this->assignBookingTax(
+                $data['recurring'][$key]['bookings'][0],
+                $serviceId,
+                $taxes,
+                $taxesEnabled
+            );
+
+            if (!empty($recurringData['extras']) && is_array($recurringData['extras'])) {
+                $applyExtraTax = $taxesEnabled && empty($recurringData['bookings'][0]['packageCustomerService']);
+
+                foreach ($recurringData['extras'] as $extraKey => $bookingData) {
+                    if (!is_array($bookingData)) {
+                        continue;
                     }
 
-                    if (!empty($recurringData['extras'])) {
-                        foreach ($recurringData['extras'] as $extraKey => $bookingData) {
-                            $data['recurring'][$key]['extras'][$extraKey]['tax'] = $taxAS->getTaxData(
-                                $bookingData['extraId'],
-                                Entities::EXTRA,
-                                $taxes
-                            );
-                        }
-                    }
+                    $data['recurring'][$key]['extras'][$extraKey]['tax'] = $applyExtraTax
+                        ? $taxAS->getTaxData($bookingData['extraId'], Entities::EXTRA, $taxes)
+                        : null;
                 }
             }
+        }
+    }
+
+    /**
+     * Replaces any request-supplied tax with the tax configured for the service, or null when taxes are off.
+     * Package appointments are not taxed here; a client tax on those is discarded.
+     *
+     * @param array      $booking
+     * @param int|string $serviceId
+     * @param Collection $taxes
+     * @param bool       $taxesEnabled
+     *
+     * @return void
+     */
+    private function assignBookingTax(&$booking, $serviceId, $taxes, $taxesEnabled): void
+    {
+        /** @var TaxApplicationService $taxAS */
+        $taxAS = $this->container->get('application.tax.service');
+
+        $applyTax = $taxesEnabled && empty($booking['packageCustomerService']);
+
+        $booking['tax'] = $applyTax
+            ? $taxAS->getTaxData($serviceId, Entities::SERVICE, $taxes)
+            : null;
+
+        if (empty($booking['extras']) || !is_array($booking['extras'])) {
+            return;
+        }
+
+        foreach ($booking['extras'] as $extraKey => $bookingData) {
+            if (!is_array($bookingData)) {
+                continue;
+            }
+
+            $booking['extras'][$extraKey]['tax'] = $applyTax
+                ? $taxAS->getTaxData($bookingData['extraId'], Entities::EXTRA, $taxes)
+                : null;
         }
     }
 
@@ -2290,5 +2418,100 @@ class AppointmentReservationService extends AbstractReservationService
         );
 
         return $this->getCommonPaymentSummary($booking, $bookable, $data, $invoices);
+    }
+
+    /**
+     * @param Reservation $reservation
+     * @param bool        $prepaid
+     * @return array
+     *
+     * @throws InvalidArgumentException
+     */
+    private function getAppointmentPaymentAmountData($reservation, $prepaid): array
+    {
+        /** @var AbstractDepositApplicationService $depositAS */
+        $depositAS = $this->container->get('application.deposit.service');
+
+        /** @var Service $bookable */
+        $bookable = $reservation->getBookable();
+
+        $paymentAmountData = $this->getPaymentAmount($reservation->getBooking(), $bookable);
+
+        $depositAmount = $reservation->getApplyDeposit()->getValue() ?
+            $depositAS->calculateDepositAmount(
+                $paymentAmountData['price'],
+                $bookable,
+                $reservation->getBooking()->getPersons()->getValue()
+            ) : 0;
+
+        return [
+            'prepaid'        => $prepaid,
+            'entityId'       => $reservation->getBookable()->getId()->getValue(),
+            // whether 'deposit' is what is due now for this item, or its whole amount is
+            'depositApplied' => $reservation->getApplyDeposit()->getValue(),
+            'deposit'        => $depositAmount,
+            'subtotal'       => $paymentAmountData['subtotal'],
+            'bookable'       => $paymentAmountData['bookable'],
+            'discount'       => $paymentAmountData['discount'] + $paymentAmountData['deduction'],
+            'tax'            => $paymentAmountData['total_tax'],
+        ];
+    }
+
+    /**
+     * @param Reservation $reservation
+     *
+     * @return array
+     *
+     * @throws InvalidArgumentException
+     */
+    public function getReservationPaymentSummary($reservation): array
+    {
+        $result = [
+            $this->getAppointmentPaymentAmountData($reservation, true)
+        ];
+
+        /** @var Reservation $recurringReservation */
+        foreach ($reservation->getRecurring()->getItems() as $index => $recurringReservation) {
+            /** @var Service $recurringBookable */
+            $recurringBookable = $recurringReservation->getBookable();
+
+            $result[] = $this->getAppointmentPaymentAmountData(
+                $recurringReservation,
+                $reservation->isCart()->getValue() || $index < $recurringBookable->getRecurringPayment()->getValue()
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param CustomerBooking $booking
+     *
+     * @return array
+     * @throws QueryExecutionException
+     * @throws InvalidArgumentException
+     */
+    public function getBookingPaymentSummary($booking): array
+    {
+        $extras = [];
+
+        /** @var CustomerBookingExtra $extra */
+        foreach ($booking->getExtras()->getItems() as $extra) {
+            $extras[$extra->getExtraId()->getValue()] = [
+                'price'           => $extra->getPrice()->getValue(),
+                'aggregatedPrice' => $extra->getAggregatedPrice() ? $extra->getAggregatedPrice()->getValue() : 0,
+            ];
+        }
+
+        /** @var AbstractBookable $bookable */
+        $bookable = ServiceFactory::create(
+            [
+                'price'           => $booking->getPrice()->getValue(),
+                'aggregatedPrice' => $booking->getAggregatedPrice() ? $booking->getAggregatedPrice()->getValue() : 0,
+                'extras'          => $extras,
+            ]
+        );
+
+        return parent::getCommonBookingPaymentSummary($booking, $bookable);
     }
 }

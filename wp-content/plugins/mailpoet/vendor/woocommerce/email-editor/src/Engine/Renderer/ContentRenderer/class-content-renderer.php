@@ -7,6 +7,7 @@ use Automattic\WooCommerce\EmailEditor\Engine\Renderer\Css_Inliner;
 use Automattic\WooCommerce\EmailEditor\Engine\Theme_Controller;
 use Automattic\WooCommerce\EmailEditor\Integrations\Core\Renderer\Blocks\Fallback;
 use Automattic\WooCommerce\EmailEditor\Integrations\Core\Renderer\Blocks\Post_Content;
+use Automattic\WooCommerce\EmailEditor\Integrations\Utils\Html_Processing_Helper;
 use Automattic\WooCommerce\EmailEditor\Integrations\Utils\Table_Wrapper_Helper;
 use WP_Block_Template;
 use WP_Block_Type_Registry;
@@ -41,9 +42,18 @@ $this->logger = $logger;
 $this->block_type_registry = WP_Block_Type_Registry::get_instance();
 $this->fallback_renderer = new Fallback();
 }
+private const TYPOGRAPHY_SUPPORT_CALLBACKS = array( 'wp_render_typography_support', 'gutenberg_render_typography_support' );
+private array $removed_typography_support = array();
 private function initialize() {
 add_filter( 'render_block', array( $this, 'render_block' ), 10, 2 );
 add_filter( 'block_parser_class', array( $this, 'block_parser' ) );
+foreach ( self::TYPOGRAPHY_SUPPORT_CALLBACKS as $callback ) {
+$priority = has_filter( 'render_block', $callback );
+if ( false !== $priority ) {
+remove_filter( 'render_block', $callback, $priority );
+$this->removed_typography_support[ $callback ] = $priority;
+}
+}
 add_filter( 'woocommerce_email_blocks_renderer_parsed_blocks', array( $this, 'preprocess_parsed_blocks' ) );
 $post_content_type = $this->block_type_registry->get_registered( 'core/post-content' );
 if ( $post_content_type ) {
@@ -82,7 +92,7 @@ do_action( 'woocommerce_email_editor_render_end' );
 }
 return array(
 'html' => $rendered_html,
-'styles' => $this->collect_styles( $post, $template ),
+'styles' => $this->collect_styles( $post ),
 );
 }
 public function block_parser() {
@@ -183,6 +193,9 @@ $result = $this->fallback_renderer->render( $block_content, $parsed_block, $cont
 return $this->add_root_horizontal_padding( $result, $parsed_block['email_attrs'] ?? array() );
 }
 private function add_root_horizontal_padding( string $content, array $email_attrs ): string {
+if ( ! Html_Processing_Helper::has_visible_content( $content ) ) {
+return $content;
+}
 $padding_left = $this->sum_padding_values(
 $email_attrs['root-padding-left'] ?? null,
 $email_attrs['container-padding-left'] ?? null
@@ -251,6 +264,12 @@ $post = $email_post;
 private function reset(): void {
 remove_filter( 'render_block', array( $this, 'render_block' ) );
 remove_filter( 'block_parser_class', array( $this, 'block_parser' ) );
+foreach ( $this->removed_typography_support as $callback => $priority ) {
+if ( is_callable( $callback ) ) {
+add_filter( 'render_block', $callback, $priority, 2 );
+}
+}
+$this->removed_typography_support = array();
 remove_filter( 'woocommerce_email_blocks_renderer_parsed_blocks', array( $this, 'preprocess_parsed_blocks' ) );
 $this->post_content_width = null;
 $this->container_padding = array();
@@ -278,7 +297,7 @@ $email_context = array();
 }
 return new Rendering_Context( $this->theme_controller->get_theme(), $email_context, $language );
 }
-private function collect_styles( WP_Post $post, $template = null ): string {
+private function collect_styles( WP_Post $post ): string {
 $styles = (string) file_get_contents( __DIR__ . '/' . self::CONTENT_STYLES_FILE );
 $styles .= (string) file_get_contents( __DIR__ . '/../../content-shared.css' );
 $layout = $this->theme_controller->get_layout_settings();
@@ -298,7 +317,11 @@ $styles .= sprintf(
 $layout['contentSize'],
 $layout['wideSize'] ?? $layout['contentSize']
 );
-$styles .= $this->theme_controller->get_stylesheet_for_rendering( $post, $template );
+$block_gap = Html_Processing_Helper::sanitize_dimension_value( $this->theme_controller->get_styles()['spacing']['blockGap'] ?? null );
+if ( '' !== $block_gap ) {
+$styles .= sprintf( 'p + p { margin-top: %s; }', $block_gap );
+}
+$styles .= $this->theme_controller->get_stylesheet_for_rendering();
 $block_support_styles = $this->theme_controller->get_stylesheet_from_context( 'block-supports', array() );
 $block_support_styles = str_replace(
 ':where(:not(.alignleft):not(.alignright):not(.alignfull))',
@@ -311,6 +334,7 @@ $block_support_styles = preg_replace(
 $block_support_styles
 );
 $styles .= $block_support_styles;
-return wp_strip_all_tags( (string) apply_filters( 'woocommerce_email_content_renderer_styles', $styles, $post ) );
+$styles = wp_strip_all_tags( (string) apply_filters( 'woocommerce_email_content_renderer_styles', $styles, $post ) );
+return Css_Selector_Normalizer::normalize( $styles );
 }
 }

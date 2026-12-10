@@ -11,6 +11,7 @@ use AmeliaBooking\Domain\Services\Payment\PaymentServiceInterface;
 use AmeliaBooking\Domain\Services\Reservation\ReservationServiceInterface;
 use AmeliaBooking\Domain\ValueObjects\String\PaymentType;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
+use AmeliaBooking\Infrastructure\Services\PayPal\PayPalResponse;
 use AmeliaBooking\Infrastructure\WP\Translations\FrontendStrings;
 use Exception;
 
@@ -34,7 +35,7 @@ class PayPalPaymentCommandHandler extends CommandHandler
      * @throws InvalidArgumentException
      * @throws Exception
      */
-    public function handle(PayPalPaymentCommand $command)
+    public function handle(PayPalPaymentCommand $command): CommandResult
     {
         $result = new CommandResult();
 
@@ -105,15 +106,16 @@ class PayPalPaymentCommandHandler extends CommandHandler
             $transfers
         );
 
-        if (!$response->isSuccessful()) {
-            $data = $response->getData();
+        // Lite/Starter licences get a StarterPaymentService, whose execute() returns an empty array.
+        if (!$response instanceof PayPalResponse || !$response->isSuccessful()) {
+            $data = $response instanceof PayPalResponse ? $response->getData() : [];
 
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage(FrontendStrings::getCommonStrings()['payment_error']);
             $result->setData(
                 [
                     'message'           => !empty($data['details'][0]['issue']) ?
-                        $data['details'][0]['issue'] : $response->getMessage(),
+                        $data['details'][0]['issue'] : ($response instanceof PayPalResponse ? $response->getMessage() : ''),
                     'paymentSuccessful' => false
                 ]
             );

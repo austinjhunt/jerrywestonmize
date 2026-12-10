@@ -339,8 +339,6 @@ class DashboardRiskRenderer {
 			$info_has_valid_data
 		);
 
-		$url_site = is_multisite() ? network_site_url() : site_url();
-
 		// --- Login Security Checklist state (booleans; the template renders
 		// the checked/disabled attributes from them) ---
 		$lockout_notify = explode( ',', (string) Config::get( 'lockout_notify' ) );
@@ -380,7 +378,7 @@ class DashboardRiskRenderer {
 					'list_add' => '',
 					'desc'     => sprintf(
 						__( '<a class="link__style_unlink llar_turquoise" href="%s">Enable email notifications</a> to receive timely alerts and updates via email.', 'limit-login-attempts-reloaded' ),
-						'/wp-admin/admin.php?page=limit-login-attempts&tab=settings#llar_lockout_notify'
+						$this->plugin->get_options_page_uri( 'settings#llar_lockout_notify' )
 					),
 				),
 				array(
@@ -403,7 +401,7 @@ class DashboardRiskRenderer {
 					'desc'     => sprintf(
 						__( '<a class="link__style_unlink llar_turquoise" href="%s" target="_blank">Allow or Deny countries</a> to ensure only legitimate users login.', 'limit-login-attempts-reloaded' ),
 						$block_by_country
-							? $url_site . '/wp-admin/admin.php?page=limit-login-attempts&tab=logs-custom'
+							? $this->plugin->get_options_page_uri( 'logs-custom' )
 							: 'https://www.limitloginattempts.com/info.php?id=2'
 					),
 				),
@@ -439,6 +437,7 @@ class DashboardRiskRenderer {
 			'api_stats'            => $api_stats,
 			'upgrade_premium_url'  => $upgrade_premium_url,
 			'show_onboarding'      => ! $is_active_app_custom && empty( $setup_code ),
+			'onboarding_toast'     => $this->get_onboarding_toast_message( Config::get( 'onboarding_complete_toast' ) ),
 			'chart_circle_data'    => $chart_circle_data,
 			'show_trial_block'           => ! $is_active_app_custom && empty( $setup_code ),
 			'show_premium_disabled_block' => ! $is_active_app_custom && ! empty( $setup_code ),
@@ -451,7 +450,7 @@ class DashboardRiskRenderer {
 				'bullets'   => array(
 					__( 'No credit card required. Automatically revert to the free version when the trial is complete.', 'limit-login-attempts-reloaded' ),
 					__( 'Unlock advanced security features including Cloud Protection, Block by Country, Login Firewall, and Successful Login Logs', 'limit-login-attempts-reloaded' ),
-					__( 'Stop brute force attacks before they reach your login page with one of the strongest login protection systems for WordPress', 'limit-login-attempts-reloaded' ),
+					__( 'Stop brute force attacks before they reach your database with one of the strongest login protection systems for WordPress', 'limit-login-attempts-reloaded' ),
 				),
 				'cta_title' => LimitLoginAttempts::trial_label(),
 				'cta_label' => LimitLoginAttempts::trial_label(),
@@ -488,5 +487,44 @@ class DashboardRiskRenderer {
 			),
 			'checklist'           => $checklist,
 		);
+	}
+
+	/**
+	 * Map a stored onboarding completion outcome to the dashboard toast text.
+	 * Does not clear the flag here — clear runs on admin_footer after output.
+	 *
+	 * @param string $outcome Outcome key from Config::onboarding_complete_toast.
+	 * @return string Empty when there is nothing to show.
+	 */
+	public function get_onboarding_toast_message( $outcome ) {
+		$message = '';
+		if ( Config::ONBOARDING_TOAST_TRIAL === $outcome ) {
+			$message = __( 'You\'re All Set! Congratulations! Your free trial is now active, and your site is protected by our global threat intelligence network. You\'re ready to go!', 'limit-login-attempts-reloaded' );
+		} elseif ( Config::ONBOARDING_TOAST_BASIC === $outcome ) {
+			$message = __( 'You\'re All Set! Congratulations! You\'ve completed the setup, and your site is now protected against brute-force attacks. You\'re ready to go!', 'limit-login-attempts-reloaded' );
+		}
+
+		if ( '' !== $message ) {
+			$this->schedule_onboarding_toast_clear();
+		}
+
+		return $message;
+	}
+
+	/**
+	 * Clear the one-shot toast after the admin page (including the toast) has rendered.
+	 */
+	public function clear_onboarding_complete_toast() {
+		Config::update( 'onboarding_complete_toast', '' );
+	}
+
+	/**
+	 * Schedule a single clear on admin_footer so buffered/truncated output still had the toast.
+	 */
+	private function schedule_onboarding_toast_clear() {
+		if ( has_action( 'admin_footer', array( $this, 'clear_onboarding_complete_toast' ) ) ) {
+			return;
+		}
+		add_action( 'admin_footer', array( $this, 'clear_onboarding_complete_toast' ), 999 );
 	}
 }

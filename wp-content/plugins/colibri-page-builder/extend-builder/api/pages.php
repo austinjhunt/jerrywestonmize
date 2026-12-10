@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp_colibri_v1_duplicate_page($req)
 {
     if (!colibri_user_can_customize()) {

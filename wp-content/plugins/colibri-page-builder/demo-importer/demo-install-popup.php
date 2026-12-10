@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
 <script type="text/template" id="tmpl-colibri-demo-import-popup" style="display: none">
     <div class="colibri-demo-import-popup-container">
         <div class="demo-container">

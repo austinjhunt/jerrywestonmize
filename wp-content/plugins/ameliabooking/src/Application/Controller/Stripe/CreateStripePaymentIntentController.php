@@ -40,6 +40,7 @@ class CreateStripePaymentIntentController extends Controller
         // Identifies a reservation this request supersedes, so returning to the payment step reuses the
         // hold it already has instead of releasing it and taking a new one.
         'cacheName',
+        'ivy',
     ];
 
     /**

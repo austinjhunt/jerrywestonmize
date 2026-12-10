@@ -4,6 +4,7 @@ namespace AmeliaBooking\Application\Commands\Outlook;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Factory\Outlook\OutlookCalendarFactory;
 use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
@@ -11,8 +12,10 @@ use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Outlook\OutlookCalendarRepository;
 use AmeliaBooking\Infrastructure\Repository\User\ProviderRepository;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 use AmeliaBooking\Infrastructure\Services\Outlook\AbstractOutlookCalendarMiddlewareService;
 use AmeliaBooking\Infrastructure\Services\Outlook\AbstractOutlookCalendarService;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 use Throwable;
 
 class FetchOutlookMiddlewareAccessTokenCommandHandler extends CommandHandler
@@ -20,20 +23,44 @@ class FetchOutlookMiddlewareAccessTokenCommandHandler extends CommandHandler
     /**
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
+     * @throws AccessDeniedException
      */
     public function handle(FetchOutlookMiddlewareAccessTokenCommand $command): CommandResult
     {
         $result = new CommandResult();
 
-        $accessToken = $this->normalizeAccessToken($command->getField('params')['access_token'] ?? null);
+        /** @var MiddlewareConnectService $connectService */
+        $connectService = $this->container->get('infrastructure.middleware.connect.service');
 
-        $providerId = $command->getField('params')['providerId'] ?? null;
+        // Without a signature this is the middleware reporting denied consent or a failed exchange.
+        if ($command->getField('signature') === null) {
+            $handoff = $connectService->cancelHandoff('outlook', $command->getField('handoff'));
 
-        $returnUrl = $command->getField('params')['returnUrl'] ?? null;
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Outlook Calendar was not connected');
+            $result->setUrl($this->getLandingUrl($handoff['providerId'], $handoff['returnUrl']));
 
-        if (!$accessToken) {
+            return $result;
+        }
+
+        $handoff = $connectService->receiveToken(
+            'outlook',
+            $command->getField('access_token'),
+            $command->getField('handoff'),
+            $command->getField('signature')
+        );
+
+        $accessToken = $handoff['accessToken'];
+
+        $providerId = $handoff['providerId'];
+
+        $decodedToken = json_decode($accessToken, true);
+
+        if (!is_array($decodedToken) || empty($decodedToken['access_token'])) {
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage('Access token is required');
+            $result->setUrl($this->getLandingUrl($providerId, $handoff['returnUrl']));
+
             return $result;
         }
 
@@ -141,12 +168,7 @@ class FetchOutlookMiddlewareAccessTokenCommandHandler extends CommandHandler
 
             $result->setResult(CommandResult::RESULT_SUCCESS);
             $result->setMessage('Successfully fetched access token');
-
-            $result->setUrl(AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-employees#/manage/' . $providerId . '/integrations/outlook-calendar');
-
-            if ($returnUrl) {
-                $result->setUrl($returnUrl);
-            }
+            $result->setUrl($this->getLandingUrl($providerId, $handoff['returnUrl']));
 
             return $result;
         }
@@ -172,36 +194,32 @@ class FetchOutlookMiddlewareAccessTokenCommandHandler extends CommandHandler
         $result->setResult(CommandResult::RESULT_SUCCESS);
         $result->setMessage('Successfully fetched access token');
         $result->setData($outlookAccountData);
-
-        $result->setUrl(
-            AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-features-integrations#/integrations/microsoft/general'
-        );
+        $result->setUrl($this->getLandingUrl(null, null));
 
         return $result;
     }
 
     /**
-     * Middleware can return the token JSON as a slashed query-string value.
-     *
-     * @param string|null $accessToken
-     *
-     * @return string|null
+     * Where the admin lands after the connect flow. The return URL was validated and stored on this site
+     * when the flow started.
      */
-    private function normalizeAccessToken(?string $accessToken): ?string
+    private function getLandingUrl(?int $providerId, ?string $returnUrl): string
     {
-        if (!$accessToken) {
-            return $accessToken;
+        if ($returnUrl) {
+            return $returnUrl;
         }
 
-        $decoded = json_decode($accessToken, true);
-
-        if (!is_array($decoded)) {
-            $decoded = json_decode(stripslashes($accessToken), true);
+        if ($providerId) {
+            return PageSlugService::url(
+                'wpamelia-employees',
+                '/manage/' . $providerId . '/integrations/outlook-calendar'
+            );
         }
 
-        $encoded = is_array($decoded) ? json_encode($decoded) : false;
-
-        return $encoded ?: $accessToken;
+        return PageSlugService::url(
+            'wpamelia-features-integrations',
+            '/integrations/microsoft/general'
+        );
     }
 
     /**

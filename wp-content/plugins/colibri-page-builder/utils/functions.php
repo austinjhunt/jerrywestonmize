@@ -2,6 +2,10 @@
 
 use ColibriWP\PageBuilder\ThemeHooks;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action( 'colibri_page_builder/activated', function ( $builder ) {
 
     /** @var  \ColibriWP\PageBuilder\PageBuilder $builder */
@@ -42,19 +46,6 @@ function colibri_builder_customize_reorganize( $wp_customize ) {
 
     }
 }
-
-add_filter( 'colibri_page_builder/license_data', function ( $data ) {
-
-    $data = array_merge( $data, array(
-        'license_active_endpoint' => 'https://app.colibriwp.com/api/license/activate',
-        'license_check_endpoint'  => 'https://app.colibriwp.com/api/license/check',
-        'product_update_endpoint' => 'https://app.colibriwp.com/api/product/update',
-        'dashboard_url'           => 'https://app.colibriwp.com/',
-    ) );
-
-    return $data;
-} );
-
 
 add_action( 'customize_register', 'colibri_builder_customize_reorganize', PHP_INT_MAX, 1 );
 

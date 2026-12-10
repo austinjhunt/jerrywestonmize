@@ -40,7 +40,7 @@ class UpdateCustomerCommandHandler extends CommandHandler
      * @throws QueryExecutionException
      * @throws AccessDeniedException
      */
-    public function handle(UpdateCustomerCommand $command)
+    public function handle(UpdateCustomerCommand $command): CommandResult
     {
         $result = new CommandResult();
 
@@ -62,7 +62,10 @@ class UpdateCustomerCommandHandler extends CommandHandler
 
         $customerData['type'] = Entities::CUSTOMER;
 
-        if (!$command->getPermissionService()->currentUserCanWrite(Entities::CUSTOMERS)) {
+        if (
+            !$command->getPermissionService()->currentUserCanWrite(Entities::CUSTOMERS) &&
+            !$userAS->canProviderWriteCustomers($command->getPermissionService()->getCurrentUser())
+        ) {
             if ($command->getToken()) {
                 $provider = $command->getCabinetType() === 'provider'
                     ? $userAS->getAuthenticatedUser($command->getToken(), false, 'providerCabinet')
@@ -106,8 +109,18 @@ class UpdateCustomerCommandHandler extends CommandHandler
             }
         }
 
-        if ($command->getField('externalId') === -1) {
+        if (!$userAS->isValidExternalIdInput($command->getField('externalId'))) {
+            $result->setResult(CommandResult::RESULT_CONFLICT);
+            $result->setMessage('Invalid externalId.');
+            $result->setData([]);
+
+            return $result;
+        }
+
+        if (in_array($command->getField('externalId'), [-1, '-1'], true)) {
             $command->setField('externalId', null);
+
+            $customerData['externalId'] = null;
         }
 
         /** @var SettingsService $settingsService */
@@ -174,20 +187,38 @@ class UpdateCustomerCommandHandler extends CommandHandler
         $oldExternalId = $oldUser->getExternalId() ? $oldUser->getExternalId()->getValue() : null;
         $newExternalId = $newUser->getExternalId() ? $newUser->getExternalId()->getValue() : null;
 
+        $wpLinkCaller = $command->getApiKeyCaller() ?: $currentUser;
+
         if (
-            $oldExternalId !== $newExternalId &&
-            (
-                !$currentUser ||
-                !(
-                    $currentUser->getType() === AbstractUser::USER_ROLE_ADMIN ||
-                    $currentUser->getType() === AbstractUser::USER_ROLE_MANAGER
-                )
+            $userAS->isForbiddenWpUserLinkChange(
+                $command->getField('externalId'),
+                $oldExternalId,
+                $newExternalId,
+                $wpLinkCaller
             )
         ) {
-           // Non-admin/manager cannot change externalId at all
-
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage('Could not update user.');
+
+            return $result;
+        }
+
+        if (
+            (
+                $newExternalId &&
+                $newExternalId !== $oldExternalId &&
+                $userAS->isWpUserLinkedToAnotherUser($newExternalId, (int)$command->getArg('id'))
+            ) ||
+            $userAS->isWpUserMatchLinkedToAnotherUser(
+                $command->getField('externalId'),
+                $newUser->getEmail()->getValue(),
+                $wpLinkCaller,
+                (int)$command->getArg('id')
+            )
+        ) {
+            $result->setResult(CommandResult::RESULT_CONFLICT);
+            $result->setMessage('This WordPress user is already linked to another Amelia user.');
+            $result->setData([]);
 
             return $result;
         }
@@ -272,12 +303,16 @@ class UpdateCustomerCommandHandler extends CommandHandler
             return $result;
         }
 
-        if ($command->getField('externalId') === 0) {
-            /** @var UserApplicationService $userAS */
-            $userAS = $this->getContainer()->get('application.user.service');
+        $wpUserCreated = $userAS->createWpUserFromRequestIfAllowed(
+            $command->getField('externalId'),
+            (int)$command->getArg('id'),
+            $newUser,
+            Entities::CUSTOMER,
+            $command->getField('password'),
+            $wpLinkCaller
+        );
 
-            $userAS->setWpUserIdForNewUser($command->getArg('id'), $newUser, Entities::CUSTOMER);
-        } elseif ($linkedWpId) {
+        if (!$wpUserCreated && $linkedWpId) {
             $wpUserData = [
                 'ID'         => $linkedWpId,
                 'first_name' => $newUser->getFirstName() ? $newUser->getFirstName()->getValue() : '',

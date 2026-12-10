@@ -2,7 +2,7 @@
 
 namespace AmeliaHttp\Discovery\Strategy;
 
-use AmeliaVendor\GuzzleHttp\Client as AmeliaVendor\GuzzleHttp;
+use AmeliaVendor\GuzzleHttp\Client as GuzzleHttp;
 use AmeliaVendor\GuzzleHttp\Promise\Promise;
 use AmeliaVendor\GuzzleHttp\Psr7\Request as GuzzleRequest;
 use AmeliaHttp\Adapter\Artax\Client as Artax;

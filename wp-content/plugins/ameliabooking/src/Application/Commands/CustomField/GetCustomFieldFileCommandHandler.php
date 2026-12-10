@@ -17,7 +17,9 @@ use AmeliaBooking\Domain\Entity\Booking\Appointment\Appointment;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\CustomerBooking;
 use AmeliaBooking\Domain\Entity\Booking\Event\Event;
 use AmeliaBooking\Domain\Entity\User\AbstractUser;
+use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\AppointmentRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\CustomerBookingRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\EventRepository;
@@ -41,7 +43,7 @@ class GetCustomFieldFileCommandHandler extends CommandHandler
      * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException
      * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
      */
-    public function handle(GetCustomFieldFileCommand $command)
+    public function handle(GetCustomFieldFileCommand $command): CommandResult
     {
         /** @var AbstractUser $currentUser */
         $currentUser = $this->container->get('logged.in.user');
@@ -52,7 +54,7 @@ class GetCustomFieldFileCommandHandler extends CommandHandler
         /** @var SettingsService $settingsDS */
         $settingsDS = $this->container->get('domain.settings.service');
 
-        $isCabinetPage = $command->getPage() === 'cabinet';
+        $isCabinetPage = $command->isCabinetOrMobilePage();
 
         $result = new CommandResult();
 
@@ -113,6 +115,10 @@ class GetCustomFieldFileCommandHandler extends CommandHandler
 
             /** @var CustomerBooking $customerBooking */
             $customerBooking = $customerBookingRepository->getById($command->getArg('bookingId'));
+        }
+
+        if ($currentUser->getType() === AbstractUser::USER_ROLE_CUSTOMER && !$this->isFileOwner($currentUser, $customer, $customerBooking)) {
+            throw new AccessDeniedException('You are not allowed to read file.');
         }
 
         if (!$customer && $currentUser && $currentUser->getType() === AbstractUser::USER_ROLE_PROVIDER) {
@@ -188,5 +194,22 @@ class GetCustomFieldFileCommandHandler extends CommandHandler
         $result->setResult(CommandResult::RESULT_SUCCESS);
 
         return $result;
+    }
+
+    private function isFileOwner(AbstractUser $user, ?Customer $customer, ?CustomerBooking $customerBooking): bool
+    {
+        /** @var Id|null $userId */
+        $userId = $user->getId();
+
+        if (!$userId) {
+            return false;
+        }
+
+        if ($customer) {
+            return (int)$customer->getId()->getValue() === (int)$userId->getValue();
+        }
+
+        return $customerBooking !== null &&
+            (int)$customerBooking->getCustomerId()->getValue() === (int)$userId->getValue();
     }
 }

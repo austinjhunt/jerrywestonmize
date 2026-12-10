@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function colibri_force_check_updates()
 {
     colibri_force_check_plugins_update();

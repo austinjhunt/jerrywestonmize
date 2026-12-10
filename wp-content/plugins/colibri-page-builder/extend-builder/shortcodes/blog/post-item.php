@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode( 'colibri_post_title', '\ExtendBuilder\colibri_post_title' );
 add_shortcode( 'colibri_post_content', '\ExtendBuilder\colibri_post_content' );
 add_shortcode( 'colibri_post_excerpt', '\ExtendBuilder\colibri_post_excerpt' );

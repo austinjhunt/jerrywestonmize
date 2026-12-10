@@ -43,7 +43,7 @@ class SiteLeadsSection extends \WP_Customize_Section {
                         <button type="button" class="customize-help-toggle dashicons dashicons-editor-help" aria-expanded="false"><span class="screen-reader-text">
 								<?php
                                 /* translators: Hidden accessibility text. */
-                                _e( 'Help', 'colibriwp');
+                                _e( 'Help', 'colibri-wp');
                                 ?>
 							</span></button>
                         <div class="description customize-section-description">

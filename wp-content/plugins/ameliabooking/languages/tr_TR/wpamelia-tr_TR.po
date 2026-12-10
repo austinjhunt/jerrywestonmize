@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "Rezervasyon sayısı"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr "%1$s, %2$s, iptal edildi."
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr "%1$s, %2$s, reddedildi."
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr "%1$s, %2$s için rezervasyon yaptı (%3$s)."
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr "%2$s tarihli %1$s randevusunun durumu değişti."
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr "%2$s tarihli %1$s randevusu güncellendi."
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Etkinlik Kaydı Yapıldı"
 
@@ -217,6 +241,9 @@ msgstr "15dk"
 msgid "1 day"
 msgstr "1 gün"
 
+msgid "1 hour after"
+msgstr "1 saat sonra"
+
 msgid "1 week"
 msgstr "1 hafta"
 
@@ -234,6 +261,9 @@ msgstr "1dk"
 
 msgid "20min"
 msgstr "20dk"
+
+msgid "24 hours after"
+msgstr "24 saat sonra"
 
 msgid "2 days"
 msgstr "2 gün"
@@ -300,6 +330,14 @@ msgstr "8s"
 
 msgid "9h"
 msgstr "9s"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -442,13 +480,15 @@ msgid "Activate"
 msgstr "Etkinleştir"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Şimdi etkinleştir"
 
 msgid "Activate with Envato"
 msgstr "Envato ile Etkinleştir"
 
 msgid "Activate your license to unlock the features included in your plan."
 msgstr ""
+"Planınızda yer alan özelliklerin kilidini açmak için lisansınızı "
+"etkinleştirin."
 
 msgid "Activated with Envato"
 msgstr "Envato ile etkinleştirildi"
@@ -568,6 +608,9 @@ msgstr "Gün(ler) ekle"
 msgid "Add day off"
 msgstr "İzin günü ekle"
 
+msgid "Add device"
+msgstr "Cihaz ekle"
+
 msgid "Add duration"
 msgstr "Süre ekle"
 
@@ -622,6 +665,11 @@ msgstr "Hizmet ekle"
 msgid "Add special day"
 msgstr "Özel gün ekle"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Takvime ekle"
 
@@ -657,6 +705,15 @@ msgid ""
 msgstr ""
 "Hesap etkinleştirildikten sonra aboneler Amelia'da müşteri olarak "
 "oluşturulacak"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
+"Bir kod oluşturduktan sonra, bu kodu Square terminalinize girerek "
+"{pluginName} ile eşleştirin. Bağlantı kurulduğunda durum otomatik olarak "
+"'Eşleştirildi' olarak güncellenecektir."
 
 msgid "After with space"
 msgstr "Uzaydan sonra"
@@ -868,7 +925,7 @@ msgid "Already have an account?"
 msgstr "Zaten bir hesabınız var mı?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Amelia'yı zaten satın aldınız mı?"
 
 msgid "Also cancel and delete future events"
 msgstr "Ayrıca gelecekteki etkinlikleri iptal edin ve silin"
@@ -893,6 +950,11 @@ msgstr "Amelia Profil Ayarları"
 
 msgid "Amelia Users Settings"
 msgstr "Amelia Kullanıcı Ayarları"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Miktar"
@@ -928,7 +990,7 @@ msgid "Apple Calendar setup"
 msgstr "Apple Takvim kurulumu"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Apple takvim etkinlikleri"
 
 msgid "Application (client) ID"
 msgstr "Uygulama (istemci) Kimliği"
@@ -999,6 +1061,9 @@ msgstr "Randevu yeniden planlanamaz"
 
 msgid "Appointment canceled"
 msgstr "Randevu iptal edildi"
+
+msgid "Appointment completed"
+msgstr "Randevu tamamlandı"
 
 msgid "Appointment date"
 msgstr "Randevu tarihi"
@@ -1072,6 +1137,9 @@ msgstr "Randevu notları"
 msgid "Appointment price"
 msgstr "Randevu fiyatı"
 
+msgid "Appointment reminder"
+msgstr "Randevu hatırlatıcısı"
+
 msgid "Appointment repeats"
 msgstr "Randevu tekrarları"
 
@@ -1084,6 +1152,9 @@ msgstr "Randevu başlangıç saati"
 msgid "Appointment status"
 msgstr "Randevu durumu"
 
+msgid "Appointment status changed"
+msgstr "Randevu durumu değişti"
+
 msgid "Appointment status has been changed to "
 msgstr "Randevu durumu şu şekilde değiştirildi"
 
@@ -1092,6 +1163,9 @@ msgstr "Randevu durumu güncellendi."
 
 msgid "Appointment title"
 msgstr "Randevu başlığı"
+
+msgid "Appointment updated"
+msgstr "Randevu güncellendi"
 
 msgid "Appointments"
 msgstr "Randevular"
@@ -1102,11 +1176,17 @@ msgstr "Randevu alındı"
 msgid "Appointments from the first package expire on:"
 msgstr "Randevu notları"
 
+msgid "Appointments have been created."
+msgstr "Randevular oluşturuldu."
+
 msgid "Appointments in this package"
 msgstr "Randevu notları"
 
 msgid "Appointments in this service"
 msgstr "Bu hizmetteki randevular"
+
+msgid "Appointments only"
+msgstr "Yalnızca randevu"
 
 msgid "Appointments to book"
 msgstr "Randevu için Rezervasyon"
@@ -1119,6 +1199,9 @@ msgstr "Randevuyu onayla bağlantısı"
 
 msgid "Approved"
 msgstr "Onaylandı"
+
+msgid "Approved reviews"
+msgstr "Onaylanmış değerlendirmeler"
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Emin misiniz? Bu işlem geri alınamaz."
@@ -1135,6 +1218,7 @@ msgstr "Bu randevuyu iptal etmek istediğinizden emin misiniz?"
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Bu randevuyu iptal etmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Bu etkinliği iptal etmek istediğinizden emin misiniz?"
@@ -1172,6 +1256,12 @@ msgstr "Bu kuponu silmek istediğinizden emin misiniz?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "Bu müşteriyi silmek istediğinizden emin misiniz?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+"Bu cihaz kodunu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Bu çalışanı silmek istediğinizden emin misiniz?"
 
@@ -1195,6 +1285,12 @@ msgstr "Bu paket rezervasyonunu silmek istediğinizden emin misiniz?"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Bu kaynağı silmek istediğinizden emin misiniz?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
+"Bu değerlendirmeyi silmek istediğinizden emin misiniz? Bu işlem geri "
+"alınamaz."
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Bu hizmeti silmek istediğinizden emin misiniz?"
@@ -1364,6 +1460,9 @@ msgstr "Ödeme yapıldıktan sonra randevu otomatik olarak onaylanır."
 msgid "Auto-fill your details using:"
 msgstr "Bilgilerinizi otomatik doldurmak için:"
 
+msgid "Auto-send rating link"
+msgstr "Değerlendirme bağlantısını otomatik olarak gönder"
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1407,12 +1506,26 @@ msgstr ""
 "{pluginName} içindeki para birimi, seçtiğiniz Square konumunun para "
 "birimiyle eşleşmiyor"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+"Müşterilere benzersiz bir değerlendirme bağlantısı içeren e-postayı otomatik "
+"olarak gönderin."
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
 msgstr ""
 "Her rezervasyon için otomatik olarak makbuz oluşturun, ödemeleri hem sizin "
 "hem de müşterileriniz için daha kolay, daha şeffaf ve tamamen basitleştirin."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
+"Müşterileri randevularını değerlendirmeye otomatik olarak davet edin. Geri "
+"bildirimler yayınlanmadan önce inceleyin ve onaylayın; ekibinizin ve "
+"hizmetlerinizin performansını kolayca takip edin."
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1447,6 +1560,13 @@ msgstr "Elite lisansında mevcuttur"
 
 msgid "Available in package"
 msgstr "Paket içinde mevcut"
+
+msgid "Average rating"
+msgstr "Ortalama puan"
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
+"Değerlendirmeler gönderildikten sonra ortalama puanlar burada görünecektir."
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1679,6 +1799,12 @@ msgstr "Rezervasyon Kapanıyor Azalan"
 
 msgid "Booking Confirmed"
 msgstr "Randevu Onaylandı"
+
+msgid "Booking Date Asc"
+msgstr "Rezervasyon Tarihi (Eskiden yeniye)"
+
+msgid "Booking Date Desc"
+msgstr "Rezervasyon Tarihi (Yeniden Eskiye)"
 
 msgid "Booking Details"
 msgstr "Rezervasyon Detayları"
@@ -1970,6 +2096,9 @@ msgstr "Devamındakileri iptal et"
 msgid "Cancel package"
 msgstr "Paketi iptal et"
 
+msgid "Cancel terminal payment"
+msgstr "Terminal ödemesini iptal et"
+
 msgid "Canceled"
 msgstr "İptal edildi"
 
@@ -2104,12 +2233,24 @@ msgstr "Grup durumunu değiştirme"
 msgid "Change password"
 msgstr "Şifreyi değiştir"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr "Terminalde Ücretlendirme"
+
 msgid "Charge type"
 msgstr "Vergi türü"
+
+msgid "Charge {amount}"
+msgstr "Ücret {amount}"
 
 msgid "Check customer's name for existing email/phone when booking"
 msgstr ""
 "Rezervasyon sırasında mevcut e-posta için müşterinin adını kontrol edin"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2252,6 +2393,11 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Düzen varyantını seçin"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+"Rezervasyon web sitesinde puanları ve değerlendirmeleri gösterme ayarlarını "
+"seçin."
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2268,8 +2414,15 @@ msgid "Choose whether you want to manage services, events, or both."
 msgstr ""
 "Hizmetleri, etkinlikleri veya her ikisini birden yönetmek istediğinizi seçin."
 
+msgid "Choose which Square POS terminal to process this {amount} payment."
+msgstr ""
+"Bu {amount} ödemesini işlemek için hangi Square POS terminalini seçeceğinizi "
+"belirleyin."
+
 msgid "Choose which tab users see first when they log in"
 msgstr ""
+"Kullanıcıların oturum açtıklarında ilk olarak hangi sekmeyi göreceklerini "
+"seçin"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Adım adım formda ilk adımın düzenini seçme"
@@ -2360,6 +2513,18 @@ msgid ""
 msgstr ""
 "Müşterilerinizin rezervasyonu tamamlamadan önce ek bilgilerini toplayın."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+"Randevulardan sonra müşteri puanlarını ve değerlendirmelerini toplayın ve "
+"denetleyin."
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+"Her randevudan sonra otomatik olarak gönderilen değerlendirme istekleriyle "
+"daha fazla geri bildirim toplayın"
+
 msgid "Collect the information your business truly needs"
 msgstr "İşletmenizin gerçekten ihtiyaç duyduğu bilgileri toplayın"
 
@@ -2371,6 +2536,9 @@ msgstr "Renkler"
 
 msgid "Colors & Fonts"
 msgstr "Renkler ve Yazı Tipleri"
+
+msgid "Coming soon"
+msgstr "Yakında"
 
 msgid "Comma-dot"
 msgstr "Virgül-nokta"
@@ -2457,7 +2625,7 @@ msgid "Confirm"
 msgstr "Onayla"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "İptali Onayla"
 
 msgid "Confirm My Appointment"
 msgstr "Randevumu Onayla"
@@ -2479,21 +2647,21 @@ msgid ""
 "with your employees’."
 msgstr ""
 "Apple Takvimleri'ni bağlayarak kişisel ve profesyonel etkinliklerinizi "
-"çalışanlarınızın etkinlikleriyle senkronize edin."
+"çalışanlarınızın etkinlikleriyle eşitleyin."
 
 msgid ""
 "Connect Google Calendars to sync your personal and professional events, "
 "along with your employees’."
 msgstr ""
 "Google Takvimleri bağlayarak kişisel ve profesyonel etkinliklerinizi "
-"çalışanlarınızın etkinlikleriyle senkronize edin."
+"çalışanlarınızın etkinlikleriyle eşitleyin."
 
 msgid ""
 "Connect Outlook Calendars to sync your personal and professional events, "
 "along with your employees’."
 msgstr ""
 "Outlook Takvimlerini bağlayarak kişisel ve profesyonel etkinliklerinizi "
-"çalışanlarınızın etkinlikleriyle senkronize edin."
+"çalışanlarınızın etkinlikleriyle eşitleyin."
 
 msgid ""
 "Connect employee calendars, meeting tools, and other integrations to keep "
@@ -2501,8 +2669,8 @@ msgid ""
 "team."
 msgstr ""
 "Çalışan takvimlerini, toplantı araçlarını ve diğer entegrasyonları birbirine "
-"bağlayarak, tüm ekibinizde programların mükemmel bir şekilde senkronize "
-"olmasını ve iletişimin sorunsuz bir şekilde gerçekleşmesini sağlayın."
+"bağlayarak, tüm ekibinizde programların mükemmel bir şekilde eşitlenmesini "
+"ve iletişimin sorunsuz bir şekilde gerçekleşmesini sağlayın."
 
 msgid "Connect to Apple Calendar"
 msgstr "Apple Takvim'e Bağla"
@@ -2976,6 +3144,13 @@ msgstr "Müşteri güncellendi."
 
 msgid "Customer information"
 msgstr "Müşteri bilgileri"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
+"Müşteri, Square terminaliyle etkileşim halindedir. Lütfen ödeme onayı için "
+"bekleyin."
 
 msgid "Customer last name"
 msgstr "Müşteri soyadı"
@@ -3915,6 +4090,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3924,6 +4109,17 @@ msgstr ""
 "strong> adresinde bekliyoruz.<br><br>\n"
 "Bizi tercih ettiğiniz için teşekkür ederiz,<br>\n"
 "<strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4104,7 +4300,7 @@ msgid "Default back end page"
 msgstr "Varsayılan arka uç sayfası"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Varsayılan açılış sekmesi"
 
 msgid "Default language"
 msgstr "Varsayılan dil"
@@ -4179,6 +4375,12 @@ msgstr ""
 "rezervasyonda desteklenen bir dil kullanılmışsa, bu dil otomatik olarak "
 "seçilir; aksi takdirde, manuel olarak ayarlayabilirsiniz."
 
+msgid "Delay amount"
+msgstr "Gecikme miktarı"
+
+msgid "Delay unit"
+msgstr "Gecikme birimi"
+
 msgid "Delete"
 msgstr "Sil"
 
@@ -4236,6 +4438,9 @@ msgstr "Profili sil"
 msgid "Delete resource"
 msgstr "Kaynağı sil"
 
+msgid "Delete review"
+msgstr "Değerlendirmeyi sil"
+
 msgid "Delete service"
 msgstr "Hizmeti sil"
 
@@ -4291,11 +4496,29 @@ msgstr "Açıklama"
 msgid "Description:"
 msgstr "Açıklama:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+"Özelleştirilebilir blok denetimleriyle sayfaları tasarlayın ve "
+"rezervasyonları doğrudan WordPress'te yapılandırın."
+
 msgid "Details"
 msgstr "Detaylar"
 
 msgid "Details changed"
 msgstr "Ayrıntılar değiştirildi"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+"Derecelendirme bağlantısını içeren takip e-postasının ne zaman "
+"gönderileceğini belirleyin."
+
+msgid "Device code generated successfully"
+msgstr "Cihaz kodu başarıyla oluşturuldu"
+
+msgid "Device deleted successfully"
+msgstr "Cihaz başarıyla silindi"
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "E-postayı almadınız mı? Spam filtrenizi kontrol edin veya"
@@ -4346,6 +4569,9 @@ msgstr "İndirim Azalan"
 msgid "Discount (%)"
 msgstr "İndirim (%)"
 
+msgid "Discount code"
+msgstr "İndirim kodu"
+
 msgid "Discount type"
 msgstr "İndirim türü"
 
@@ -4366,6 +4592,9 @@ msgid ""
 msgstr ""
 "BuddyBoss üye profillerinde {pluginName} rezervasyon formlarını ve "
 "panellerini görüntüleyin."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "İçe aktarma işlemi tamamlanana kadar çıkmayın."
@@ -4550,6 +4779,13 @@ msgstr "Her biri:"
 msgid "Each spot counts as one attendee."
 msgstr "Her bir yer bir katılımcı olarak sayılır."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+"Elementor'un sezgisel sürükle ve bırak sayfa oluşturucusunu kullanarak "
+"{pluginName} rezervasyon formunu web sitenize kolayca ekleyin."
+
 msgid "Easily export your customer data in one click"
 msgstr "Müşteri verilerinizi tek bir tıklama ile kolayca dışa aktarın"
 
@@ -4611,6 +4847,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Google Takvim'e bağlıyken randevuları/etkinlikleri düzenleyin. Etkinlikler "
+"yeniden planlanır veya silinir."
 
 msgid "Edit block time"
 msgstr "Blok süresini düzenle"
@@ -4644,6 +4882,9 @@ msgstr "Etkinlik sayfasını düzenle"
 
 msgid "Edit location"
 msgstr "Konumu düzenle"
+
+msgid "Edit notification template"
+msgstr "Bildirim şablonunu düzenle"
 
 msgid "Edit package"
 msgstr "Paketi düzenle"
@@ -4688,6 +4929,9 @@ msgstr ""
 "Tercih ettiğiniz programa göre tekrarlanan etkinlikleri zahmetsizce "
 "ayarlayın ve yönetin; hem işletmeniz hem de müşterileriniz için esneklik, "
 "tutarlılık ve sorunsuz bir deneyim sunun."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4740,6 +4984,14 @@ msgstr "Çalışan Profili"
 
 msgid "Employee Selection"
 msgstr "Çalışan Seçimi"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr "Çalışan avatarı"
 
 msgid "Employee badges"
 msgstr "Çalışan rozetleri"
@@ -4856,6 +5108,9 @@ msgstr "Çalışan kurulumu"
 msgid "Employees"
 msgstr "Çalışanlar"
 
+msgid "Employees only"
+msgstr "Yalnızca çalışanlar"
+
 msgid "Empower your team with seamless integrations"
 msgstr "Sorunsuz entegrasyonlarla ekibinize güç katın"
 
@@ -4894,6 +5149,13 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Veri kullanımını etkinleştir"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+"Divi Builder modüllerini kullanarak {pluginName} adresindeki rezervasyon "
+"formunu kolayca entegre edin."
+
 msgid "Enable guest booking"
 msgstr "Misafir rezervasyonunu etkinleştir"
 
@@ -4912,6 +5174,13 @@ msgstr "Tekrarlayan etkinliği etkinleştir"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Grup rezervasyonu için kaynak kullanımını etkinleştir"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
+"Puanlama gönderilirken müşteri değerlendirmelerinin zorunlu olmasını "
+"istiyorsanız bu seçeneği etkinleştirin."
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5543,6 +5812,9 @@ msgstr "Etkinlik etiketleri kaydedildi."
 msgid "Event tags setup"
 msgstr "Etkinlik etiketleri kurulumu"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Etkinlik biletleri"
 
@@ -5593,6 +5865,9 @@ msgstr "Etkinlik listesi"
 
 msgid "Events list view"
 msgstr "Etkinlikler listesi görünümü"
+
+msgid "Events only"
+msgstr "Yalnızca etkinlikler"
 
 msgid "Events pagination"
 msgstr "Etkinlik sayfalaması"
@@ -6019,6 +6294,22 @@ msgid "Generate"
 msgstr "Üret"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+"Buradan bir cihaz kodu oluşturun ve bunu Square Terminal'inize girin. Kod "
+"onaylandıktan sonra, terminaliniz otomatik olarak \"EŞLEŞTİRİLDİ\" olarak "
+"görünecektir. Yalnızca burada oluşturulan kodları kullanın; Square "
+"Dashboard'dan alınan kodlar uyumlu değildir."
+
+msgid "Generate code"
+msgstr "Kod oluştur"
+
+msgid "Generate device code"
+msgstr "Cihaz kodunu oluştur"
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6027,6 +6318,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Ödeme bağlantısı oluştur"
+
+msgid "Generated Device Codes"
+msgstr "Oluşturulan Cihaz Kodları"
 
 msgid "Get in Touch"
 msgstr "İletişime Geçin"
@@ -6062,6 +6356,9 @@ msgstr "Bildirimlere git"
 
 msgid "Go to Step-by-step form"
 msgstr "Adım adım forma git"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -6108,7 +6405,7 @@ msgid "Google Meet setup"
 msgstr "Google Meet kurulumu"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Google Takvim etkinlikleri"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Google reCAPTCHA v2 gizli anahtarı"
@@ -6145,6 +6442,9 @@ msgstr "Grup bileti zaten tarandı"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Sınırsız çalışan yönetimi ile ekibinizi büyütün"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Spor salonları"
@@ -6539,6 +6839,58 @@ msgstr ""
 "<b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+"Merhaba <strong>%customer_first_name%</strong>,<br><br>\n"
+"<strong>%appointment_date%</strong> tarihinde <strong>%employee_full_name%</"
+"strong> ile yaptığınız randevu için teşekkür ederiz. Harika bir deneyim "
+"yaşadığınızı umuyoruz!\n"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\">\n"
+"<tr>\n"
+"<td style=\"padding-right: 16px; vertical-align: top;\">%employee_avatar%</"
+"td>\n"
+"<td style=\"vertical-align: top; font-family: Arial, sans-serif; font-size: "
+"14px; color: #334155;\">\n"
+"<strong>%employee_full_name%</strong><br>\n"
+"%service_name% · %appointment_duration%\n"
+"</td>\n"
+"</tr>\n"
+"</table>\n"
+"<div style=\"margin: 24px 0 8px; font-family: Arial, sans-serif; font-size: "
+"14px; font-weight: bold; color: #334155;\">Deneyiminizi nasıl "
+"değerlendirirsiniz?</div>\n"
+"<div style=\"margin: 0 0 24px; font-family: Arial, sans-serif; font-size: "
+"24px; letter-spacing: 4px;\">\n"
+"<a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;\">★ "
+"★ ★ ★ ★</a>\n"
+"</div>\n"
+"<a href=\"%rating_link%\" style=\"display: inline-block; padding: 12px 24px; "
+"background-color: #1a84ee; color: #ffffff; text-decoration: none; border-"
+"radius: 4px; font-family: Arial, sans-serif; font-size: 14px; font-weight: "
+"bold;\">Değerlendirme yapın →</a>\n"
+"<br><br>\n"
+"Teşekkürler,<br>\n"
+"<strong>%company_name%</strong>"
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6803,6 +7155,9 @@ msgstr "Konumu gizle"
 msgid "Hide locked features"
 msgstr "Kilitli özellikleri gizle"
 
+msgid "Hide logo"
+msgstr "Logoyu gizle"
+
 msgid "Hide package"
 msgstr "Paketi gizle"
 
@@ -6814,6 +7169,13 @@ msgstr "Hizmeti gizle"
 
 msgid "Hide tax"
 msgstr "Vergiyi gizle"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
+"Eklenti sayfalarından, WordPress yönetici menüsünden ve yönetici araç "
+"çubuğundan logoyu gizleyin."
 
 msgid "Hide tips & suggestions"
 msgstr "İpuçlarını ve önerileri gizle"
@@ -6827,6 +7189,9 @@ msgstr "Daha yüksek fiyat metni"
 msgid "Highest price"
 msgstr "En yüksek fiyat"
 
+msgid "Highest rating"
+msgstr "En yüksek puan"
+
 msgid "Host link"
 msgstr "Toplantı oluşturucu bağlantısı"
 
@@ -6838,6 +7203,9 @@ msgstr "Saat"
 
 msgid "Hours"
 msgstr "Saatler"
+
+msgid "How device pairing works"
+msgstr "Cihaz eşleştirme nasıl çalışır?"
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Kaç katılımcı için etkinlikte rezervasyon yapmak istiyorsunuz?"
@@ -6851,8 +7219,14 @@ msgstr "Nasıl yapılır"
 msgid "How to get your"
 msgstr "Nasıl elde edebilirsiniz?"
 
+msgid "How was your appointment?"
+msgstr "Randevunuz nasıl geçti?"
+
 msgid "How will you use {pluginName}?"
 msgstr "{pluginName} eklentisini nasıl kullanacaksınız?"
+
+msgid "How would you rate your experience?"
+msgstr "Deneyiminizi nasıl değerlendirirsiniz?"
 
 msgid "ID"
 msgstr "Kimlik"
@@ -7033,7 +7407,7 @@ msgid "Import"
 msgstr "İçe Aktar"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "İçe/Dışa Aktarma"
 
 msgid "Import Failed"
 msgstr "İçe Aktarma Başarısız"
@@ -7066,7 +7440,7 @@ msgid "Import failed. Review the details below."
 msgstr "İçe aktarma başarısız oldu. Aşağıdaki ayrıntıları inceleyin."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Amelia verilerinizi içe veya dışa aktarın."
 
 msgid "Import progress"
 msgstr "İçe aktarma ilerlemesi"
@@ -7081,10 +7455,10 @@ msgid "Import successful"
 msgstr "İçe aktarma başarılı"
 
 msgid "Importing Google calendar sync"
-msgstr "Google takvim senkronizasyonunu içe aktarma"
+msgstr "Google takvim eşitlemesini içe aktarma"
 
 msgid "Importing Outlook calendar sync"
-msgstr "Outlook takvim senkronizasyonunu içe aktarma"
+msgstr "Outlook takvim eşitlemesini içe aktarma"
 
 msgid "Importing appointments"
 msgstr "Randevular içe aktarılıyor"
@@ -7463,6 +7837,9 @@ msgstr "Geçersiz Stripe yayınlanabilir anahtarı."
 
 msgid "Invalid Stripe secret key."
 msgstr "Geçersiz Stripe gizli anahtarı."
+
+msgid "Invalid written review."
+msgstr "Yazılı değerlendirme geçersiz."
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Görünmez reCAPTCHA rozeti"
@@ -7923,6 +8300,9 @@ msgstr "Daha düşük fiyat metni"
 msgid "Lowest price"
 msgstr "En düşük fiyat"
 
+msgid "Lowest rating"
+msgstr "En düşük puan"
+
 msgid "Mail service"
 msgstr "Posta hizmeti"
 
@@ -8176,14 +8556,25 @@ msgstr "Dakika"
 msgid "Missing required fields:"
 msgstr "Gerekli alanlar eksik:"
 
+msgid "Mobile App"
+msgstr "Mobil Uygulama"
+
 msgid "Mobile menu"
 msgstr "Mobil Menü"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Mollie ödeme bağlantısı"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Pzt"
@@ -8202,6 +8593,9 @@ msgstr "Ay"
 
 msgid "More Features Zero Limits"
 msgstr "Daha Fazla Sınırsız Özellik"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Daha fazla seçenek"
@@ -8281,6 +8675,10 @@ msgstr "Şirketinizin tatil günlerini güncellemeniz mi gerekiyor?"
 msgid "New"
 msgstr "Yeni"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Yeni Randevu"
 
@@ -8353,6 +8751,9 @@ msgstr "Yeni hizmet"
 msgid "New tax"
 msgstr "Yeni vergi"
 
+msgid "Newest first"
+msgstr "En yeniler önce"
+
 msgid "Next"
 msgstr "Sonraki"
 
@@ -8364,6 +8765,9 @@ msgstr "Ertesi gün hatırlatma"
 
 msgid "Next image"
 msgstr "Sonraki resim"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Hayır"
@@ -8414,6 +8818,9 @@ msgstr "Henüz randevu yok"
 
 msgid "No attendees found"
 msgstr "Katılımcı bulunamadı"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Rezervasyon yapılmış randevu yok"
@@ -8478,6 +8885,16 @@ msgstr "Hiçbir paket bulunamadı"
 msgid "No packages yet"
 msgstr "Henüz paket yok"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+"Eşleştirilmiş Square terminali bulunamadı. Önce Square POS ayarlarından bir "
+"terminal eşleştirin."
+
+msgid "No ratings to display"
+msgstr "Görüntülenecek değerlendirme yok"
+
 msgid "No resources yet"
 msgstr "Henüz kaynak yok"
 
@@ -8492,6 +8909,12 @@ msgstr "Sonuç bulunamadı..."
 
 msgid "No results found for"
 msgstr "Sonuç bulunamadı"
+
+msgid "No reviews found"
+msgstr "Hiçbir değerlendirme bulunamadı"
+
+msgid "No reviews yet"
+msgstr "Henüz değerlendirme yok"
 
 msgid "No services or employees available"
 msgstr "Kullanılabilir hizmet veya çalışan yok"
@@ -8516,6 +8939,9 @@ msgstr "Yaklaşan etkinlik yok"
 
 msgid "No usage limit"
 msgstr "Kullanım sınırı yok"
+
+msgid "None"
+msgstr "Hiçbiri"
 
 msgid "Not available"
 msgstr "Müsait değil"
@@ -8579,6 +9005,9 @@ msgstr "Bildirim durumu güncellenmedi."
 
 msgid "Notification template"
 msgstr "Bildirim şablonu"
+
+msgid "Notification trigger"
+msgstr "Bildirim tetikleyicisi"
 
 msgid "Notification type"
 msgstr "Bildirim türü"
@@ -8693,6 +9122,9 @@ msgstr ""
 "Ekstra özellikler kullanarak bir hizmet içinde ek satışlar veya ek "
 "avantajlar sunun."
 
+msgid "Oldest first"
+msgstr "En eskiler önce"
+
 msgid "Oliver"
 msgstr ""
 
@@ -8731,6 +9163,11 @@ msgstr "Her ayın aynı günü"
 
 msgid "Once Off"
 msgstr "Bir Sefere Mahsus Kapalı"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
+"Müşteriler değerlendirmelerini gönderdikten sonra, bu değerlendirmeler "
+"denetim için burada görünecektir."
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8889,6 +9326,9 @@ msgstr "Açılış tarihi:"
 msgid "Option {number}"
 msgstr "Seçenek {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -8951,7 +9391,7 @@ msgstr ""
 "ayarlarından hesap kurulumunu tamamlayın."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Outlook takvim etkinlikleri"
 
 msgid "Outside of working hours"
 msgstr "Çalışma saatleri dışında"
@@ -9163,6 +9603,15 @@ msgstr "Ödenen depozito"
 msgid "Paid remaining amount"
 msgstr "Ödenen kalan miktar"
 
+msgid "Paired"
+msgstr "Eşleştirilmiş"
+
+msgid "Pairing..."
+msgstr "Eşleştiriliyor..."
+
+msgid "Pairing code"
+msgstr "Eşleştirme kodu"
+
 msgid "Panel & access permissions"
 msgstr "Panel ve erişim izinleri"
 
@@ -9291,6 +9740,18 @@ msgstr "Ödeme Türü:"
 msgid "Payment amount"
 msgstr "Ödeme tutarı"
 
+msgid "Payment canceled"
+msgstr "Ödeme iptal edildi"
+
+msgid "Payment canceled from {pluginName}."
+msgstr "{pluginName} adresinden yapılan ödeme iptal edildi."
+
+msgid "Payment canceled on terminal."
+msgstr "Ödeme terminalde iptal edildi."
+
+msgid "Payment completed successfully"
+msgstr "Ödeme başarıyla tamamlandı"
+
 msgid "Payment created"
 msgstr "Ödeme oluşturuldu"
 
@@ -9308,6 +9769,9 @@ msgstr "Ödeme vadesi gelen tutar"
 
 msgid "Payment error"
 msgstr "Ödeme hatası"
+
+msgid "Payment failed"
+msgstr "Ödeme başarısız oldu"
 
 msgid "Payment history"
 msgstr "Ödeme geçmişi"
@@ -9327,14 +9791,23 @@ msgstr "Ödeme yöntemleri"
 msgid "Payment protected by policy and powered by"
 msgstr "Politika ile korunan ve tarafından desteklenen ödeme"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Ödeme bölümü"
 
 msgid "Payment status"
 msgstr "Ödeme durumu"
 
+msgid "Payment status unknown"
+msgstr "Ödeme durumu bilinmiyor"
+
 msgid "Payment summary"
 msgstr "Ödeme özeti"
+
+msgid "Payment timed out"
+msgstr "Ödeme zaman aşımına uğradı"
 
 msgid "Payment type"
 msgstr "Ödeme tipi"
@@ -9356,6 +9829,9 @@ msgstr "Bekleyen randevular"
 
 msgid "Pending payment"
 msgstr "Bekleyen ödeme"
+
+msgid "Pending reviews"
+msgstr "Bekleyen değerlendirmeler"
 
 msgid "People"
 msgstr "İnsanlar"
@@ -9389,6 +9865,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Doluluk Yüzdesi"
+
+msgid "Performed by"
+msgstr "Yapan:"
 
 msgid "Period"
 msgstr "Periyot"
@@ -9714,8 +10193,14 @@ msgstr "Lütfen bekleme listesi kapasitesini girin"
 msgid "Please fill in your address."
 msgstr "Lütfen adresinizi giriniz."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Lütfen Square'e giriş yapın"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Lütfen ilgili verileri sütunlara eşleştirin:"
@@ -9780,6 +10265,9 @@ msgstr "Lütfen bir saat seçin."
 
 msgid "Please select a type."
 msgstr "Lütfen bir tür seçin."
+
+msgid "Please select a valid rating."
+msgstr "Lütfen geçerli bir değerlendirme seçin."
 
 msgid "Please select an action."
 msgstr "Lütfen bir eylem seçin."
@@ -9925,8 +10413,8 @@ msgid ""
 "Prevent scheduling conflicts with real-time calendar syncing for every "
 "employee."
 msgstr ""
-"Her çalışan için gerçek zamanlı takvim senkronizasyonu ile planlama "
-"çakışmalarını önleyin."
+"Her çalışan için gerçek zamanlı takvim eşitlemesi ile planlama çakışmalarını "
+"önleyin."
 
 msgid "Preview"
 msgstr "Önizleme"
@@ -10033,6 +10521,9 @@ msgstr "Square ile ödemeleri kolayca işleyin."
 msgid "Processing"
 msgstr "İşleniyor"
 
+msgid "Processing payment on terminal..."
+msgstr "Terminalde ödeme işleniyor..."
+
 msgid "Profile"
 msgstr "Profil"
 
@@ -10084,6 +10575,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Satın alma işlemi bu eklentiyi otomatik olarak yükseltmez. Tam sürüme geçmek "
+"için adım adım kılavuzumuzu izleyin."
 
 msgid "Purple"
 msgstr "Mor"
@@ -10139,6 +10632,27 @@ msgstr "Rastgele"
 
 msgid "Rate"
 msgstr "Oran"
+
+msgid "Rate what?"
+msgstr "Neyi değerlendirelim?"
+
+msgid "Rating"
+msgstr "Değerlendirme"
+
+msgid "Rating & Review Details"
+msgstr "Puan ve Değerlendirme Ayrıntıları"
+
+msgid "Rating link"
+msgstr "Değerlendirme bağlantısı"
+
+msgid "Rating request has been sent."
+msgstr "Değerlendirme isteği gönderildi."
+
+msgid "Ratings & Reviews"
+msgstr "Puanlar ve Değerlendirmeler"
+
+msgid "Ratings are currently not available."
+msgstr "Şu anda puanlama mevcut değildir."
 
 msgid "Razorpay"
 msgstr ""
@@ -10296,6 +10810,10 @@ msgstr "Toplam tutarın kalanı yerinde ödenecek."
 msgid "Remind me when my SMS balance is low"
 msgstr "SMS bakiyem düşük olduğunda beni hatırlat"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr "Hatırlatma: %1$s randevusu %2$s için planlandı."
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Apple Takvim etkinlik aralıklarını kaldır"
 
@@ -10307,6 +10825,9 @@ msgstr "Google Takvim'deki meşgul zaman aralıklarını kaldır"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Outlook Takvimindeki meşgul zaman aralıklarını kaldır"
+
+msgid "Remove coupon"
+msgstr "Kuponu kaldır"
 
 msgid "Reorder Packages"
 msgstr "Paketleri Yeniden Sırala"
@@ -10443,6 +10964,15 @@ msgstr "Dönen"
 
 msgid "Revenue"
 msgstr "Gelir"
+
+msgid "Review"
+msgstr "Değerlendirme"
+
+msgid "Review has been deleted."
+msgstr "Değerlendirme silinmiştir."
+
+msgid "Review request"
+msgstr "Değerlendirme isteği"
 
 msgid "Ribbon"
 msgstr "Kurdele"
@@ -10586,6 +11116,9 @@ msgstr "Etkinlik Öncesi Planlanmış"
 msgid "Scheduled notification"
 msgstr "Planlanmış bildirim"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Kapsam"
 
@@ -10661,6 +11194,9 @@ msgstr "Paketlerde ara"
 msgid "Search resources"
 msgstr "Kaynaklarda ara"
 
+msgid "Search reviews"
+msgstr "Değerlendirme ara"
+
 msgid "Search services"
 msgstr "Hizmetlerde ara"
 
@@ -10698,7 +11234,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Stripe kullanarak ödemeleri güvenli bir şekilde işleyin."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Yükseltme kılavuzuna bakın."
 
 msgid "Segment"
 msgstr ""
@@ -10803,6 +11339,9 @@ msgstr "İmlecinizin bulunduğu yere eklemek için bir yer tutucu seçin."
 msgid "Select at least one option."
 msgstr "En az bir seçenek seçin."
 
+msgid "Select at least one target for ratings."
+msgstr "Değerlendirme için en az bir hedef seçin."
+
 msgid "Select box"
 msgstr "Seçim kutusu"
 
@@ -10862,6 +11401,9 @@ msgstr "Bu dönem için belirli bir konum seçin."
 
 msgid "Select specific services for each period."
 msgstr "Her dönem için özel hizmetler seçin."
+
+msgid "Select terminal"
+msgstr "Terminal seçin"
 
 msgid "Select the Appointment Time"
 msgstr "Randevu Süresini Seçin"
@@ -10997,6 +11539,9 @@ msgid ""
 "Send personalized email and SMS notifications tailored to your business."
 msgstr ""
 "İşletmenize özel kişiselleştirilmiş e-posta ve SMS bildirimleri gönderin."
+
+msgid "Send rating request"
+msgstr "Değerlendirme isteği gönder"
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Akıllı, kişiselleştirilmiş bildirimleri istediğiniz şekilde gönderin"
@@ -11385,6 +11930,9 @@ msgstr "Ayarlar"
 msgid "Settings have been saved."
 msgstr "Ayarlar kaydedildi."
 
+msgid "Share your experience..."
+msgstr "Deneyiminizi paylaşın..."
+
 msgid "Shared"
 msgstr "Paylaşıldı"
 
@@ -11475,6 +12023,9 @@ msgstr "{pluginName} Açılır Penceresinde Göster"
 msgid "Show less"
 msgstr "Daha az göster"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Konumu göster"
 
@@ -11495,6 +12046,9 @@ msgstr "Tekrarlayan etkinlikleri göster"
 
 msgid "Show resource"
 msgstr "Kaynağı göster"
+
+msgid "Show review"
+msgstr "Değerlendirmeyi göster"
 
 msgid "Show service"
 msgstr "Hizmeti göster"
@@ -11539,6 +12093,13 @@ msgstr ""
 msgid "Showing"
 msgstr "Gösterilen"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+"Rezervasyon formlarınızda puan ve değerlendirme gösterilmesi özelliği, "
+"gelecek bir sürümde kullanıma sunulacaktır."
+
 msgid "Sidebar"
 msgstr "Kenar Çubuğu"
 
@@ -11573,7 +12134,7 @@ msgid "Sign in with Outlook"
 msgstr "Outlook ile Giriş Yap"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Oturumu kapatın ve müşteri hesabınızı kullanın"
 
 msgid "Sign out from Google"
 msgstr "Google'dan Çıkış Yap"
@@ -11734,6 +12295,9 @@ msgstr "Yer kapasitesi"
 msgid "Square"
 msgstr ""
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Square hesabının bağlantısı başarıyla kesildi"
 
@@ -11794,6 +12358,13 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "WhatsApp bildirimleriyle bağlantıda kalın"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
+"İncelemeler herkese açık olarak yayınlanmadan önce onaylayarak veya "
+"reddederek tam kontrol sahibi olun"
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11896,8 +12467,19 @@ msgstr "Stripe Hesabı"
 msgid "Stripe Connect"
 msgstr "Stripe Bağlantısı"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Stripe ödeme bağlantısı"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Stüdyolar"
@@ -11913,6 +12495,12 @@ msgstr "Konu"
 
 msgid "Subject placeholders"
 msgstr "Konu yer tutucuları"
+
+msgid "Submit"
+msgstr "Gönder"
+
+msgid "Submitted"
+msgstr "Gönderildi"
 
 msgid "Subscribe to our mailing list"
 msgstr "Bültenimize abone olun"
@@ -11984,52 +12572,62 @@ msgstr "Bir geri bağlantı görüntüleyerek {pluginName} eklentisini destekley
 msgid "Switch Camera"
 msgstr "Kamera Değiştir"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
 
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Google Etkinliklerini Eşitle"
+
 msgid "Sync with"
-msgstr "Senkronize et"
+msgstr "Eşitle"
 
 msgid ""
 "Sync your Stripe Connect account for effortless payments and seamless "
 "payouts."
 msgstr ""
-"Kolay ödeme ve sorunsuz ödeme için Stripe Connect hesabınızı senkronize edin."
+"Kolay ödeme ve sorunsuz ödeme için Stripe Connect hesabınızı eşitleyin."
 
 msgid ""
 "Sync your and your employee's personal and professional events by connection "
 "Outlook calendars."
 msgstr ""
 "Outlook takvimlerini bağlayarak sizin ve çalışanlarınızın kişisel ve "
-"profesyonel etkinliklerini senkronize edin."
+"profesyonel etkinliklerini eşitleyin."
 
 msgid ""
 "Sync your and your employees' personal and professional events by connecting "
 "Google calendars."
 msgstr ""
 "Google takvimlerini bağlayarak sizin ve çalışanlarınızın kişisel ve "
-"profesyonel etkinliklerini senkronize edin."
+"profesyonel etkinliklerini eşitleyin."
 
 msgid ""
 "Sync your schedule with your personal Apple Calendar to prevent double "
 "bookings."
 msgstr ""
 "Çift rezervasyonları önlemek için programınızı kişisel Apple Takviminizle "
-"senkronize edin."
+"eşitleyin."
 
 msgid ""
 "Sync your schedule with your personal Google Calendar to prevent double "
 "bookings."
 msgstr ""
 "Çift rezervasyonları önlemek için programınızı kişisel Google Takviminizle "
-"senkronize edin."
+"eşitleyin."
 
 msgid ""
 "Sync your schedule with your personal Outlook Calendar to prevent double "
 "bookings."
 msgstr ""
 "Çift rezervasyonları önlemek için programınızı kişisel Outlook Takviminizle "
-"senkronize edin."
+"eşitleyin."
 
 msgid "TLS"
 msgstr ""
@@ -12104,6 +12702,12 @@ msgstr "Vergiler genel bakış"
 msgid "Template name"
 msgstr "Şablon adı"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr "Terminal tutarı güncel değil"
+
 msgid "Test API key"
 msgstr "Test API Anahtarı"
 
@@ -12164,6 +12768,9 @@ msgstr "Teşekkürler! Rezervasyonunuz tamamlandı."
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Teşekkürler! Rezervasyonunuz tamamlandı ve şimdi onay bekleniyor."
 
+msgid "Thank you for your review!"
+msgstr "Değerlendirmeniz için teşekkür ederiz!"
+
 msgid "The appointment can't be rescheduled."
 msgstr "Randevu yeniden planlanamaz."
 
@@ -12214,6 +12821,13 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Paket, şu süreye kadar sınırlıdır"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+"Ödeme durumu kontrol edilemedi. Lütfen yeniden ücretlendirme yapmadan önce "
+"Square'de ödemeyi kontrol edin."
+
 msgid "The payment will be done on-site."
 msgstr "Ödeme geldiğinizde alınacaktır."
 
@@ -12244,6 +12858,13 @@ msgstr ""
 msgid "The purchase code is invalid or it has expired"
 msgstr "Satın alma kodu geçersiz veya süresi dolmuş"
 
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
+"Değerlendirme bağlantısı, Değerlendirme isteği gönderildiğinde oluşturulur. "
+"Yalnızca bundan sonra gönderilen bildirimlerde çalışır."
+
 msgid "The refund amount will be"
 msgstr "İade tutarı"
 
@@ -12273,6 +12894,25 @@ msgstr ""
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "Randevuların geri kalanı daha sonra Müşteri Panelinden yapılabilir."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+"Seçilen terminal bir ödeme talebi gösterecektir. Müşteriniz, ödemeyi "
+"tamamlamak için terminal ile etkileşime girecektir."
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+"Terminal yanıt vermedi. Çevrimdışı veya meşgul olabilir. Lütfen tekrar "
+"deneyin."
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr "Terminal ödemesi tamamlanamadı. Lütfen tekrar deneyin."
+
+msgid "The terminal payment was canceled."
+msgstr "Terminal ödemesi iptal edildi."
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12498,17 +13138,13 @@ msgstr ""
 "WhatsApp üzerinden yanıtların desteklenmediğini bildirir."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Bu bildirim bir cron job gerektirir. Aşağıdaki satırı cron yapılandırmanıza "
-"ekleyin."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Bu seçenek yalnızca \"Yanınızda birini getirme\" seçeneğiyle eklenen kişiler "
+"için geçerlidir. Devre dışı bırakılırsa, eklenen kişi sayısına bakılmaksızın "
+"tüm randevu için hizmet bedeli bir kez tahsil edilir."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12537,6 +13173,14 @@ msgstr ""
 "Bu paket geçmişte {count} randevusu almıştır. | Bu paket geçmişte {count} "
 "randevusu almıştır."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12549,6 +13193,12 @@ msgstr "Bu yer tutucunun içeriği, kullanıldığı her yerde uygulanacaktır."
 
 msgid "This range"
 msgstr "Bu aralık"
+
+msgid "This review has already been submitted."
+msgstr "Bu değerlendirme zaten gönderilmiştir."
+
+msgid "This review link is invalid or has expired."
+msgstr "Bu değerlendirme bağlantısı geçersiz veya süresi dolmuş."
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Bu hizmet bir pakete dahil olduğu için silinemez."
@@ -12617,6 +13267,9 @@ msgstr "Bilet"
 
 msgid "Ticket ID"
 msgstr "Bilet Kimliği"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Bilet Adı"
@@ -12733,6 +13386,12 @@ msgstr "Başlık metni"
 
 msgid "To"
 msgstr "İçin"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Müşteriye"
@@ -12853,11 +13512,21 @@ msgstr "Toplam kişi sayısı"
 msgid "Total price"
 msgstr "Toplam tutar"
 
+msgid "Total reviews"
+msgstr "Toplam değerlendirmeler"
+
 msgid "Total services booked"
 msgstr "Toplam rezerve edilen hizmetler"
 
 msgid "Total tickets"
 msgstr "Toplam bilet"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
+"Her çalışan, hizmet ve kategori için ortalama puanları takip ederek neyin en "
+"iyi sonuç verdiğini görün"
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12909,11 +13578,17 @@ msgstr "Aramanızı veya filtrelerinizi ayarlamayı deneyin."
 msgid "Try adjusting your search to find what you are looking for."
 msgstr "Aradığınızı bulmak için arama yapmayı deneyin."
 
+msgid "Try again"
+msgstr "Tekrar deneyin"
+
 msgid "Tue"
 msgstr "Sal"
 
 msgid "Tuesday"
 msgstr "Salı"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr "Her randevuyu değerli bir geri bildirime dönüştürün"
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12946,14 +13621,30 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "Eklenti etkinleştirilemedi. Lütfen tekrar deneyin."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+"Square'e bağlanılamıyor. Lütfen Square'den çıkış yapın ve tekrar giriş yapın."
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "Eklenti devre dışı bırakılamıyor. Lütfen daha sonra tekrar deneyin."
+
+msgid "Unable to load this review."
+msgstr "Bu değerlendirme yüklenemedi."
+
+msgid "Unable to load this review. Please try again."
+msgstr "Bu değerlendirme yüklenemedi. Lütfen tekrar deneyin."
 
 msgid "Unable to retrieve payments results"
 msgstr "Ödeme sonuçları alınamıyor"
 
 msgid "Unable to save custom fields positions"
 msgstr "Özel alanların pozisyonları kaydedilemiyor"
+
+msgid "Unable to send rating request."
+msgstr "Değerlendirme isteği gönderilemedi."
+
+msgid "Unable to submit your review. Please try again."
+msgstr "Değerlendirmeniz gönderilemedi. Lütfen tekrar deneyin."
 
 msgid "Unavailable Time Slots"
 msgstr "Mevcut Olmayan Zaman Aralıkları"
@@ -12990,6 +13681,9 @@ msgstr "Birim tutarı"
 
 msgid "Unlimited"
 msgstr "Sınırsız"
+
+msgid "Unpaired"
+msgstr "Eşleştirilmemiş"
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "İptal edilemeyen yönlendirme bağlantısı"
@@ -13261,12 +13955,33 @@ msgstr ""
 "Bir yer açılması ve rezervasyonlarınızın onaylanması durumunda sizi "
 "bilgilendireceğiz."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "İçe aktarılmayan müşterileri içeren bir .csv dosyası hazırladık. Sorunları "
 "giderdikten sonra tekrar deneyebilirsiniz."
+
+msgid "We couldn't find what you are looking for."
+msgstr "Aradığınız içeriği bulamadık."
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13467,6 +14182,15 @@ msgstr "Çalışma Saatleri"
 msgid "Working hours"
 msgstr "Çalışma saatleri"
 
+msgid "Written review is required"
+msgstr "Yazılı değerlendirme gereklidir"
+
+msgid "Written review is required."
+msgstr "Yazılı değerlendirme gereklidir"
+
+msgid "Written review is too long."
+msgstr "Yazılı değerlendirme çok uzun."
+
 msgid "Wrong address?"
 msgstr "Adres yanlış mı?"
 
@@ -13494,6 +14218,10 @@ msgid ""
 msgstr ""
 "Çalışanlar için ayrı ayrı yapılandırılmış ayarları değiştiriyorsunuz. Bu "
 "değişiklikleri tüm çalışanlara uygulamak istiyor musunuz?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13634,6 +14362,11 @@ msgstr "Kimliğiniz en az bir harf içermelidir"
 msgid "Your Information"
 msgstr "Bilgileriniz"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Adınız"
 
@@ -13672,6 +14405,12 @@ msgstr ""
 "Randevunuz başarıyla işleme alındı, ancak onaylanamadı. Yardıma ihtiyacınız "
 "olursa lütfen bizimle iletişime geçin."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+"Nerede olursanız olun işiniz her zaman elinizin altında. Yeni {pluginName} "
+"mobil uygulamasını keşfedin."
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Kartınızın son kullanma tarihi eksik"
 
@@ -13700,6 +14439,11 @@ msgid "Your name"
 msgstr "Adınız"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr ""
 "Şifreniz başarıyla değiştirildi. Giriş yapmak için yeni şifrenizi kullanın."
@@ -13711,6 +14455,7 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Ödemeniz hala işleniyor. İşlem tamamlandığında bir onay mesajı alacaksınız."
 
 msgid "Your postal code is incomplete"
 msgstr "Posta kodunuz eksik"
@@ -13865,6 +14610,9 @@ msgstr "tarihinde"
 msgid "opens in new tab"
 msgstr "yeni sekmede açılır"
 
+msgid "optional"
+msgstr "isteğe bağlı"
+
 msgid "out of"
 msgstr "-den/dan"
 
@@ -13975,6 +14723,9 @@ msgstr "hafta"
 
 msgid "weeks"
 msgstr "hafta"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr "{amount} Square POS terminali üzerinden tahsil edilir."
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} Rezervasyon yapıldı"
@@ -14255,3 +15006,6 @@ msgstr ""
 "olarak, rezervasyonun oluşturulduğu tarihe göre sınırı ayarlayacaktır."
 "<br>'Etkinlik başlangıç tarihi ve saati', etkinliğin başlangıç tarihi ve "
 "saatine göre ayarlayacaktır. ."
+
+msgid "← Book another appointment"
+msgstr "← Yeni bir randevu alın"

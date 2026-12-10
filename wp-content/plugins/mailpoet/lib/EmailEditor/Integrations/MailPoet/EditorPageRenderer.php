@@ -10,11 +10,14 @@ use Automattic\WooCommerce\EmailEditor\Engine\Settings_Controller;
 use Automattic\WooCommerce\EmailEditor\Engine\Theme_Controller;
 use Automattic\WooCommerce\EmailEditor\Engine\User_Theme;
 use MailPoet\Analytics\Analytics;
+use MailPoet\API\JSON\AjaxErrorMessages;
 use MailPoet\Config\AccessControl;
 use MailPoet\Config\Env;
 use MailPoet\Config\Installer;
+use MailPoet\Config\PremiumInstallState;
 use MailPoet\Config\ServicesChecker;
 use MailPoet\EmailEditor\Integrations\MailPoet\EmailEditor as EditorInitController;
+use MailPoet\EmailEditor\Integrations\MailPoet\EmailPresets\EmailPresetPostType;
 use MailPoet\Entities\NewsletterEntity;
 use MailPoet\Features\FeaturesController;
 use MailPoet\Newsletter\NewslettersRepository;
@@ -29,6 +32,7 @@ use MailPoet\Util\FreeDomains;
 use MailPoet\Util\License\Features\CapabilitiesManager;
 use MailPoet\Util\License\Features\Subscribers as SubscribersFeature;
 use MailPoet\WP\Functions as WPFunctions;
+use MailPoet\WPCOM\DotcomHelperFunctions;
 
 class EditorPageRenderer {
   private WPFunctions $wp;
@@ -67,6 +71,14 @@ class EditorPageRenderer {
 
   private TrackingConsentController $trackingConsentController;
 
+  private AjaxErrorMessages $ajaxErrorMessages;
+
+  private EmailPresetPostType $emailPresetPostType;
+
+  private PremiumInstallState $premiumInstallState;
+
+  private DotcomHelperFunctions $dotcomHelperFunctions;
+
   public function __construct(
     WPFunctions $wp,
     CdnAssetUrl $cdnAssetUrl,
@@ -82,7 +94,11 @@ class EditorPageRenderer {
     AuthorizedSenderDomainController $senderDomainController,
     FeaturesController $featuresController,
     CapabilitiesManager $capabilitiesManager,
-    TrackingConsentController $trackingConsentController
+    TrackingConsentController $trackingConsentController,
+    AjaxErrorMessages $ajaxErrorMessages,
+    EmailPresetPostType $emailPresetPostType,
+    PremiumInstallState $premiumInstallState,
+    DotcomHelperFunctions $dotcomHelperFunctions
   ) {
     $this->wp = $wp;
     $this->settingsController = Email_Editor_Container::container()->get(Settings_Controller::class);
@@ -102,6 +118,10 @@ class EditorPageRenderer {
     $this->featuresController = $featuresController;
     $this->capabilitiesManager = $capabilitiesManager;
     $this->trackingConsentController = $trackingConsentController;
+    $this->ajaxErrorMessages = $ajaxErrorMessages;
+    $this->emailPresetPostType = $emailPresetPostType;
+    $this->premiumInstallState = $premiumInstallState;
+    $this->dotcomHelperFunctions = $dotcomHelperFunctions;
   }
 
   public function render() {
@@ -109,13 +129,20 @@ class EditorPageRenderer {
     $rawPostId = $_GET['post'] ?? null;
     $postId = is_numeric($rawPostId) ? intval($rawPostId) : 0;
     $post = $this->wp->getPost($postId);
-    if (!$post instanceof \WP_Post || $post->post_type !== EditorInitController::MAILPOET_EMAIL_POST_TYPE) { // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
+    if (!$post instanceof \WP_Post) {
       return;
     }
     $currentPostType = $post->post_type; // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
-    $newsletter = $this->newslettersRepository->findOneBy(['wpPost' => $postId]);
-    if (!$newsletter instanceof NewsletterEntity) {
-      return;
+    $isEmailPreset = $this->emailPresetPostType->isPreset($post);
+    // A preset has no newsletter row; an email must have one.
+    $newsletter = null;
+    if (!$isEmailPreset) {
+      $newsletter = $currentPostType === EditorInitController::MAILPOET_EMAIL_POST_TYPE
+        ? $this->newslettersRepository->findOneBy(['wpPost' => $postId])
+        : null;
+      if (!$newsletter instanceof NewsletterEntity) {
+        return;
+      }
     }
     $this->dependencyNotice->checkDependenciesAndEventuallyShowNotice();
 
@@ -169,11 +196,11 @@ class EditorPageRenderer {
 
     $currentUserEmail = $this->wp->wpGetCurrentUser()->user_email;
 
-    $isAutomationNewsletter = $newsletter->isAutomation() || $newsletter->isAutomationTransactional();
-    $automationId = $newsletter->getOptionValue('automationId');
+    $isAutomationNewsletter = $newsletter && ($newsletter->isAutomation() || $newsletter->isAutomationTransactional());
+    $automationId = $newsletter ? $newsletter->getOptionValue('automationId') : null;
 
     $listingUrl = 'page=mailpoet-newsletters';
-    $sendUrl = 'page=mailpoet-newsletters#/send/' . $newsletter->getId();
+    $sendUrl = $newsletter ? 'page=mailpoet-newsletters#/send/' . $newsletter->getId() : $listingUrl;
     $backUrl = 'page=mailpoet-newsletters';
 
     if ($isAutomationNewsletter) {
@@ -209,9 +236,15 @@ class EditorPageRenderer {
     // some of these values are used by the powered by mailpoet block: mailpoet/assets/js/src/mailpoet-custom-email-editor-blocks/powered-by-mailpoet/
     $installer = new Installer(Installer::PREMIUM_PLUGIN_SLUG);
     $inline_script_data = [
+      'mailpoet_version' => MAILPOET_VERSION,
       'mailpoet_premium_plugin_installed' => Installer::isPluginInstalled(Installer::PREMIUM_PLUGIN_SLUG),
       'mailpoet_premium_active' => $this->servicesChecker->isPremiumPluginActive(),
       'mailpoet_premium_plugin_activation_url' => $installer->generatePluginActivationUrl(Installer::PREMIUM_PLUGIN_PATH),
+      'mailpoet_premium_install_blocker' => $this->premiumInstallState->getInstallBlocker(),
+      'mailpoet_premium_managed_by_platform' => $this->premiumInstallState->isPremiumManagedByPlatform(),
+      'mailpoet_premium_plugin_version' => $this->premiumInstallState->getInstalledPremiumVersion(),
+      'mailpoet_premium_plugin_out_of_date' => $this->premiumInstallState->isPremiumOutOfDate(),
+      'mailpoet_is_dotcom' => $this->dotcomHelperFunctions->isDotcom(),
       'mailpoet_has_valid_api_key' => $this->subscribersFeature->hasValidApiKey(),
       'mailpoet_has_valid_premium_key' => $this->subscribersFeature->hasValidPremiumKey(),
       'mailpoet_has_premium_support' => $this->subscribersFeature->hasPremiumSupport(),
@@ -248,6 +281,7 @@ class EditorPageRenderer {
       'mailpoet_automation_id' => $automationId,
       'mailpoet_feature_flags' => $this->featuresController->getAllFlags(),
       'mailpoet_capabilities' => $this->capabilitiesManager->getCapabilities(),
+      'mailpoet_i18n' => $this->ajaxErrorMessages->getTranslations(),
       'mailpoet_ai_text_generation_available' => $this->wp->currentUserCan(AccessControl::PERMISSION_MANAGE_EMAILS)
         && function_exists('wp_ai_client_prompt')
         && wp_ai_client_prompt('test')->is_supported_for_text_generation(),
@@ -287,18 +321,19 @@ JS;
     // Enqueue media library scripts
     $this->wp->wpEnqueueMedia();
 
-    $this->preloadRestApiData($post);
+    $this->preloadRestApiData($post, $newsletter);
 
     require_once ABSPATH . 'wp-admin/admin-header.php';
     echo '<div id="mailpoet-email-editor" class="block-editor block-editor__container hide-if-no-js"></div>';
   }
 
-  private function preloadRestApiData(\WP_Post $post): void {
+  private function preloadRestApiData(\WP_Post $post, ?NewsletterEntity $newsletter): void {
     $userThemePostId = $this->userTheme->get_user_theme_post()->ID;
     $templateSlug = get_post_meta($post->ID, '_wp_page_template', true);
+    $postType = $post->post_type; // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
     $routes = [
-      '/wp/v2/mailpoet_email/' . intval($post->ID) . '?context=edit',
-      '/wp/v2/types/mailpoet_email?context=edit',
+      '/wp/v2/' . $postType . '/' . intval($post->ID) . '?context=edit',
+      '/wp/v2/types/' . $postType . '?context=edit',
       '/wp/v2/global-styles/' . intval($userThemePostId) . '?context=edit', // Global email styles
       '/wp/v2/block-patterns/patterns',
       '/wp/v2/templates?context=edit',
@@ -310,7 +345,7 @@ JS;
 
     if (is_string($templateSlug) && $templateSlug !== '') {
       $routes[] = '/wp/v2/templates/lookup?slug=' . $templateSlug;
-    } else {
+    } elseif ($newsletter) {
       // Keep the query in sync with the woocommerce_email_editor_recent_emails_query filter
       // in assets/js/src/mailpoet-email-editor-integration/index.ts. If the two differ,
       // the editor asks for a different path and the preloaded data is not used.
@@ -320,7 +355,6 @@ JS;
     // Preload personalization tags for automation emails
     // Note: The registry is already extended in render() before preloading.
     // We include post_id to match the WooCommerce Email Editor's request URL.
-    $newsletter = $this->newslettersRepository->findOneBy(['wpPost' => $post->ID]);
     if ($newsletter && ($newsletter->isAutomation() || $newsletter->isAutomationTransactional())) {
       $routes[] = '/woocommerce-email-editor/v1/personalization_tags?context=view&per_page=-1&post_id=' . intval($post->ID);
     }
@@ -355,7 +389,6 @@ JS;
         window.mailpoet_analytics_public_id = '<?php echo esc_js($publicId); ?>';
         window.mailpoet_analytics_new_public_id = <?php echo wp_json_encode($isPublicIdNew, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES); ?>;
         window.mailpoet_3rd_party_libs_enabled = <?php echo wp_json_encode($libs3rdPartyEnabled, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES); ?>;
-        window.mailpoet_version = '<?php echo esc_js(MAILPOET_VERSION); ?>';
         window.mailpoet_premium_version = '<?php echo esc_js((defined('MAILPOET_PREMIUM_VERSION')) ? MAILPOET_PREMIUM_VERSION : ''); ?>';
       </script>
     <?php

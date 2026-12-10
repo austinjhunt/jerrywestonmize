@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function extract_paths_from_theme($paths, &$theme_data)
 {
     $options = array();

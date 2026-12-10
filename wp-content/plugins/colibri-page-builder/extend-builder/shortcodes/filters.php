@@ -3,6 +3,9 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action( 'admin_init', function () {
 	require_once __DIR__ . '/wpforms-colibri-template.php';

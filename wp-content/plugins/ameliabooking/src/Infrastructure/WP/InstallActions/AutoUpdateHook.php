@@ -14,6 +14,7 @@ use AmeliaBooking\Infrastructure\WP\SettingsService\SettingsStorage;
 use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
 use WP_Error;
 use WP_Upgrader;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 
 /**
  * Class AutoUpdateHook
@@ -22,6 +23,9 @@ use WP_Upgrader;
  */
 class AutoUpdateHook
 {
+    /** @var array<string, bool|object> */
+    private static $remoteInformationCache = [];
+
     /**
      * Add our self-hosted auto update plugin to the filter transient
      *
@@ -100,7 +104,7 @@ class AutoUpdateHook
     /**
      * Add a message for unavailable auto update on plugins page if plugin is not activated
      */
-    public static function addMessageOnPluginsPage()
+    public static function addMessageOnPluginsPage(): void
     {
         /** @var SettingsService $settingsService */
         $settingsService = new SettingsService(new SettingsStorage());
@@ -109,7 +113,7 @@ class AutoUpdateHook
         $activated = $settingsService->getSetting('activation', 'active');
 
         /** @var string $url */
-        $url = AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-settings#/activation';
+        $url = PageSlugService::url('wpamelia-settings', '/activation');
 
         $redirect = '<a href="' . $url . '" target="_blank">' . BackendStrings::get('settings_lower') . '</a>';
 
@@ -119,7 +123,11 @@ class AutoUpdateHook
     }
 
     /**
-     * Add error message on plugin update if plugin is not activated
+     * Add error message on plugin update if plugin is not activated.
+     *
+     * Exempt from the native return-type rule: this is an upgrader_pre_download
+     * callback, whose contract permits bool, WP_Error, or string. PHP 7.4 cannot
+     * declare that union, so the @return docblock is the return type.
      *
      * @param bool        $reply
      * @param string      $package
@@ -129,7 +137,7 @@ class AutoUpdateHook
      */
     public static function addMessageOnUpdate($reply, $package, $updater)
     {
-        $url = AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-settings#/activation';
+        $url = PageSlugService::url('wpamelia-settings', '/activation');
 
         $redirect = '<a href="' . $url . '" target="_blank">' . BackendStrings::get('settings_lower') . '</a>';
 
@@ -155,39 +163,54 @@ class AutoUpdateHook
     {
         $siteUrl = parse_url(AMELIA_SITE_URL, PHP_URL_HOST);
 
+        $purchaseCode = trim((string)$purchaseCode);
+        $envatoTokenEmail = trim((string)$envatoTokenEmail);
+        $domain = self::getDomain($siteUrl);
+        $subdomain = self::getSubDomain($siteUrl);
+
+        $cacheKey = hash(
+            'sha256',
+            implode('|', [$purchaseCode, $envatoTokenEmail, $domain, $subdomain])
+        );
+
+        if (array_key_exists($cacheKey, self::$remoteInformationCache)) {
+            return self::$remoteInformationCache[$cacheKey];
+        }
+
         $request = wp_remote_post(
             AMELIA_STORE_API_URL . 'autoupdate/info',
             [
                 'body' => [
                     'slug'             => AMELIA_PLUGIN_SLUG,
-                    'purchaseCode'     => trim($purchaseCode),
-                    'envatoTokenEmail' => trim($envatoTokenEmail),
-                    'domain'           => self::getDomain($siteUrl),
-                    'subdomain'        => self::getSubDomain($siteUrl),
+                    'purchaseCode'     => $purchaseCode,
+                    'envatoTokenEmail' => $envatoTokenEmail,
+                    'domain'           => $domain,
+                    'subdomain'        => $subdomain,
                 ]
             ]
         );
 
-        if ((!is_wp_error($request) || wp_remote_retrieve_response_code($request) === 200) && isset($request['body'])) {
+        $remoteInformation = false;
+
+        if (!is_wp_error($request) && wp_remote_retrieve_response_code($request) === 200) {
             $body = json_decode($request['body']);
 
-            if (!$body || !isset($body->info)) {
-                return false;
+            if ($body && isset($body->info)) {
+                $info = unserialize($body->info);
+
+                if (is_object($info)) {
+                    // Override the slug with the actual installed folder name so WordPress
+                    // recognises the plugin as already installed (not showing "Install Now").
+                    // The store API always returns 'ameliabooking' but the folder can differ.
+                    $info->slug = dirname(AMELIA_PLUGIN_BASENAME);
+                    $remoteInformation = $info;
+                }
             }
-
-            $info = unserialize($body->info);
-
-            if ($info) {
-                // Override the slug with the actual installed folder name so WordPress
-                // recognises the plugin as already installed (not showing "Install Now").
-                // The store API always returns 'ameliabooking' but the folder can differ.
-                $info->slug = dirname(AMELIA_PLUGIN_BASENAME);
-            }
-
-            return $info;
         }
 
-        return false;
+        self::$remoteInformationCache[$cacheKey] = $remoteInformation;
+
+        return $remoteInformation;
     }
 
     /**

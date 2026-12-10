@@ -2,8 +2,8 @@
 
 namespace AmeliaBooking\Infrastructure\Services\Apple;
 
+use AmeliaBooking\Application\Services\Calendar\CalendarApplicationService;
 use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicationService;
-use AmeliaBooking\Application\Services\Placeholder\PlaceholderService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\Appointment;
@@ -725,8 +725,6 @@ class AppleCalendarService extends AbstractAppleCalendarService
         $customFieldService = $this->container->get('application.customField.service');
 
         $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        /** @var PlaceholderService $placeholderService */
-        $placeholderService = $this->container->get("application.placeholder.{$type}.service");
 
         $appointmentLocationId = $appointment && $appointment->getLocationId() ? $appointment->getLocationId(
         )->getValue() : null;
@@ -738,11 +736,6 @@ class AppleCalendarService extends AbstractAppleCalendarService
         $location = $locationId ? $locationRepository->getById($locationId) : null;
 
         $address = $customFieldService->getCalendarEventLocation($appointment);
-
-        $appointmentArray           = $appointment->toArray();
-        $appointmentArray['sendCF'] = true;
-
-        $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
 
         $start    = $period ? clone $period->getPeriodStart()->getValue() : clone $appointment->getBookingStart(
         )->getValue();
@@ -768,14 +761,13 @@ class AppleCalendarService extends AbstractAppleCalendarService
 
         $attendees = $this->getAttendees($appointment);
 
-        $description = $placeholderService->applyPlaceholders(
-            $period ? $this->appleCalendarSettings['description']['event'] : $this->appleCalendarSettings['description']['appointment'],
-            $placeholderData
-        );
+        /** @var CalendarApplicationService $calendarApplicationService */
+        $calendarApplicationService = $this->container->get('application.calendar.service');
 
-        $subject = $placeholderService->applyPlaceholders(
+        $calendarContent = $calendarApplicationService->getCalendarEventData(
+            $appointment,
             $period ? $this->appleCalendarSettings['title']['event'] : $this->appleCalendarSettings['title']['appointment'],
-            $placeholderData
+            $period ? $this->appleCalendarSettings['description']['event'] : $this->appleCalendarSettings['description']['appointment']
         );
 
         $providerEmail = $provider->getEmail()->getValue();
@@ -789,8 +781,8 @@ class AppleCalendarService extends AbstractAppleCalendarService
             'VEVENT',
             [
                 'UID'         => $eventId,
-                'SUMMARY'     => $subject,
-                'DESCRIPTION' => $description,
+                'SUMMARY'     => $calendarContent['title'],
+                'DESCRIPTION' => $calendarContent['description'],
             ]
         );
 

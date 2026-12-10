@@ -3,6 +3,11 @@
 namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\Utils\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode('colibri_fake_loop', '\ExtendBuilder\colibri_fake_loop');
 
 function colibri_fake_loop($attrs, $content = null)

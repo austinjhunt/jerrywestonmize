@@ -81,8 +81,17 @@ class AmeliaCustomerPanelElementorWidget extends Widget_Base
         $this->end_controls_section();
     }
 
-    protected function render()
+    protected function render(): void
     {
+        if (Plugin::$instance->editor->is_edit_mode()) {
+            echo AmeliaElementorPreviewHelper::render(
+                'cp-preview.svg',
+                'cp-mobile-preview.svg',
+                BackendStrings::get('customer_cabinet_gutenberg_block')['title']
+            );
+            return;
+        }
+
         $settings     = $this->get_settings_for_display();
         $appointments = $settings['appointments'] ? ' appointments=1' : '';
         $trigger      = $settings['load_manually'] !== '' ? ' trigger=' . $settings['load_manually'] : '';

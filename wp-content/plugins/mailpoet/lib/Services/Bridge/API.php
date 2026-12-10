@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) exit;
 
 use MailPoet\Config\Env;
 use MailPoet\Logging\LoggerFactory;
+use MailPoet\Mailer\MailerError;
 use MailPoet\Settings\SettingsController;
 use MailPoet\WP\Functions as WPFunctions;
 use WP_Error;
@@ -95,6 +96,8 @@ class API {
   public $urlTemplateMessages = self::API_BASE_URL_V2 . '/template-messages';
   // Bounced recipients report, see getBouncesReport().
   public $urlBouncesReport = self::API_BASE_URL_V2 . '/bounces/report';
+  // Where the review of a plan that is not approved yet stands, see getReviewStatus().
+  public $urlReviewStatus = self::API_BASE_URL_V2 . '/review_status';
   public $urlStats = 'https://bridge.mailpoet.com/api/v0/stats';
   public $urlAuthorizedEmailAddresses = 'https://bridge.mailpoet.com/api/v1/authorized_email_address';
   public $urlAuthorizedSenderDomains = 'https://bridge.mailpoet.com/api/v1/sender_domain';
@@ -185,7 +188,7 @@ class API {
 
   /**
    * @param mixed $messageBody
-   * @return array{status: string, message?: string, code?: int, error?: mixed}
+   * @return array{status: string, message?: string, code?: int, error?: mixed, error_type?: string}
    */
   private function postMessages(string $url, $messageBody, int $timeout, bool $advertisesMaxMessagesPerRequest = false): array {
     $this->curlHandle = null;
@@ -199,6 +202,7 @@ class API {
       return [
         'status' => self::SENDING_STATUS_CONNECTION_ERROR,
         'message' => $result->get_error_message(),
+        'error_type' => $this->isTimeout($result) ? MailerError::ERROR_TYPE_TIMEOUT : MailerError::ERROR_TYPE_CONNECTION,
       ];
     }
 
@@ -209,9 +213,21 @@ class API {
     }
     if ($responseCode !== 201) {
       $response = $responseBody ?: $this->wp->wpRemoteRetrieveResponseMessage($result);
-      return $this->createErrorResponse((int)$responseCode, $response, self::SENDING_STATUS_SEND_ERROR);
+      $statusCode = (int)$responseCode;
+      $errorResponse = $this->createErrorResponse($statusCode, $response, self::SENDING_STATUS_SEND_ERROR);
+      if ($statusCode >= 500) {
+        $errorResponse['error_type'] = MailerError::ERROR_TYPE_HTTP_5XX;
+      } elseif ($statusCode >= 400) {
+        $errorResponse['error_type'] = MailerError::ERROR_TYPE_HTTP_4XX;
+      }
+      return $errorResponse;
     }
     return ['status' => self::RESPONSE_STATUS_OK];
+  }
+
+  private function isTimeout(WP_Error $error): bool {
+    // WordPress reports cURL failures as "cURL error <number>: <description>"; 28 is CURLE_OPERATION_TIMEDOUT.
+    return strpos($error->get_error_message(), 'cURL error 28:') === 0;
   }
 
   /**
@@ -345,6 +361,18 @@ class API {
       $this->loggerFactory->getLogger(LoggerFactory::TOPIC_BRIDGE)->error('Stats API call failed. The statistics request to the MailPoet Sending Service did not succeed.', $logData);
     }
     return $isSuccess;
+  }
+
+  /**
+   * Returns null when the plan is not in review or the answer can't be used.
+   */
+  public function getReviewStatus(): ?ReviewStatus {
+    $result = $this->request($this->urlReviewStatus, null, 'GET');
+    if ($this->wp->wpRemoteRetrieveResponseCode($result) !== 200) {
+      return null;
+    }
+    $data = json_decode($this->wp->wpRemoteRetrieveBody($result), true);
+    return is_array($data) ? ReviewStatus::fromArray($data['review'] ?? null) : null;
   }
 
   public function getAuthorizedEmailAddresses(): ?array {

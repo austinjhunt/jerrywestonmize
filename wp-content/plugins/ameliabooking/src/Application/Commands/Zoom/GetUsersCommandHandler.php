@@ -30,13 +30,13 @@ class GetUsersCommandHandler extends CommandHandler
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
      */
-    public function handle(GetUsersCommand $command)
+    public function handle(GetUsersCommand $command): CommandResult
     {
         /** @var UserApplicationService $userAS */
         $userAS = $this->getContainer()->get('application.user.service');
 
         /** @var bool $isCabinetPage */
-        $isCabinetPage = $command->getPage() === 'cabinet';
+        $isCabinetPage = $command->isCabinetOrMobilePage();
 
         $user = null;
         if (!$command->getPermissionService()->currentUserCanRead(Entities::EMPLOYEES)) {

@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function shortcode_render_can_apply_forminator_filters( $shortcode ) {
 	if ( ! class_exists( "Forminator_Render_Form" ) ) {
 		return false;

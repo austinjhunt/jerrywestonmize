@@ -9,13 +9,11 @@ namespace AmeliaBooking\Infrastructure\WP\EventListeners\Booking\Appointment;
 
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
-use AmeliaBooking\Application\Services\Booking\IcsApplicationService;
 use AmeliaBooking\Application\Services\Integration\ApplicationIntegrationService;
 use AmeliaBooking\Application\Services\Notification\ApplicationNotificationService;
 use AmeliaBooking\Application\Services\WebHook\AbstractWebHookApplicationService;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\Appointment;
-use AmeliaBooking\Domain\Entity\Booking\Event\Event;
 use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Factory\Booking\Appointment\AppointmentFactory;
 use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
@@ -46,7 +44,7 @@ class AppointmentStatusUpdatedEventHandler
      * @throws QueryExecutionException
      * @throws Exception
      */
-    public static function handle($commandResult, $container)
+    public static function handle($commandResult, $container): void
     {
         /** @var ApplicationNotificationService $applicationNotificationService */
         $applicationNotificationService = $container->get('application.notification.service');
@@ -61,7 +59,7 @@ class AppointmentStatusUpdatedEventHandler
 
         $appointment = $data[Entities::APPOINTMENT];
 
-        /** @var Appointment|Event $reservationObject */
+        /** @var Appointment $reservationObject */
         $reservationObject = AppointmentFactory::create($appointment);
 
         $bookingApplicationService->setReservationEntities($reservationObject);
@@ -85,36 +83,16 @@ class AppointmentStatusUpdatedEventHandler
 
         $bookings = $data['bookingsWithChangedStatus'];
 
-        // If appointment status is approved/pending, attach ICS files to changed bookings before notifications.
-        if ($appointment['status'] === BookingStatus::APPROVED || $appointment['status'] === BookingStatus::PENDING) {
-            /** @var IcsApplicationService $icsService */
-            $icsService = $container->get('application.ics.service');
-
-            foreach ($appointment['bookings'] as $index => $booking) {
-                if ($appointment['bookings'][$index]['isChangedStatus'] === true) {
-                    $icsFiles = $icsService->getIcsData(
-                        Entities::APPOINTMENT,
-                        $booking['id'],
-                        [],
-                        true
-                    );
-
-                    $appointment['bookings'][$index]['icsFiles'] = $icsFiles;
-
-                    if ($reservationObject->getBookings()->keyExists($index)) {
-                        $reservationObject->getBookings()->getItem($index)->setIcsFiles($icsFiles);
-                    }
-                }
-            }
-        }
-
         $applicationNotificationService->sendAppointmentProviderStatusNotifications(
             $reservationObject
         );
 
         $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
             $reservationObject,
-            $reservationObject->getBookings()
+            $reservationObject->getBookings(),
+            [
+                'sendIcs' => true,
+            ]
         );
 
         if ($bookings) {

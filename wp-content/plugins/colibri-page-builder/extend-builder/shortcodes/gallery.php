@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\PageBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode('colibri_gallery', '\ExtendBuilder\colibri_gallery_shortcode');
 
 

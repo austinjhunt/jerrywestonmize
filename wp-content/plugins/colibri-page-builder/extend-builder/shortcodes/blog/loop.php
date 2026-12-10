@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode('colibri_item_template', function($attrs, $content = null) {
 	$escaped_content = str_replace('<!---->', '', $content);
     $escaped_content = wp_kses_post($escaped_content);

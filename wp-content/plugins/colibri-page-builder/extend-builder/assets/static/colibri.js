@@ -60,7 +60,15 @@
       // Selectors read from data-* attributes come from stored markup. $(string) builds a string
       // starting with '<' as HTML (running its inline handlers); .find() only evaluates it as a
       // selector, and an invalid one yields an empty set instead of throwing.
+      // The one shared helper for every front-end script ( fixto delegates here too ): a string is only ever looked
+      // up as a selector; a node, a jQuery set or an array of nodes is wrapped as is; anything else is an empty set.
       Colibri.findBySelector = function (selector) {
+        if (typeof selector !== 'string') {
+          var isNodes = selector && (selector.jquery || selector.nodeType || selector === window ||
+            (Array.isArray(selector) && selector.every(function (node) { return node && node.nodeType; })));
+          // eslint-disable-next-line no-unsafe-jquery-html
+          return isNodes ? $(selector) : $();
+        }
         try {
           return $(document).find(selector);
         } catch (e) {

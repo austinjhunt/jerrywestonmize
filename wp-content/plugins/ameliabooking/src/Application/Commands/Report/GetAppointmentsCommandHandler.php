@@ -9,10 +9,10 @@ namespace AmeliaBooking\Application\Commands\Report;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
-use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Bookable\AbstractPackageApplicationService;
 use AmeliaBooking\Application\Services\Helper\HelperService;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
+use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\CustomField\CustomField;
 use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Entity\User\AbstractUser;
@@ -20,6 +20,7 @@ use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Report\ReportServiceInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
+use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\ExtraRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\AppointmentRepository;
 use AmeliaBooking\Infrastructure\Repository\CustomField\CustomFieldRepository;
@@ -27,7 +28,7 @@ use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
 use AmeliaBooking\Infrastructure\WP\Translations\LiteBackendStrings;
 
 /**
- * Class GetCustomersCommandHandler
+ * Class GetAppointmentsCommandHandler
  *
  * @package AmeliaBooking\Application\Commands\Report
  */
@@ -37,18 +38,13 @@ class GetAppointmentsCommandHandler extends CommandHandler
      * @param GetAppointmentsCommand $command
      *
      * @return CommandResult
-     * @throws \Slim\Exception\ContainerValueNotFoundException
-     * @throws AccessDeniedException
-     * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
-     * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException
+     * @throws InvalidArgumentException
+     * @throws QueryExecutionException
      */
-    public function handle(GetAppointmentsCommand $command)
+    public function handle(GetAppointmentsCommand $command): CommandResult
     {
-        $currentUser = $this->getContainer()->get('logged.in.user');
-
-        if (!$command->getPermissionService()->currentUserCanRead(Entities::APPOINTMENTS)) {
-            throw new AccessDeniedException('You are not allowed to read appointments.');
-        }
+        /** @var AbstractUser $currentUser */
+        $currentUser = $command->authorize();
 
         /** @var AppointmentRepository $appointmentRepo */
         $appointmentRepo = $this->container->get('domain.booking.appointment.repository');

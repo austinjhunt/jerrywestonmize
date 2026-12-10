@@ -15,13 +15,13 @@ use AmeliaVendor\Psr\Http\Message\ServerRequestInterface as Request;
 class FetchAccessTokenMailchimpController extends Controller
 {
     /**
-     * Fields that can be received from front-end
+     * Fields of the middleware's signed POST
      *
      * @var array
      */
     public $allowedFields = [
         'access_token',
-        'error',
+        'handoff',
         'signature',
     ];
 
@@ -34,11 +34,11 @@ class FetchAccessTokenMailchimpController extends Controller
      * @return FetchAccessTokenMailchimpCommand
      * @throws RuntimeException
      */
-    protected function instantiateCommand(Request $request, $args)
+    protected function instantiateCommand(Request $request, $args): FetchAccessTokenMailchimpCommand
     {
         $command = new FetchAccessTokenMailchimpCommand($args);
 
-        $this->setCommandFields($command, $request->getQueryParams());
+        $this->setMiddlewareHandoffFields($command, $request);
 
         return $command;
     }

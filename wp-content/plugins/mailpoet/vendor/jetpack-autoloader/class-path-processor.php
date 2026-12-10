@@ -1,5 +1,5 @@
 <?php
-namespace Automattic\Jetpack\Autoloader\jpbd85136368c3501bec76a9a8dd9738ea\al5_0_23;
+namespace Automattic\Jetpack\Autoloader\jp70ee7ff41af5dd618133e43ba0d3cf6d\al5_0_23;
 if (!defined('ABSPATH')) exit;
 class Path_Processor {
 public function tokenize_path_constants( $path ) {

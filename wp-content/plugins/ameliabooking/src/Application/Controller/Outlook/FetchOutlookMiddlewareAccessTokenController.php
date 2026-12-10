@@ -9,22 +9,28 @@ use AmeliaVendor\Psr\Http\Message\ServerRequestInterface as Request;
 class FetchOutlookMiddlewareAccessTokenController extends Controller
 {
     /**
+     * Fields of the middleware's signed POST
+     *
+     * @var array
+     */
+    public $allowedFields = [
+        'access_token',
+        'handoff',
+        'signature',
+    ];
+
+    /**
      *
      * @param Request $request
      * @param         $args
      *
      * @return FetchOutlookMiddlewareAccessTokenCommand
      */
-    protected function instantiateCommand(Request $request, $args)
+    protected function instantiateCommand(Request $request, $args): FetchOutlookMiddlewareAccessTokenCommand
     {
         $command = new FetchOutlookMiddlewareAccessTokenCommand($args);
 
-        $requestBody = $request->getParsedBody();
-        $params = $request->getQueryParams();
-
-        $command->setField('params', $params);
-
-        $this->setCommandFields($command, $requestBody);
+        $this->setMiddlewareHandoffFields($command, $request);
 
         return $command;
     }

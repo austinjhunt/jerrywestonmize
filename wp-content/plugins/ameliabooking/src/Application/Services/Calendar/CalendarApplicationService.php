@@ -6,6 +6,7 @@ use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
 use AmeliaBooking\Application\Services\Booking\EventApplicationService;
 use AmeliaBooking\Application\Services\Integration\ApplicationIntegrationService;
+use AmeliaBooking\Application\Services\Placeholder\PlaceholderService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Bookable\Service\Service;
@@ -22,6 +23,7 @@ use AmeliaBooking\Domain\ValueObjects\DateTime\DateTimeValue;
 use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
 use AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
+use Interop\Container\Exception\ContainerException;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\ServiceRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\AppointmentRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\CustomerBookingRepository;
@@ -652,5 +654,52 @@ class CalendarApplicationService extends AbstractCalendarApplicationService
         );
 
         EventEditedEventHandler::handle($result, $this->container);
+    }
+
+    /**
+     * @param Appointment|Event $entity
+     * @param string|null       $title
+     * @param string|null       $description
+     *
+     * @return array
+     *
+     * @throws InvalidArgumentException
+     * @throws NotFoundException
+     * @throws QueryExecutionException
+     * @throws ContainerException
+     * @throws Exception
+     */
+    public function getCalendarEventData($entity, $title, $description): array
+    {
+        $type = $entity instanceof Event ? Entities::EVENT : Entities::APPOINTMENT;
+
+        /** @var PlaceholderService $placeholderService */
+        $placeholderService = $this->container->get("application.placeholder.{$type}.service");
+
+        $entityArray           = $entity->toArray();
+        $entityArray['sendCF'] = true;
+
+        if (!empty($entityArray['bookings']) && is_array($entityArray['bookings'])) {
+            foreach ($entityArray['bookings'] as $bookingKey => $booking) {
+                if (
+                    !isset($booking['status']) ||
+                    (
+                        $booking['status'] !== BookingStatus::APPROVED &&
+                        $booking['status'] !== BookingStatus::PENDING
+                    )
+                ) {
+                    unset($entityArray['bookings'][$bookingKey]);
+                }
+            }
+
+            $entityArray['bookings'] = array_values($entityArray['bookings']);
+        }
+
+        $placeholderData = $placeholderService->getPlaceholdersData($entityArray);
+
+        return [
+            'title'       => (string) $placeholderService->applyPlaceholders($title, $placeholderData),
+            'description' => (string) $placeholderService->applyPlaceholders($description, $placeholderData),
+        ];
     }
 }

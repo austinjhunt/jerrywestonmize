@@ -9,6 +9,10 @@ namespace ColibriWP\PageBuilder\OCDI;
 
 use ColibriWP\PageBuilder\PageBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 //phpcs:ignore 	WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $predefined_themes = array();
 
@@ -16,7 +20,7 @@ wp_enqueue_script( 'extendthemes-ocdi-main-js', PageBuilder::instance()->assetsR
     'jquery',
     'jquery-ui-dialog'
 ),
-    COLIBRI_PAGE_BUILDER_VERSION );
+    COLIBRI_PAGE_BUILDER_VERSION, false );
 wp_localize_script( 'extendthemes-ocdi-main-js', 'extendthemes_ocdi',
     array(
         'ajax_url'         => admin_url( 'admin-ajax.php' ),

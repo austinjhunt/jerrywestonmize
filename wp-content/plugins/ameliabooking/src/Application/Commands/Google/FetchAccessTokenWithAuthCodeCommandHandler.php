@@ -54,6 +54,8 @@ class FetchAccessTokenWithAuthCodeCommandHandler extends CommandHandler
         try {
             $accessToken = $googleCalService->fetchAccessTokenWithAuthCode(
                 $command->getField('authCode'),
+                // Canonical slug on purpose: it must match the redirect URI registered with
+                // Google. White Label keeps that slug reachable as a hidden alias (AMR-2523).
                 $command->getField('isBackend')
                     ? AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-employees'
                     : $command->getField('redirectUri')

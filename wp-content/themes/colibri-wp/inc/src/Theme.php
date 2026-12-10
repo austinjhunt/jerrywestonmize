@@ -370,12 +370,15 @@ class Theme {
     }
 
     public function getTheme( $stylesheet = null ) {
+        // wp_get_theme( null ) is the active theme. Cache it under '': null as an array key is
+        // deprecated in PHP 8.5.
+        $key = null === $stylesheet ? '' : $stylesheet;
 
-        if ( ! array_key_exists( $stylesheet, $this->themes_cache ) ) {
-            $this->themes_cache[ $stylesheet ] = wp_get_theme( $stylesheet );
+        if ( ! array_key_exists( $key, $this->themes_cache ) ) {
+            $this->themes_cache[ $key ] = wp_get_theme( $stylesheet );
         }
 
-        return $this->themes_cache[ $stylesheet ];
+        return $this->themes_cache[ $key ];
 
     }
 

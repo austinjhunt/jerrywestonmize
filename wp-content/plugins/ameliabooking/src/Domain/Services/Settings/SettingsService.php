@@ -55,6 +55,17 @@ class SettingsService
     }
 
     /**
+     * @param string $settingCategoryKey
+     * @param string $settingKey
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getPersistedCategorySetting(string $settingCategoryKey, string $settingKey): ?array
+    {
+        return $this->settingsStorage->getPersistedCategorySetting($settingCategoryKey, $settingKey);
+    }
+
+    /**
      * Return array of all settings where keys are settings names and values are settings values
      *
      * @return mixed
@@ -116,9 +127,9 @@ class SettingsService
     /**
      * @param $settings
      *
-     * @return mixed
+     * @return bool
      */
-    public function setAllSettings($settings)
+    public function setAllSettings($settings): bool
     {
         return $this->settingsStorage->setAllSettings($settings);
     }

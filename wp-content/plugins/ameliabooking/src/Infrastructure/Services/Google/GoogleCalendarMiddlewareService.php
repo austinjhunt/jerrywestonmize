@@ -4,6 +4,7 @@ namespace AmeliaBooking\Infrastructure\Services\Google;
 
 use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 use AmeliaVendor\Google\Client;
 use AmeliaVendor\Google\Service\Calendar;
 
@@ -15,51 +16,24 @@ class GoogleCalendarMiddlewareService extends AbstractGoogleCalendarMiddlewareSe
     private $googleUserInfoUrl;
     /** @var LoggerInterface */
     private $logger;
+    /** @var MiddlewareConnectService */
+    private $connectService;
 
-    public function __construct(SettingsService $settingsService, LoggerInterface $logger)
-    {
+    public function __construct(
+        SettingsService $settingsService,
+        LoggerInterface $logger,
+        MiddlewareConnectService $connectService
+    ) {
         $this->settingsService = $settingsService;
         $this->googleCalendarSettings = $settingsService->getCategorySettings('googleCalendar');
         $this->googleUserInfoUrl = self::GOOGLE_USER_INFO_URL;
         $this->logger = $logger->channel(LoggerInterface::CHANNEL_SYNC);
+        $this->connectService = $connectService;
     }
 
-    public function getAuthUrl($providerId, $returnUrl, $isBackend)
+    public function getAuthUrl(?int $providerId, ?string $returnUrl): ?string
     {
-        $ajaxUrl = admin_url('admin-ajax.php', '');
-        $params = [
-            'admin_ajax_url' => $ajaxUrl,
-            'providerId' => $providerId,
-            'returnUrl' => $returnUrl,
-            'isBackend' => $isBackend,
-        ];
-
-        $url = AMELIA_MIDDLEWARE_URL . 'google/authorization/url?' . http_build_query($params);
-        $ch = curl_init($url);
-
-        // Check if curl initialization failed
-        if ($ch === false) {
-            $this->logger->error(
-                'GoogleCalendar: Failed to initialize curl for authorization URL',
-                [
-                    'endpoint'   => 'google/authorization/url',
-                    'providerId' => $providerId,
-                ]
-            );
-            return null;
-        }
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-        $response = curl_exec($ch);
-
-        $url = null;
-        if ($response) {
-            $response = json_decode($response, true);
-            $url      = $response['result'];
-        }
-
-        return $url;
+        return $this->connectService->getStartUrl('google', AMELIA_MIDDLEWARE_URL, $providerId, $returnUrl);
     }
 
     /**
@@ -69,7 +43,7 @@ class GoogleCalendarMiddlewareService extends AbstractGoogleCalendarMiddlewareSe
      *
      * @return array|null
      */
-    public function refreshAccessToken($refreshToken)
+    public function refreshAccessToken($refreshToken): ?array
     {
         $endpoint = AMELIA_MIDDLEWARE_URL . 'google/authorization/refresh';
 
@@ -88,14 +62,21 @@ class GoogleCalendarMiddlewareService extends AbstractGoogleCalendarMiddlewareSe
         $ch = curl_init($endpoint);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'Content-Length: ' . strlen($payload),
-        ]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(
+            [
+                'Content-Type: application/json',
+                'Content-Length: ' . strlen($payload),
+            ],
+            $this->connectService->getSiteHeaders(AMELIA_MIDDLEWARE_URL)
+        ));
         curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($httpCode === 401) {
+            $this->connectService->forgetSite(AMELIA_MIDDLEWARE_URL);
+        }
 
         if ($httpCode !== 200 || !$response) {
             $this->logger->error(

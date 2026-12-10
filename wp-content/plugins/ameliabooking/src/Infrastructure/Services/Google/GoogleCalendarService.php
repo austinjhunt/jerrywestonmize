@@ -4,7 +4,6 @@ namespace AmeliaBooking\Infrastructure\Services\Google;
 
 use AmeliaBooking\Application\Services\Calendar\CalendarApplicationService;
 use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicationService;
-use AmeliaBooking\Application\Services\Placeholder\PlaceholderService;
 use AmeliaBooking\Application\Services\User\ProviderApplicationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
@@ -55,6 +54,7 @@ use AmeliaVendor\Google\Model;
 use AmeliaVendor\Google\Service\Calendar;
 use AmeliaVendor\Google\Service\Calendar\CalendarListEntry;
 use AmeliaVendor\Google\Service\Calendar\Channel;
+use AmeliaVendor\Google\Service\Exception as GoogleServiceException;
 use Exception;
 
 /**
@@ -154,9 +154,11 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
      *
      * @return string
      */
-    public function createAuthUrl($providerId, $redirectUri)
+    public function createAuthUrl($providerId, $redirectUri): string
     {
         // TODO: Redesign back to '/wp-admin/admin.php?page=wpamelia-employees' after redesign will be finished
+        // Canonical slug on purpose: this URI is registered with Google, so White Label must not
+        // rename it. The canonical slug stays registered as a hidden alias (AMR-2523).
         $this->client->setRedirectUri(
             empty($redirectUri) ?
             AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-employees' :
@@ -421,7 +423,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
      * @throws QueryExecutionException
      * @throws ContainerException
      */
-    private function handleEventAction($appointment, $commandSlug)
+    private function handleEventAction($appointment, $commandSlug): void
     {
         if (!$this->isCalendarEnabled() && !$this->isAccessTokenSet()) {
             return;
@@ -445,17 +447,17 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
             switch ($commandSlug) {
                 case AppointmentAddedEventHandler::APPOINTMENT_ADDED:
                 case BookingAddedEventHandler::BOOKING_ADDED:
+                    // Approving the appointment later inserts the event, so a pending one needs no event ID
+                    if ($appointmentStatus === 'pending' && $this->getInsertPendingAppointments($provider) === false) {
+                        $this->deleteAppointmentEvent($appointment, $provider);
+                        break;
+                    }
+
                     // Add new appointment or update existing one
                     if (!$appointment->getGoogleCalendarEventId()) {
                         $this->insertEvent($appointment, $provider);
                     } else {
                         $this->updateEvent($appointment, $provider);
-                    }
-
-                    // When status is pending we must first insert the event to get event ID
-                    // because if we update the status later to 'Approved' we must have ID of the event
-                    if ($appointmentStatus === 'pending' && $this->getInsertPendingAppointments($provider) === false) {
-                        $this->deleteEvent($appointment, $provider);
                     }
                     break;
                 case AppointmentEditedEventHandler::APPOINTMENT_EDITED:
@@ -468,7 +470,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
                         $appointmentStatus === 'canceled' || $appointmentStatus === 'rejected' ||
                         ($appointmentStatus === 'pending' && $this->getInsertPendingAppointments($provider) === false)
                     ) {
-                        $this->deleteEvent($appointment, $provider);
+                        $this->deleteAppointmentEvent($appointment, $provider);
                         break;
                     }
 
@@ -1092,7 +1094,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
      * @throws QueryExecutionException
      * @throws ContainerException
      */
-    private function updateEvent($appointment, $provider, $period = null, $providers = null, $providersRemove = null)
+    private function updateEvent($appointment, $provider, $period = null, $providers = null, $providersRemove = null): void
     {
         /** @var SettingsService $settingsService */
         $settingsService  = $this->container->get('domain.settings.service');
@@ -1118,11 +1120,17 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
             ];
 
             // conferenceDataVersion is required both to create and to clear Meet on the remote event.
-            $queryParams['conferenceDataVersion'] = 1;
+            // It is left out when a Meet already exists: createEvent() always sends a createRequest with a
+            // fresh requestId, so every update would otherwise replace the link already sent in notifications.
+            // Without it Google ignores conferenceData in the body and keeps the existing conference.
             if (!$enabledForEntity) {
+                $queryParams['conferenceDataVersion'] = 1;
+
                 // null is stripped by the Google client; NULL_VALUE sends conferenceData: null.
                 // Use ArrayAccess — setConferenceData() type-hints ConferenceData and rejects the sentinel.
                 $event['conferenceData'] = Model::NULL_VALUE;
+            } elseif (!$entity->getGoogleMeetUrl()) {
+                $queryParams['conferenceDataVersion'] = 1;
             }
 
             $updatedEvent = $this->service->events->update(
@@ -1268,6 +1276,42 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
     }
 
     /**
+     * Delete an Appointment's event from Google Calendar and clear its stored event ID.
+     *
+     * @param Appointment $appointment
+     * @param Provider    $provider
+     *
+     * @return void
+     *
+     * @throws QueryExecutionException
+     */
+    private function deleteAppointmentEvent(Appointment $appointment, Provider $provider): void
+    {
+        /** @var Token|null $googleCalendarEventId */
+        $googleCalendarEventId = $appointment->getGoogleCalendarEventId();
+
+        if ($googleCalendarEventId === null) {
+            return;
+        }
+
+        try {
+            $this->deleteEvent($appointment, $provider);
+        } catch (GoogleServiceException $e) {
+            // 410 Gone: the event was already deleted, e.g. right after a pending insert by an older version
+            if ($e->getCode() !== 410) {
+                throw $e;
+            }
+        }
+
+        /** @var AppointmentRepository $appointmentRepository */
+        $appointmentRepository = $this->container->get('domain.booking.appointment.repository');
+
+        $appointment->setGoogleCalendarEventId(null);
+
+        $appointmentRepository->updateFieldById($appointment->getId()->getValue(), null, 'googleCalendarEventId');
+    }
+
+    /**
      * Get employee level "Event title and description" templates.
      *
      * Raw nullable values are read from the database so empty employee templates stay null and
@@ -1360,8 +1404,6 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
         $customFieldService = $this->container->get('application.customField.service');
 
         $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        /** @var PlaceholderService $placeholderService */
-        $placeholderService = $this->container->get("application.placeholder.{$type}.service");
 
         $appointmentLocationId = $appointment->getLocationId() ? $appointment->getLocationId()->getValue() : null;
 
@@ -1375,11 +1417,6 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
         $address = $address ?: ($location ? $location->getAddress()->getValue() : null);
 
         $attendees = $this->getAttendees($appointment, $period, $providers, $providersRemove);
-
-        $appointmentArray           = $appointment->toArray();
-        $appointmentArray['sendCF'] = true;
-
-        $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
 
         $start = $period ? clone $period->getPeriodStart()->getValue() : clone $appointment->getBookingStart()->getValue();
 
@@ -1428,6 +1465,15 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
             ]
         );
 
+        /** @var CalendarApplicationService $calendarApplicationService */
+        $calendarApplicationService = $this->container->get('application.calendar.service');
+
+        $calendarContent = $calendarApplicationService->getCalendarEventData(
+            $appointment,
+            $period ? $titleSettings['event'] : $titleSettings['appointment'],
+            $period ? $descriptionSettings['event'] : $descriptionSettings['appointment']
+        );
+
         $eventData = [
             'start'                   => [
                 'dateTime' => DateTimeService::getCustomDateTimeRFC3339($start->format('Y-m-d H:i:s')),
@@ -1439,10 +1485,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
             ],
             'guestsCanSeeOtherGuests' => $this->googleCalendarSettings['showAttendees'],
             'attendees'               => $attendees,
-            'description'             => $placeholderService->applyPlaceholders(
-                $period ? $descriptionSettings['event'] : $descriptionSettings['appointment'],
-                $placeholderData
-            ),
+            'description'             => $calendarContent['description'],
             'extendedProperties'      => [
                 'shared' => [
                     'ameliaEvent'         => true,
@@ -1454,10 +1497,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
             'location'                => $address,
             'locked'                  => true,
             'status'                  => $this->googleCalendarSettings['status'],
-            'summary'                 => $placeholderService->applyPlaceholders(
-                $period ? $titleSettings['event'] : $titleSettings['appointment'],
-                $placeholderData
-            )
+            'summary'                 => $calendarContent['title']
         ];
 
         /** @var SettingsService $settingsService */
@@ -1775,7 +1815,7 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
      * @throws QueryExecutionException
      * @throws ContainerException
      */
-    private function refreshToken(GoogleCalendar $googleCalendar)
+    private function refreshToken(GoogleCalendar $googleCalendar): void
     {
         $this->client->refreshToken($this->client->getRefreshToken());
 
@@ -1796,7 +1836,10 @@ class GoogleCalendarService extends AbstractGoogleCalendarService
 
         /** @var GoogleCalendarRepository $googleCalendarRepository */
         $googleCalendarRepository = $this->container->get('domain.google.calendar.repository');
-        $googleCalendarRepository->update($googleCalendar, $googleCalendar->getId()->getValue());
+        $googleCalendarRepository->updateToken(
+            (int)$googleCalendar->getId()->getValue(),
+            $googleCalendar->getToken()->getValue()
+        );
     }
 
     /**

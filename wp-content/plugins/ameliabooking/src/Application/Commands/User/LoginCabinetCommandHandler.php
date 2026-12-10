@@ -10,6 +10,7 @@ use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\User\AbstractUser;
 use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Entity\User\Provider;
+use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
 use AmeliaBooking\Domain\ValueObjects\Number\Integer\LoginType;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\User\UserRepository;
@@ -50,6 +51,14 @@ class LoginCabinetCommandHandler extends CommandHandler
 
         /** @var string $cabinetType */
         $cabinetType = $command->getField('cabinetType');
+
+        if (!in_array($cabinetType, [AbstractUser::USER_ROLE_CUSTOMER, AbstractUser::USER_ROLE_PROVIDER], true)) {
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Could not retrieve user');
+            $result->setData(['invalid_credentials' => true]);
+
+            return $result;
+        }
 
         // If customer panel is accessed by admin, manager or provider, return error
         if (
@@ -94,21 +103,34 @@ class LoginCabinetCommandHandler extends CommandHandler
             return $userAS->getAuthenticatedUserResponse($user, true, false, LoginType::WP_USER, $cabinetType);
         }
 
+        $urlToken = $command->getField('token');
+        $hasUrlToken = is_string($urlToken) && $urlToken !== '';
+        $authToken = $hasUrlToken ? $urlToken : $command->getToken();
+
         // If token is sent return authenticated user
-        if ($command->getField('token') ?: $command->getToken()) {
-            /** @var Provider|Customer $user */
+        if ($authToken) {
+            /** @var Provider|Customer|null $user */
             $user = $userAS->getAuthenticatedUser(
-                $command->getField('token') ?: $command->getToken(),
-                $command->getField('token') !== null,
+                $authToken,
+                $hasUrlToken,
                 $cabinetType . 'Cabinet'
             );
 
-            if ($user === null) {
+            /** @var Id|null $authenticatedUserId */
+            $authenticatedUserId = $user ? $user->getId() : null;
+
+            if (
+                $user === null ||
+                (
+                    in_array($user->getType(), [AbstractUser::USER_ROLE_CUSTOMER, AbstractUser::USER_ROLE_PROVIDER], true) &&
+                    ($authenticatedUserId === null || !$authenticatedUserId->getValue())
+                )
+            ) {
                 $result->setResult(CommandResult::RESULT_ERROR);
                 $result->setMessage('Could not retrieve user');
                 $result->setData([
                     'reauthorize'      => true,
-                    'send_access_link' => $command->getField('token') !== null,
+                    'send_access_link' => $hasUrlToken,
                 ]);
 
                 return $result;
@@ -143,7 +165,12 @@ class LoginCabinetCommandHandler extends CommandHandler
         /** @var Provider|Customer $ameliaUserFromWpLogin */
         $ameliaUserFromWpLogin = $userService->getAuthenticatedUser($command->getField('email'), $command->getField('password'));
 
-        if ($ameliaUserFromWpLogin) {
+        // Mobile login must not call wp_signon(). That fires wp_login, and membership
+        // plugins (s2Member and others) wp_redirect() and exit() inside the hook, so
+        // the JWT is never sent. wp_authenticate() above already checked the password.
+        // The app uses the Amelia JWT, not the WordPress cookie. Web cabinet login
+        // (LoginCabinetCommand) still opens the WordPress session.
+        if ($ameliaUserFromWpLogin && !$command instanceof LoginMobileCommand) {
             $userService->loginWordPressUser($command->getField('email'), $command->getField('password'));
         }
 

@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Widens the 'post' kses list with the SVG markup the builder renders through wp_kses_post().
  *
@@ -12,6 +16,7 @@ namespace ExtendBuilder;
  * @param string $context      Context the sanitisation is running in.
  * @return array
  */
+
 function colibri_get_svg_kses_allowed_elements( $allowed_html = array(), $context = '' ) {
 
 	if ( 'post' !== $context ) {

@@ -14,6 +14,10 @@ use MailPoet\WP\Functions as WPFunctions;
 class Installer {
   const PREMIUM_PLUGIN_SLUG = 'mailpoet-premium';
   const PREMIUM_PLUGIN_PATH = 'mailpoet-premium/mailpoet-premium.php';
+  const PREMIUM_RETURN_QUERY_ARG = 'mailpoet_premium_return';
+  const PREMIUM_KEY_ACTIVATION_PATH = 'admin.php?page=mailpoet-settings#/premium';
+  const PREMIUM_ACTIVATED_QUERY_ARG = 'mailpoet_premium_activated';
+  const PREMIUM_ACTIVATED_PATH = 'admin.php?page=mailpoet-settings&' . self::PREMIUM_ACTIVATED_QUERY_ARG . '=1#/premium';
 
   private $slug;
 
@@ -32,8 +36,15 @@ class Installer {
     WPFunctions::get()->addFilter('http_request_args', [$this, 'authenticateReleaseRequests'], 10, 2);
   }
 
-  public function authenticateReleaseRequests(array $args, string $url): array {
-    if (strpos($url, 'https://release.mailpoet.com/') !== 0) {
+  /**
+   * Hooked to `http_request_args`, which any code can apply with any values.
+   *
+   * @param mixed $args
+   * @param mixed $url
+   * @return mixed
+   */
+  public function authenticateReleaseRequests($args, $url) {
+    if (!is_array($args) || !is_string($url) || strpos($url, 'https://release.mailpoet.com/') !== 0) {
       return $args;
     }
     $args['method'] = 'POST';
@@ -65,11 +76,15 @@ class Installer {
   }
 
   public function generatePluginActivationUrl(string $plugin): string {
-    return WPFunctions::get()->adminUrl('plugins.php?' . implode('&', [
-        'action=activate',
-        'plugin=' . urlencode($plugin),
-        '_wpnonce=' . WPFunctions::get()->wpCreateNonce('activate-plugin_' . $plugin),
-      ]));
+    $args = [
+      'action=activate',
+      'plugin=' . urlencode($plugin),
+      '_wpnonce=' . WPFunctions::get()->wpCreateNonce('activate-plugin_' . $plugin),
+    ];
+    if ($plugin === self::PREMIUM_PLUGIN_PATH) {
+      $args[] = self::PREMIUM_RETURN_QUERY_ARG . '=1';
+    }
+    return WPFunctions::get()->adminUrl('plugins.php?' . implode('&', $args));
   }
 
   public function getPluginInformation($data, $action = '', $args = null) {

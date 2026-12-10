@@ -6,6 +6,9 @@ use ColibriWP\PageBuilder\PageBuilder;
 use ColibriWP\PageBuilder\ThemeHooks;
 use ColibriWP\Theme\PluginsManager;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if (!function_exists('ExtendBuilder\admin_notice_colibriwp_theme_required')) {
     add_action('admin_notices', 'ExtendBuilder\admin_notice_colibriwp_theme_required');

@@ -38,12 +38,13 @@ class SMSNotificationService extends AbstractNotificationService
 
     /** @noinspection MoreThanThreeArgumentsInspection */
     /**
-     * @param array $appointmentArray
+     * @param array        $appointmentArray
      * @param Notification $notification
-     * @param bool $logNotification
-     * @param int|null $bookingKey
-     * @param null $allBookings
-     * @param array $invoice
+     * @param bool         $logNotification
+     * @param int|null     $bookingKey
+     * @param null         $allBookings
+     * @param array        $invoice
+     * @param array        $icsFiles
      * @throws InvalidArgumentException
      * @throws NotFoundException
      * @throws QueryExecutionException
@@ -55,24 +56,15 @@ class SMSNotificationService extends AbstractNotificationService
         $logNotification,
         $bookingKey = null,
         $allBookings = null,
-        $invoice = []
-    ) {
+        $invoice = [],
+        $icsFiles = []
+    ): void {
         /** @var \AmeliaBooking\Application\Services\Settings\SettingsService $settingsAS */
         $settingsAS = $this->container->get('application.settings.service');
         /** @var PlaceholderService $placeholderService */
         $placeholderService = $this->container->get("application.placeholder.{$appointmentArray['type']}.service");
         /** @var HelperService $helperService */
         $helperService = $this->container->get('application.helper.service');
-
-        $data = $placeholderService->getPlaceholdersData(
-            $appointmentArray,
-            $bookingKey,
-            'sms',
-            null,
-            $allBookings,
-            false,
-            $notification->getName()->getValue()
-        );
 
         $isCustomerPackage = isset($appointmentArray['isForCustomer']) && $appointmentArray['isForCustomer'];
 
@@ -97,6 +89,17 @@ class SMSNotificationService extends AbstractNotificationService
             $notification->getTranslations() ? $notification->getTranslations()->getValue() : null,
             'content'
         ) ?: $notification->getContent()->getValue();
+
+        $data = $placeholderService->getPlaceholdersData(
+            $appointmentArray,
+            $bookingKey,
+            'sms',
+            null,
+            $allBookings,
+            false,
+            $notification->getName()->getValue(),
+            $notificationContent
+        );
 
         $text = $placeholderService->applyPlaceholders($notificationContent, $data);
 
@@ -186,8 +189,7 @@ class SMSNotificationService extends AbstractNotificationService
             try {
                 $userResponse = $smsApiService->getUserInfo();
                 if (
-                    !empty($userResponse) &&
-                    $userResponse->status === 'OK' &&
+                    SMSAPIService::isSuccessful($userResponse) &&
                     !empty($userResponse->user) &&
                     $userResponse->user->balance <= $smsLowEmail['minimum']
                 ) {
@@ -207,7 +209,7 @@ class SMSNotificationService extends AbstractNotificationService
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
      */
-    public function sendUndeliveredNotifications()
+    public function sendUndeliveredNotifications(): void
     {
         /** @var NotificationLogRepository $notificationLogRepository */
         $notificationLogRepository = $this->container->get('domain.notificationLog.repository');
@@ -233,13 +235,19 @@ class SMSNotificationService extends AbstractNotificationService
                         AMELIA_ACTION_URL . '/notifications/sms/history/' . $data['historyId']
                     );
 
-                    if ($apiResponse->status === 'OK') {
+                    if (SMSAPIService::isSuccessful($apiResponse)) {
                         $this->updateSmsHistory($data['historyId'], $apiResponse);
 
                         $notificationLogRepository->updateFieldById(
                             $undeliveredNotification->getId()->getValue(),
                             1,
                             'sent'
+                        );
+                    } elseif ($this->isRejectedByApi($apiResponse)) {
+                        $this->markRejected(
+                            $data['historyId'],
+                            $undeliveredNotification->getId()->getValue(),
+                            $apiResponse
                         );
                     }
                 }
@@ -253,7 +261,7 @@ class SMSNotificationService extends AbstractNotificationService
      * @throws InvalidArgumentException
      * @throws Exception
      */
-    public function sendBirthdayGreetingNotifications()
+    public function sendBirthdayGreetingNotifications(): void
     {
         /** @var Collection $notifications */
         $notifications = $this->getByNameAndType('customer_birthday_greeting', $this->type);
@@ -333,7 +341,7 @@ class SMSNotificationService extends AbstractNotificationService
                             );
                         }
 
-                        if ($apiResponse && $apiResponse->status === 'OK') {
+                        if (SMSAPIService::isSuccessful($apiResponse)) {
                             $this->updateSmsHistory($historyId, $apiResponse);
 
                             $logNotificationId = $notificationLogRepo->add(
@@ -344,6 +352,12 @@ class SMSNotificationService extends AbstractNotificationService
                             if ($logNotificationId) {
                                 $notificationLogRepo->updateFieldById($logNotificationId, 1, 'sent');
                             }
+                        } elseif ($this->isRejectedByApi($apiResponse)) {
+                            $this->markRejected(
+                                $historyId,
+                                $notificationLogRepo->add($notification, $data['customer_id']),
+                                $apiResponse
+                            );
                         }
                     } catch (QueryExecutionException $e) {
                     }
@@ -454,10 +468,14 @@ class SMSNotificationService extends AbstractNotificationService
      * @param mixed $apiResponse
      * @throws QueryExecutionException
      */
-    public function updateSmsHistory($historyId, $apiResponse)
+    public function updateSmsHistory($historyId, $apiResponse): void
     {
         /** @var NotificationSMSHistoryRepository $notificationsSMSHistoryRepo */
         $notificationsSMSHistoryRepo = $this->container->get('domain.notificationSMSHistory.repository');
+
+        if (!SMSAPIService::hasMessage($apiResponse)) {
+            return;
+        }
 
         if (in_array($apiResponse->message->status, ['failed', 'undelivered'], true)) {
             $this->container->getLoggerService()->channel(LoggerInterface::CHANNEL_NOTIFICATION)->warning(
@@ -487,7 +505,7 @@ class SMSNotificationService extends AbstractNotificationService
      * @return void
      * @throws QueryExecutionException
      */
-    protected function sendSms($data)
+    protected function sendSms($data): void
     {
         /** @var NotificationLogRepository $notificationsLogRepository */
         $notificationsLogRepository = $this->container->get('domain.notificationLog.repository');
@@ -521,7 +539,7 @@ class SMSNotificationService extends AbstractNotificationService
             AMELIA_ACTION_URL . '/notifications/sms/history/' . $data['historyId']
         );
 
-        if ($apiResponse->status === 'OK') {
+        if (SMSAPIService::isSuccessful($apiResponse)) {
             $this->updateSmsHistory($data['historyId'], $apiResponse);
 
             if ($data['logNotificationId']) {
@@ -531,10 +549,10 @@ class SMSNotificationService extends AbstractNotificationService
             if (!$this->sentSmsLowEmail) {
                 $this->sendSmsBalanceLowEmail();
             }
-        } else {
-            if ($data['logNotificationId']) {
-                $notificationsLogRepository->updateFieldById((int)$data['logNotificationId'], 0, 'sent');
-            }
+        } elseif ($this->isRejectedByApi($apiResponse)) {
+            $this->markRejected($data['historyId'], $data['logNotificationId'], $apiResponse);
+        } elseif ($data['logNotificationId']) {
+            $notificationsLogRepository->updateFieldById((int)$data['logNotificationId'], 0, 'sent');
         }
     }
 
@@ -546,6 +564,64 @@ class SMSNotificationService extends AbstractNotificationService
     {
         foreach ($this->getPreparedNotificationData() as $item) {
             $this->sendSms($item);
+        }
+    }
+
+    /**
+     * True when the SMS API answered and refused the message (invalid or non-mobile number, blocked country,
+     * forbidden word, no balance). Sending it again gets the same answer, so it is not retried.
+     * Transport errors and unreadable responses are not rejections and stay retryable. Neither is a 401/403:
+     * it signs the site out of SMS, and the message goes out once the site is signed in again.
+     *
+     * @param mixed $apiResponse
+     */
+    private function isRejectedByApi($apiResponse): bool
+    {
+        /** @var SettingsService $settingsService */
+        $settingsService = $this->container->get('domain.settings.service');
+
+        return is_object($apiResponse) &&
+            isset($apiResponse->status) &&
+            $apiResponse->status === 'FAIL' &&
+            $settingsService->getSetting('notifications', 'smsSignedIn') === true;
+    }
+
+    /**
+     * Stores a rejected SMS as failed and marks its log row as sent, which is what stops
+     * the scheduled and undelivered runs from sending it again. The history row keeps the failure.
+     *
+     * @param int|string      $historyId
+     * @param int|string|null $logNotificationId
+     * @param object          $apiResponse
+     *
+     * @throws QueryExecutionException
+     */
+    private function markRejected($historyId, $logNotificationId, $apiResponse): void
+    {
+        /** @var NotificationSMSHistoryRepository $notificationsSMSHistoryRepo */
+        $notificationsSMSHistoryRepo = $this->container->get('domain.notificationSMSHistory.repository');
+        /** @var NotificationLogRepository $notificationsLogRepository */
+        $notificationsLogRepository = $this->container->get('domain.notificationLog.repository');
+
+        $this->container->getLoggerService()->channel(LoggerInterface::CHANNEL_NOTIFICATION)->warning(
+            'SMS API rejected the message',
+            [
+                'historyId' => $historyId,
+                'reason'    => $apiResponse->message ?? null,
+            ]
+        );
+
+        $notificationsSMSHistoryRepo->update(
+            $historyId,
+            [
+                'status'   => 'failed',
+                'price'    => null,
+                'dateTime' => DateTimeService::getNowDateTimeInUtc(),
+            ]
+        );
+
+        if ($logNotificationId) {
+            $notificationsLogRepository->updateFieldById((int)$logNotificationId, 1, 'sent');
         }
     }
 }

@@ -14,7 +14,6 @@ use AmeliaBooking\Application\Services\Notification\ApplicationNotificationServi
 use AmeliaBooking\Application\Services\WebHook\AbstractWebHookApplicationService;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\Appointment;
-use AmeliaBooking\Domain\Entity\Booking\Event\Event;
 use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Factory\Booking\Appointment\AppointmentFactory;
 use AmeliaBooking\Infrastructure\Common\Container;
@@ -41,7 +40,7 @@ class AppointmentTimeUpdatedEventHandler
      * @throws InvalidArgumentException
      * @throws Exception
      */
-    public static function handle($commandResult, $container)
+    public static function handle($commandResult, $container): void
     {
         /** @var ApplicationNotificationService $applicationNotificationService */
         $applicationNotificationService = $container->get('application.notification.service');
@@ -57,7 +56,7 @@ class AppointmentTimeUpdatedEventHandler
 
         $data = $commandResult->getData();
 
-        /** @var Appointment|Event $reservationObject */
+        /** @var Appointment $reservationObject */
         $reservationObject = AppointmentFactory::create($data[Entities::APPOINTMENT]);
 
         $bookingApplicationService->setAppointmentEntities($reservationObject);

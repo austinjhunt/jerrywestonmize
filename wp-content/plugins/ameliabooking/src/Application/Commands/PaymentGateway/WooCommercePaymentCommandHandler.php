@@ -11,7 +11,7 @@ use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Services\Reservation\ReservationServiceInterface;
 use AmeliaBooking\Domain\ValueObjects\String\PaymentType;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 use AmeliaBooking\Infrastructure\WP\Translations\FrontendStrings;
 use Exception;
 
@@ -52,7 +52,10 @@ class WooCommercePaymentCommandHandler extends CommandHandler
         /** @var ReservationServiceInterface $reservationService */
         $reservationService = $this->container->get('application.reservation.service')->get($type);
 
-        WooCommerceService::setContainer($this->container);
+        /** @var AbstractWooCommerceService $wooCommerceService */
+        $wooCommerceService = $this->container->get('infrastructure.woocommerce.service');
+
+        $wooCommerceService::setContainer($this->container);
 
         $reservation = $reservationService->getNew(true, true, true);
 
@@ -205,7 +208,7 @@ class WooCommercePaymentCommandHandler extends CommandHandler
 
             do_action('amelia_before_wc_cart', $appointmentData);
 
-            WooCommerceService::addToCart($appointmentData);
+            $wooCommerceService::addToCart($appointmentData);
         } catch (Exception $e) {
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage(FrontendStrings::getCommonStrings()['wc_error']);
@@ -222,7 +225,7 @@ class WooCommercePaymentCommandHandler extends CommandHandler
         $result->setMessage('Proceed to WooCommerce Cart');
         $result->setData(
             [
-                'cartUrl' => WooCommerceService::getPageUrl($appointmentData)
+                'cartUrl' => $wooCommerceService::getPageUrl($appointmentData)
             ]
         );
 

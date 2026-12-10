@@ -1,5 +1,10 @@
 <?php
 namespace ExtendBuilder;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp_colibri_v1_get_all_menus()
 {
     if(!colibri_user_can_customize()) {

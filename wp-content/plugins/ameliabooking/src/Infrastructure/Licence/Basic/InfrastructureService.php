@@ -5,6 +5,8 @@ namespace AmeliaBooking\Infrastructure\Licence\Basic;
 use AmeliaBooking\Domain\Services as DomainServices;
 use AmeliaBooking\Infrastructure\Common\Container;
 use AmeliaBooking\Infrastructure\Services as InfrastructureServices;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
 
 /**
  * Class InfrastructureService
@@ -28,11 +30,12 @@ class InfrastructureService extends \AmeliaBooking\Infrastructure\Licence\Starte
      *
      * @return InfrastructureServices\Google\AbstractGoogleCalendarMiddlewareService
      */
-    public static function getCalendarGoogleMiddlewareService($c)
+    public static function getCalendarGoogleMiddlewareService($c): InfrastructureServices\Google\AbstractGoogleCalendarMiddlewareService
     {
         return new InfrastructureServices\Google\GoogleCalendarMiddlewareService(
             $c->get('domain.settings.service'),
-            $c->get('infrastructure.logger')
+            $c->get('infrastructure.logger'),
+            $c->get('infrastructure.middleware.connect.service')
         );
     }
 
@@ -51,11 +54,13 @@ class InfrastructureService extends \AmeliaBooking\Infrastructure\Licence\Starte
      *
      * @return InfrastructureServices\Outlook\AbstractOutlookCalendarMiddlewareService
      */
-    public static function getOutlookCalendarMiddlewareService($c)
+    public static function getOutlookCalendarMiddlewareService($c): InfrastructureServices\Outlook\AbstractOutlookCalendarMiddlewareService
     {
         return new InfrastructureServices\Outlook\OutlookCalendarMiddlewareService(
             $c->get('domain.settings.service'),
-            $c->get('infrastructure.logger')
+            $c->get('infrastructure.logger'),
+            $c->get('domain.users.providers.repository'),
+            $c->get('infrastructure.middleware.connect.service')
         );
     }
 
@@ -113,14 +118,15 @@ class InfrastructureService extends \AmeliaBooking\Infrastructure\Licence\Starte
      *
      * @return DomainServices\Payment\PaymentServiceInterface
      */
-    public static function getStripeService($c)
+    public static function getStripeService($c): DomainServices\Payment\PaymentServiceInterface
     {
         return new InfrastructureServices\Payment\StripeService(
             $c->get('domain.settings.service'),
             new InfrastructureServices\Payment\CurrencyService(
                 $c->get('domain.settings.service')
             ),
-            $c->get('infrastructure.logger')
+            $c->get('infrastructure.logger'),
+            $c->get('infrastructure.middleware.connect.service')
         );
     }
 
@@ -129,14 +135,15 @@ class InfrastructureService extends \AmeliaBooking\Infrastructure\Licence\Starte
      *
      * @return DomainServices\Payment\PaymentServiceInterface
      */
-    public static function getMollieService($c)
+    public static function getMollieService($c): DomainServices\Payment\PaymentServiceInterface
     {
         return new InfrastructureServices\Payment\MollieService(
             $c->get('domain.settings.service'),
             new InfrastructureServices\Payment\CurrencyService(
                 $c->get('domain.settings.service')
             ),
-            $c->get('infrastructure.logger')
+            $c->get('infrastructure.logger'),
+            $c->get('infrastructure.middleware.connect.service')
         );
     }
 
@@ -175,5 +182,15 @@ class InfrastructureService extends \AmeliaBooking\Infrastructure\Licence\Starte
     public static function getSocialAuthenticationService($c)
     {
         return new InfrastructureServices\Authentication\SocialAuthenticationService($c);
+    }
+
+    /**
+     * @param Container $c
+     *
+     * @return AbstractWooCommerceService
+     */
+    public static function getWooCommerceService($c)
+    {
+        return new WooCommerceService();
     }
 }

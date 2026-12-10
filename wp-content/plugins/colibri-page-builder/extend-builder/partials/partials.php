@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function partials_types()
 {
     return apply_filters('colibri_page_builder/partials_type', array(
@@ -304,6 +308,7 @@ function export_colibri_data($options = array(), $encode = false)
     $args = array(
         'posts_per_page' => -1,
         "post_type" => 'page',
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- builder pages are marked only by this meta.
         'meta_key' => 'extend_builder'
     );
 

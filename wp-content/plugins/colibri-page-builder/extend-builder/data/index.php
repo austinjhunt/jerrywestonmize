@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__.'/defaults.php';
 require_once __DIR__.'/options/index.php';
 require_once __DIR__.'/customizer.php';

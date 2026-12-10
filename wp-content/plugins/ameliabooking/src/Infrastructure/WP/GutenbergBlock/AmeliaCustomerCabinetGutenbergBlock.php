@@ -49,7 +49,7 @@ class AmeliaCustomerCabinetGutenbergBlock extends GutenbergBlock
     /**
      * Register Amelia Search block for gutenberg
      */
-    public static function registerBlockType()
+    public static function registerBlockType(): void
     {
         // Enqueue shared icon and styles
         parent::enqueueSharedIcon();
@@ -58,7 +58,14 @@ class AmeliaCustomerCabinetGutenbergBlock extends GutenbergBlock
         wp_enqueue_script(
             'amelia_customer_cabinet_gutenberg_block',
             AMELIA_URL . 'public/js/gutenberg/amelia-cabinet/amelia-customer-cabinet-gutenberg.js',
-            array('wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor', 'amelia_block_icon')
+            array('wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor', 'amelia_block_icon'),
+            AMELIA_VERSION
+        );
+
+        self::localizePreviewImage(
+            'amelia_customer_cabinet_gutenberg_block',
+            'wpAmeliaCustomerPanelPreview',
+            'cp-preview.webp'
         );
     }
 }

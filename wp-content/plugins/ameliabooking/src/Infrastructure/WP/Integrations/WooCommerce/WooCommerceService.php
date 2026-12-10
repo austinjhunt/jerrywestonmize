@@ -50,7 +50,6 @@ use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
 use AmeliaBooking\Domain\ValueObjects\String\DepositType;
 use AmeliaBooking\Domain\ValueObjects\String\PaymentStatus;
 use AmeliaBooking\Domain\ValueObjects\String\Token;
-use AmeliaBooking\Infrastructure\Common\Container;
 use AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\PackageCustomerRepository;
@@ -76,14 +75,8 @@ use Slim\Exception\ContainerException;
  *
  * @package AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce
  */
-class WooCommerceService
+class WooCommerceService extends AbstractWooCommerceService
 {
-    /** @var Container $container */
-    public static $container;
-
-    /** @var SettingsService $settingsService */
-    public static $settingsService;
-
     /** @var array $checkout_info */
     protected static $checkout_info = [];
 
@@ -98,14 +91,13 @@ class WooCommerceService
      * @var array $resumedAmeliaItems
      */
     protected static $resumedAmeliaItems = [];
-    public const AMELIA = 'ameliabooking';
 
     /**
      * Init
      *
      * @param $settingsService
      */
-    public static function init($settingsService)
+    public static function init($settingsService): void
     {
         self::setContainer(require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php');
         self::$settingsService = $settingsService;
@@ -235,22 +227,12 @@ class WooCommerceService
     }
 
     /**
-     * Set Amelia Container
-     *
-     * @param $container
-     */
-    public static function setContainer($container)
-    {
-        self::$container = $container;
-    }
-
-    /**
      * Get cart page
      *
      * @param array $appointmentData
      * @return string
      */
-    public static function getPageUrl($appointmentData)
+    public static function getPageUrl($appointmentData): string
     {
         $locale = !empty($appointmentData['locale']) ? $appointmentData['locale'] : '';
         $locale = $locale ? explode('_', $locale) : null;
@@ -308,26 +290,6 @@ class WooCommerceService
     }
 
     /**
-     * Is WooCommerce enabled
-     *
-     * @return bool
-     */
-    public static function isEnabled()
-    {
-        return class_exists('WooCommerce');
-    }
-
-    /**
-     * Get product id from settings
-     *
-     * @return int
-     */
-    private static function getProductIdFromSettings()
-    {
-        return self::$settingsService->getCategorySettings('payments')['wc']['productId'];
-    }
-
-    /**
      * Validate appointment booking
      *
      * @param array $data
@@ -382,63 +344,16 @@ class WooCommerceService
     /**
      * Get existing, or new created product id
      *
-     * @param array $params
-     * @return array
-     */
-    public static function getAllProducts($params)
-    {
-        $params = array_merge(['post_type' => 'product', 'posts_per_page' => -1], $params);
-
-        $products = [];
-
-        foreach (get_posts($params) as $product) {
-            $products[] = [
-                'id'   => $product->ID,
-                'name' => $product->post_title,
-            ];
-        }
-
-        return $products;
-    }
-
-    /**
-     * Get initial products
-     *
-     * @return array
-     */
-    public static function getInitialProducts()
-    {
-        $products = self::getAllProducts(
-            [
-                'posts_per_page' => 50,
-            ]
-        );
-
-        $product = self::getAllProducts(
-            [
-                'include' => self::getProductIdFromSettings()
-            ]
-        );
-
-        if ($product && !in_array($product[0]['id'], array_column($products, 'id'))) {
-            $products[] = $product[0];
-        }
-
-        return $products;
-    }
-
-    /**
-     * Get existing, or new created product id
-     *
      * @param $postId
+     * @param string|null $name
      *
-     * @return int|\WP_Error
+     * @return int
      */
-    public static function getIdForExistingOrNewProduct($postId)
+    public static function getIdForExistingOrNewProduct($postId, $name = null): int
     {
         if (!$postId || !in_array($postId, array_column(self::getAllProducts(['include' => [$postId]]), 'id'))) {
             $params = [
-                'post_title'   => FrontendStrings::getCommonStrings()['wc_product_name'],
+                'post_title'   => $name ?? FrontendStrings::getCommonStrings()['wc_product_name'],
                 'post_content' => '',
                 'post_status'  => 'publish',
                 'post_type'    => 'product',
@@ -477,7 +392,7 @@ class WooCommerceService
             update_post_meta($postId, '_stock', '');
         }
 
-        return $postId;
+        return $postId instanceof \WP_Error ? 0 : $postId;
     }
 
     /**
@@ -661,6 +576,7 @@ class WooCommerceService
                 $coupon = $couponRepository->getById($ameliaEntitiesIds[0]['couponId']);
 
                 $bookings[$event->getId()->getValue()]['coupons'][$coupon->getId()->getValue()] = [
+                    'id'        => $coupon->getId()->getValue(),
                     'deduction' => $coupon->getDeduction()->getValue(),
                     'discount'  => $coupon->getDiscount()->getValue(),
                 ];
@@ -718,6 +634,7 @@ class WooCommerceService
 
             if ($coupon) {
                 $bookings[$package->getId()->getValue()]['coupons'][$coupon->getId()->getValue()] = [
+                    'id'        => $coupon->getId()->getValue(),
                     'deduction' => $coupon->getDeduction()->getValue(),
                     'discount'  => $coupon->getDiscount()->getValue(),
                 ];
@@ -811,6 +728,7 @@ class WooCommerceService
 
                     if ($coupon) {
                         $bookings[$providerKey][$serviceKey]['coupons'][$coupon->getId()->getValue()] = [
+                            'id'        => $coupon->getId()->getValue(),
                             'deduction' => $coupon->getDeduction()->getValue(),
                             'discount'  => $coupon->getDiscount()->getValue(),
                         ];
@@ -927,7 +845,7 @@ class WooCommerceService
      * @return boolean
      * @throws \Exception
      */
-    public static function addToCart($data)
+    public static function addToCart($data): bool
     {
         if (!$data) {
             return false;
@@ -2167,9 +2085,16 @@ class WooCommerceService
      *
      * @return bool
      */
-    private static function shouldApplyDepositFromCart($wcItemAmeliaCache, $bookableData)
+    private static function shouldApplyDepositFromCart($wcItemAmeliaCache, $bookableData): bool
     {
-        $depositPaymentEnabled = !empty($bookableData['bookable']['deposit']) &&
+        $deposit = array_key_exists('deposit', $bookableData['bookable'])
+            ? $bookableData['bookable']['deposit']
+            : null;
+
+        // A deposit of 0 is still a deposit: nothing is prepaid, so the item stays out of the
+        // charge. empty() treats 0 as missing and would add the full price to the cart instead.
+        $depositPaymentEnabled = $deposit !== null &&
+            $deposit !== '' &&
             $bookableData['bookable']['depositPayment'] !== DepositType::DISABLED;
 
         return self::hasDeposit($wcItemAmeliaCache) && $depositPaymentEnabled;
@@ -2351,7 +2276,7 @@ class WooCommerceService
      * @param int   $orderItemId
      * @param array $reservation
      */
-    public static function updateItemMetaData($orderId, $orderItemId, $reservation)
+    public static function updateItemMetaData($orderId, $orderItemId, $reservation): void
     {
         $order = wc_get_order($orderId);
 
@@ -2634,7 +2559,7 @@ class WooCommerceService
             true
         );
 
-        if ($paymentStatus === false) {
+        if ($paymentStatus === false || $paymentStatus === null || $paymentStatus === '') {
             if (
                 in_array($order->get_status(), ['on-hold', 'pending'], true) &&
                 in_array($order->get_payment_method(), ['bacs', 'cod', 'cheque'], true)
@@ -2698,7 +2623,7 @@ class WooCommerceService
      * @throws NotFoundException
      * @throws QueryExecutionException
      */
-    private static function bookingAppointmentUpdated($payment, $requestedStatus, $runActions)
+    private static function bookingAppointmentUpdated($payment, $requestedStatus, $runActions): void
     {
         /** @var ReservationServiceInterface $reservationService */
         $reservationService = self::$container->get('application.reservation.service')->get(Entities::APPOINTMENT);
@@ -2709,9 +2634,21 @@ class WooCommerceService
         /** @var CustomerBooking $booking */
         $booking = $bookingRepository->getById($payment->getCustomerBookingId()->getValue());
 
+        $oldBookingStatus = $booking->getStatus()->getValue();
+
         $bookingData = $reservationService->updateStatus($booking, $requestedStatus, false);
 
-        if ($runActions) {
+        // One payment fires several WooCommerce order hooks. Once the post-booking actions have run, a later
+        // hook that leaves both statuses as they were has nothing to report, and running the edit handler
+        // anyway re-syncs the calendars and sends "updated" notifications for a change that never happened.
+        // The booking's own status is compared, not $requestedStatus: a "default" rule passes null, which
+        // updateStatus() resolves to the service's default status.
+        if (
+            $runActions && (
+                $bookingData['appointmentStatusChanged'] ||
+                $oldBookingStatus !== $bookingData[Entities::BOOKING]['status']
+            )
+        ) {
             $result = new CommandResult();
 
             $result->setData(
@@ -2946,11 +2883,8 @@ class WooCommerceService
      * @return array|null
      * @throws ContainerException
      */
-    public static function getCacheData($orderId)
+    public static function getCacheData($orderId): ?array
     {
-        /** @var PaymentRepository $paymentRepository */
-        $paymentRepository = self::$container->get('domain.payment.repository');
-
         $order = null;
 
         try {
@@ -2965,7 +2899,7 @@ class WooCommerceService
                 if ($data && is_array($data) && isset($data['processed'])) {
                     try {
                         /** @var Collection $payments */
-                        $payments = $paymentRepository->getByEntityId($orderId, 'wcOrderId');
+                        $payments = self::getOrderPayments($order);
 
                         /** @var Payment $payment */
                         $payment = $payments->length() ? $payments->getItem(0) : null;
@@ -3017,7 +2951,17 @@ class WooCommerceService
                                 unset($reservationData[Entities::BOOKING]);
                             }
 
-                            $cacheData = json_decode($data['cacheData'], true);
+                            // A payment link built from a booking that never had a WooCommerce
+                            // order carries no cached form state, and the meta is whatever was
+                            // stored — json_decode answers with that, not necessarily an array.
+                            // The reads below index into it and the merge at the end needs one,
+                            // so anything else becomes an empty array here; a falsy scalar would
+                            // have been absorbed further down, a truthy one would not.
+                            $decodedCacheData = !empty($data['cacheData'])
+                                ? json_decode($data['cacheData'], true)
+                                : null;
+
+                            $cacheData = is_array($decodedCacheData) ? $decodedCacheData : [];
 
 
                             if (
@@ -3050,7 +2994,7 @@ class WooCommerceService
                             }
 
                             return array_merge(
-                                $cacheData ?: [],
+                                $cacheData,
                                 [
                                     'response' => $reservationData,
                                     'status'   => $cacheStatus
@@ -3067,7 +3011,7 @@ class WooCommerceService
         return null;
     }
 
-    public static function getPaymentLink($data, $price, $oldOrderId, $payFullPrice)
+    public static function getPaymentLink($data, $price, $oldOrderId, $payFullPrice): array
     {
         $appointmentData = $data;
         if ($oldOrderId) {
@@ -3278,21 +3222,15 @@ class WooCommerceService
             self::isAmeliaOrder($order) &&
             !self::isAmeliaOrderFromPaymentLink($order)
         ) {
-            /** @var PaymentRepository $paymentRepository */
-            $paymentRepository = self::$container->get('domain.payment.repository');
-
-            /** @var Collection $payments */
-            $payments = $paymentRepository->getByEntityId($order->get_id(), 'wcOrderId');
-
-            if (!$payments->length()) {
-                // Booking stays gated on the order status; re-binding below must not be, since
+            if (self::$resumedAmeliaItems) {
+                // Resumed, not created: the bookings exist but the line items were rebuilt.
+                self::rebindResumedAmeliaItems($order);
+            } elseif (!self::getOrderPayments($order)->length()) {
+                // Booking stays gated on the order status; re-binding above must not be, since
                 // WooCommerce resumes "failed" orders and create_order() leaves that status.
                 if (self::isAmeliaOrderValidForBooking($order)) {
                     self::createBookings($order, false, false);
                 }
-            } elseif (self::$resumedAmeliaItems) {
-                // Resumed, not created: the bookings exist but the line items were rebuilt.
-                self::rebindResumedAmeliaItems($order);
             }
         }
     }
@@ -3529,7 +3467,7 @@ class WooCommerceService
      * @param $inspectRules
      * @throws \Exception
      */
-    private static function createBookings($order, $paid, $inspectRules)
+    private static function createBookings($order, $paid, $inspectRules): void
     {
         $groupData = [];
 
@@ -3580,6 +3518,8 @@ class WooCommerceService
             array_shift($groupData[$key]);
         }
 
+        $createdPaymentIds = [];
+
         foreach ($order->get_items() as $item_id => $order_item) {
             $data = wc_get_order_item_meta($item_id, self::AMELIA);
 
@@ -3628,14 +3568,13 @@ class WooCommerceService
                         }
                     }
 
-                    /** @var PaymentRepository $paymentRepository */
-                    $paymentRepository = self::$container->get('domain.payment.repository');
-
                     /** @var Collection $payments */
-                    $payments = $paymentRepository->getByEntityId($data['payment']['wcOrderId'], 'wcOrderId');
+                    $payments = self::getOrderPayments($order);
 
                     /** @var Payment $payment */
                     foreach ($payments->getItems() as $payment) {
+                        $createdPaymentIds[] = $payment->getId()->getValue();
+
                         self::syncPaymentAmountFromOrderItem($payment, $order, true);
                     }
 
@@ -3652,12 +3591,14 @@ class WooCommerceService
 
                     do_action('amelia_after_booking_added', $result ? $result->getData() : null);
 
-                    if (self::shouldAmeliaActionsRun($data['cacheData'])) {
-                        if ($paid) {
+                    if ($paid) {
+                        if (self::shouldAmeliaActionsRun($data['cacheData'])) {
                             $reservationService->runPostBookingActions($result);
-                        } else {
-                            $data['result'] = $result->getData();
                         }
+                    } else {
+                        // Kept even when the customer's browser is expected to run the actions:
+                        // it may never come back, and completeBookings() is then the only caller left.
+                        $data['result'] = $result->getData();
                     }
 
                     $data['appointmentStatusChanged'] = $result->getData()['appointmentStatusChanged'];
@@ -3674,6 +3615,11 @@ class WooCommerceService
                 }
             }
         }
+
+        // Record the link on the order itself, so every later pass over it — the second
+        // orderCreated() hook of this same request, a status change, a resumed checkout — can tell
+        // these payments from any that merely carry the same id.
+        self::storePaymentIds($order, $createdPaymentIds);
     }
 
     /**
@@ -3731,6 +3677,13 @@ class WooCommerceService
                         $paymentRepository->updateFieldById($data['payment']['id'], 'wc', 'gateway');
                         $paymentRepository->updateFieldById($data['payment']['id'], $order_item->get_total() + ($order_item->get_total_tax() ?: 0), 'amount');
                         $paymentRepository->updateFieldById($data['payment']['id'], $data['payment']['wcOrderId'], 'wcOrderId');
+                    }
+
+                    // A payment link pays for a booking that already exists, so its payment is
+                    // older than this order and nothing about it says the two belong together.
+                    // The order has to carry the link itself.
+                    if (!empty($data['payment']['id'])) {
+                        self::storePaymentIds($order, [$data['payment']['id']]);
                     }
 
                     if (!empty($_GET['amelia_cache_id'])) {
@@ -3799,9 +3752,6 @@ class WooCommerceService
      */
     private static function manageOrderUpdateStatus($order, $useUpdateRules = null)
     {
-        /** @var PaymentRepository $paymentRepository */
-        $paymentRepository = self::$container->get('domain.payment.repository');
-
         foreach ($order->get_items() as $item_id => $order_item) {
             $data = wc_get_order_item_meta($item_id, self::AMELIA);
 
@@ -3816,7 +3766,7 @@ class WooCommerceService
                     wc_update_order_item_meta($item_id, self::AMELIA, $data);
                 }
                 /** @var Collection $payments */
-                $payments = $paymentRepository->getByEntityId($order->get_id(), 'wcOrderId');
+                $payments = self::getOrderPayments($order);
 
                 /** @var Payment $payment */
                 foreach ($payments->getItems() as $payment) {
@@ -3841,7 +3791,7 @@ class WooCommerceService
      * @throws NotFoundException
      * @throws QueryExecutionException
      */
-    private static function completeBookings($order)
+    private static function completeBookings($order): void
     {
         self::manageOrderUpdateStatus($order, true);
 
@@ -3856,7 +3806,12 @@ class WooCommerceService
                     continue;
                 }
 
-                $payments = $paymentRepository->getByEntityId($item_id, 'wcOrderItemId');
+                // Scoped: a line item id out of an imported payment is as collidable as an order
+                // id, and this gate decides whether the item counts as booked at all.
+                $payments = self::filterOrderPayments(
+                    $paymentRepository->getByEntityId($item_id, 'wcOrderItemId'),
+                    $order
+                );
 
                 if (!$payments->length()) {
                     continue;
@@ -3880,7 +3835,9 @@ class WooCommerceService
 
                 wc_update_order_item_meta($item_id, self::AMELIA, $data);
 
-                if (isset($data['result']) && self::shouldAmeliaActionsRun($data['cacheData'])) {
+                // Not gated on the settings: the payment's triggeredActions claim keeps the browser's
+                // later /bookings/success call from sending a second time.
+                if (isset($data['result'])) {
                     /** @var ReservationServiceInterface $reservationService */
                     $reservationService = self::$container->get('application.reservation.service')->get($data['type']);
 
@@ -3911,7 +3868,7 @@ class WooCommerceService
      * @throws NotFoundException
      * @throws QueryExecutionException
      */
-    private static function manageOrderCreationFailed($order)
+    private static function manageOrderCreationFailed($order): void
     {
         /** @var PaymentRepository $paymentRepository */
         $paymentRepository = self::$container->get('domain.payment.repository');
@@ -3920,8 +3877,13 @@ class WooCommerceService
             $data = wc_get_order_item_meta($item_id, self::AMELIA);
 
             if ($data && is_array($data)) {
+                // Scoped to this order: cancelling is destructive, and a line item id is as
+                // collidable with imported data as an order id is.
                 /** @var Collection $payments */
-                $payments = $paymentRepository->getByEntityId($item_id, 'wcOrderItemId');
+                $payments = self::filterOrderPayments(
+                    $paymentRepository->getByEntityId($item_id, 'wcOrderItemId'),
+                    $order
+                );
 
                 if ($payments->length() === 1) {
                     /** @var Payment $firstPayment */
@@ -3964,18 +3926,22 @@ class WooCommerceService
                         'status'
                     );
 
+                    // Checkout that never finished its booking notifications stays quiet.
+                    // A later cancel of an order that already notified must notify again.
+                    $runActions = $payment->getActionsCompleted() && $payment->getActionsCompleted()->getValue();
+
                     try {
                         switch ($data['type']) {
                             case (Entities::APPOINTMENT):
-                                self::bookingAppointmentUpdated($payment, $requestedStatus, false);
+                                self::bookingAppointmentUpdated($payment, $requestedStatus, $runActions);
                                 break;
 
                             case (Entities::EVENT):
-                                self::bookingEventUpdated($payment, $requestedStatus, false);
+                                self::bookingEventUpdated($payment, $requestedStatus, $runActions);
                                 break;
 
                             case (Entities::PACKAGE):
-                                self::bookingPackageUpdated($payment, $requestedStatus, false);
+                                self::bookingPackageUpdated($payment, $requestedStatus, $runActions);
                                 break;
                         }
                     } catch (\Exception $e) {
@@ -3983,6 +3949,144 @@ class WooCommerceService
                 }
             }
         }
+    }
+
+    /**
+     * The payments Amelia created for this WooCommerce order.
+     *
+     * @param \WC_Order $order
+     *
+     * @return Collection
+     * @throws ContainerException
+     * @throws InvalidArgumentException
+     * @throws QueryExecutionException
+     */
+    private static function getOrderPayments($order): Collection
+    {
+        /** @var PaymentRepository $paymentRepository */
+        $paymentRepository = self::$container->get('domain.payment.repository');
+
+        return self::filterOrderPayments(
+            $paymentRepository->getByEntityId($order->get_id(), 'wcOrderId'),
+            $order
+        );
+    }
+
+    /**
+     * Keep only the payments that belong to this order.
+     *
+     * @param Collection $payments
+     * @param \WC_Order  $order
+     *
+     * @return Collection
+     * @throws InvalidArgumentException
+     */
+    private static function filterOrderPayments($payments, $order): Collection
+    {
+        $storedIds = self::getStoredPaymentIds($order);
+
+        $orderPayments = new Collection();
+
+        /** @var Payment $payment */
+        foreach ($payments->getItems() as $payment) {
+            if (self::isOrderPayment($payment, $order, $storedIds)) {
+                $orderPayments->addItem($payment);
+            }
+        }
+
+        return $orderPayments;
+    }
+
+    /**
+     * Whether this payment was made for this order, or merely carries the same id.
+     *
+     * Either of two things settles it. The order lists the payment as its own — written by
+     * WooCommerce, so an import of Amelia's tables cannot fake it, and kept through a resumed
+     * checkout. Or the payment is no older than the order: nothing can be paid for an order that
+     * did not exist yet, while payments imported from another site were created long before this
+     * WooCommerce reissued their order ids. Where the payment predates its order by design — a
+     * payment link — storePaymentIds() records the link instead.
+     *
+     * A payment with no creation date was written before Amelia recorded one, in July 2021, so it
+     * cannot have been made for an order placed now — an id alone is exactly what this guards
+     * against. What can still speak for it is a line item this order actually has: an import from
+     * another site does not have one, while an order old enough to predate the column still does.
+     *
+     * @param Payment   $payment
+     * @param \WC_Order $order
+     * @param array     $storedIds
+     *
+     * @return bool
+     */
+    private static function isOrderPayment($payment, $order, $storedIds): bool
+    {
+        if ($storedIds && $payment->getId() && in_array((int)$payment->getId()->getValue(), $storedIds, true)) {
+            return true;
+        }
+
+        $orderCreated = $order->get_date_created();
+
+        // Nothing to compare against: keep treating the id as proof, as the plugin always has.
+        if (!$orderCreated) {
+            return true;
+        }
+
+        if (!$payment->getCreated()) {
+            return self::paymentHoldsOrderItem($payment, $order);
+        }
+
+        return $payment->getCreated()->getValue()->getTimestamp() >= $orderCreated->getTimestamp();
+    }
+
+    /**
+     * Whether the payment points at a line item this order still has.
+     *
+     * The weakest of the three signals, and the only one left for a payment with no creation date:
+     * line item ids collide across sites as readily as order ids, but an imported payment's item
+     * belongs to an order this WooCommerce never built, so it is not in this one's items.
+     *
+     * @param Payment   $payment
+     * @param \WC_Order $order
+     *
+     * @return bool
+     */
+    private static function paymentHoldsOrderItem($payment, $order): bool
+    {
+        if (!$payment->getWcOrderItemId()) {
+            return false;
+        }
+
+        return in_array(
+            (int)$payment->getWcOrderItemId()->getValue(),
+            array_map('intval', array_keys($order->get_items())),
+            true
+        );
+    }
+
+    /**
+     * Record on the order which payments Amelia created for it.
+     *
+     * @param \WC_Order $order
+     * @param array     $paymentIds
+     *
+     * @return void
+     */
+    private static function storePaymentIds($order, $paymentIds): void
+    {
+        if (!$paymentIds) {
+            return;
+        }
+
+        $ids = array_values(
+            array_unique(
+                array_merge(self::getStoredPaymentIds($order), array_map('intval', $paymentIds))
+            )
+        );
+
+        $order->update_meta_data(self::AMELIA_PAYMENT_IDS, $ids);
+
+        // Meta only: this runs mid-checkout, and the rest of the order is WooCommerce's to save.
+        $order->save_meta_data();
     }
 
     /**
@@ -4101,11 +4205,8 @@ class WooCommerceService
             return [];
         }
 
-        /** @var PaymentRepository $paymentRepository */
-        $paymentRepository = self::$container->get('domain.payment.repository');
-
         /** @var Collection $payments */
-        $payments = $paymentRepository->getByEntityId($pendingOrderId, 'wcOrderId');
+        $payments = self::getOrderPayments($order);
 
         // The previous attempt never got as far as booking, so nothing holds these slots and no
         // payment can be orphaned — the cart just needs booking from scratch. On a pending order
@@ -4181,7 +4282,10 @@ class WooCommerceService
             // item of a booking group, yet the recurring siblings it folds into $groupData each
             // get their own payment carrying their own wcOrderItemId.
             /** @var Collection $payments */
-            $payments = $paymentRepository->getByEntityId($previousItemId, 'wcOrderItemId');
+            $payments = self::filterOrderPayments(
+                $paymentRepository->getByEntityId($previousItemId, 'wcOrderItemId'),
+                $order
+            );
 
             /** @var Payment $payment */
             foreach ($payments->getItems() as $payment) {

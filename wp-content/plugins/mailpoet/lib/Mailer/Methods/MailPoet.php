@@ -63,6 +63,12 @@ class MailPoet implements MailerMethod {
     }
 
     $subscribersForBlacklistCheck = is_array($subscriber) ? $subscriber : [$subscriber];
+    // Additional To, CC and BCC recipients must pass the same check as the main recipient.
+    foreach (['to', 'cc', 'bcc'] as $field) {
+      foreach ($extraParams['recipients'][$field] ?? [] as $recipient) {
+        $subscribersForBlacklistCheck[] = $recipient['address'];
+      }
+    }
     foreach ($subscribersForBlacklistCheck as $sub) {
       if ($this->blacklist->isBlacklisted($sub)) {
         $error = $this->errorMapper->getBlacklistError($sub);
@@ -77,7 +83,7 @@ class MailPoet implements MailerMethod {
 
     switch ($result['status']) {
       case API::SENDING_STATUS_CONNECTION_ERROR:
-        $error = $this->errorMapper->getConnectionError($result['message']);
+        $error = $this->errorMapper->getConnectionError($result['message'], $result['error_type'] ?? null);
         return Mailer::formatMailerErrorResult($error);
       case API::SENDING_STATUS_SEND_ERROR:
         $error = $this->processSendError($result, $subscriber, $newsletter);
@@ -154,7 +160,8 @@ class MailPoet implements MailerMethod {
         $this->processSubscriber($subscriber),
         (!empty($extraParams['unsubscribe_url'])) ? $extraParams['unsubscribe_url'] : false,
         (!empty($extraParams['one_click_unsubscribe'])) ? $extraParams['one_click_unsubscribe'] : false,
-        (!empty($extraParams['meta'])) ? $extraParams['meta'] : false
+        (!empty($extraParams['meta'])) ? $extraParams['meta'] : false,
+        (!empty($extraParams['recipients']) && is_array($extraParams['recipients'])) ? $extraParams['recipients'] : []
       );
     }
     return $body;
@@ -219,12 +226,14 @@ class MailPoet implements MailerMethod {
     return $body;
   }
 
-  private function composeBody($newsletter, $subscriber, $unsubscribeUrl, $oneClickUnsubscribeUrl, $meta): array {
+  private function composeBody($newsletter, $subscriber, $unsubscribeUrl, $oneClickUnsubscribeUrl, $meta, array $recipients = []): array {
+    $to = [
+      'address' => $subscriber['email'],
+      'name' => $subscriber['name'],
+    ];
     $body = [
-      'to' => ([
-        'address' => $subscriber['email'],
-        'name' => $subscriber['name'],
-      ]),
+      // A list is sent only when there are more To addresses, otherwise we keep the single address shape.
+      'to' => !empty($recipients['to']) ? array_merge([$to], $recipients['to']) : $to,
       'from' => ([
         'address' => $this->sender['from_email'],
         'name' => $this->sender['from_name'],
@@ -249,6 +258,11 @@ class MailPoet implements MailerMethod {
         'url' => $isHttps && $oneClickUnsubscribeUrl ? $oneClickUnsubscribeUrl : $unsubscribeUrl,
         'post' => $isHttps,
       ];
+    }
+    foreach (['cc', 'bcc'] as $field) {
+      if (!empty($recipients[$field])) {
+        $body[$field] = $recipients[$field];
+      }
     }
     if ($meta) {
       $body['meta'] = $meta;

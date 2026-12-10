@@ -290,7 +290,7 @@ class ProviderApplicationService
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
      */
-    public function createProvider($fields, $bb = false)
+    public function createProvider($fields, $bb = false): CommandResult
     {
         /** @var UserApplicationService $userAS */
         $userAS = $this->container->get('application.user.service');
@@ -337,9 +337,13 @@ class ProviderApplicationService
         try {
             $userId = $this->add($user);
 
-            if ($fields['externalId'] === 0) {
-                $userAS->setWpUserIdForNewUser($userId, $user, Entities::PROVIDER, $fields['password']);
-            }
+            $userAS->createWpUserFromRequestIfAllowed(
+                isset($fields['externalId']) ? $fields['externalId'] : null,
+                $userId,
+                $user,
+                Entities::PROVIDER,
+                !empty($fields['password']) ? $fields['password'] : null
+            );
 
             if (!empty($fields['password'])) {
                 $newPassword = new Password($fields['password']);
@@ -1041,18 +1045,14 @@ class ProviderApplicationService
     }
 
     /**
-     * @param array        $providers
-     * @param AbstractUser $currentUser
+     * @param array             $providers
+     * @param AbstractUser|null $currentUser
      *
      * @return array
      */
-    public function removeAllExceptUser($providers, $currentUser)
+    public function removeAllExceptUser($providers, $currentUser): array
     {
-        if (
-            $currentUser !== null &&
-            $currentUser->getType() === AbstractUser::USER_ROLE_PROVIDER &&
-            !$this->container->getPermissionsService()->currentUserCanReadOthers(Entities::APPOINTMENTS)
-        ) {
+        if ($currentUser !== null && $currentUser->getType() === AbstractUser::USER_ROLE_PROVIDER) {
             if ($currentUser->getId() === null) {
                 return [];
             }
@@ -1993,25 +1993,14 @@ class ProviderApplicationService
         return !empty($badge) ? array_values($badge)[0] : null;
     }
 
-    /**
-     * @param AbstractUser $user
-     *
-     * @return string
-     */
-    public function getTimeZone($user)
+    public function getUserTimeZone(AbstractUser $user): string
     {
-        if (
-            ($user instanceof Provider) &&
-            empty($user->getTimeZone()) && !empty(get_option('timezone_string'))
-        ) {
-            return get_option('timezone_string');
-        } elseif (
-            ($user instanceof Provider) &&
-            !empty($user->getTimeZone())
-        ) {
-            return $user->getTimeZone()->getValue();
+        $timeZone = $user instanceof Provider ? $user->getTimeZone() : null;
+
+        if ($timeZone && DateTimeService::isValidTimeZone($timeZone->getValue())) {
+            return $timeZone->getValue();
         }
 
-        return 'UTC';
+        return DateTimeService::getTimeZone()->getName();
     }
 }

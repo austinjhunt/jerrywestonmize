@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 //colibri new menu
 function colibri_register_dynamic_nav_menus() {
 	$menu      = get_current_theme_data( 'menu', array( "locations" => array() ) );

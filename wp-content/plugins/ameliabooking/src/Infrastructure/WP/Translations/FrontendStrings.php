@@ -50,8 +50,36 @@ class FrontendStrings
             self::getLabelsFromSettings(),
             self::getEventStrings(),
             self::getCabinetStrings(),
-            self::getFrontendCabinetAuthStrings()
+            self::getFrontendCabinetAuthStrings(),
+            self::getReviewFormStrings()
         );
+    }
+
+    /**
+     * Returns strings for the public review submission form.
+     */
+    public static function getReviewFormStrings(): array
+    {
+        return [
+            'review_form_loading'            => __('Loading...', 'wpamelia'),
+            'review_form_load_error'         => __('Unable to load this review. Please try again.', 'wpamelia'),
+            'review_form_retry'              => __('Try again', 'wpamelia'),
+            'review_form_invalid_link'       => __('This review link is invalid or has expired.', 'wpamelia'),
+            'review_form_unavailable'        => __('Ratings are currently not available.', 'wpamelia'),
+            'review_form_already_used'       => __('This review has already been submitted.', 'wpamelia'),
+            'review_form_thank_you_title'    => __('Thank you for your review!', 'wpamelia'),
+            'review_form_book_another'       => __('← Book another appointment', 'wpamelia'),
+            'review_form_rating_label'       => __('How would you rate your experience?', 'wpamelia'),
+            'review_form_review_label'       => __('Review', 'wpamelia'),
+            'review_form_review_optional'    => __('optional', 'wpamelia'),
+            'review_form_review_placeholder' => __('Share your experience...', 'wpamelia'),
+            'review_form_review_required'    => __('Written review is required.', 'wpamelia'),
+            'review_form_review_invalid'     => __('Invalid written review.', 'wpamelia'),
+            'review_form_review_too_long'    => __('Written review is too long.', 'wpamelia'),
+            'review_form_invalid_rating'     => __('Please select a valid rating.', 'wpamelia'),
+            'review_form_submit'             => __('Submit', 'wpamelia'),
+            'review_form_submit_error'       => __('Unable to submit your review. Please try again.', 'wpamelia'),
+        ];
     }
 
     /**
@@ -473,6 +501,7 @@ class FrontendStrings
             'coupon'                       => __('Coupon', 'wpamelia'),
             'coupon_mandatory'             => __('The coupon field is mandatory', 'wpamelia'),
             'add_coupon_btn'               => __('Add', 'wpamelia'),
+            'remove_coupon'                => __('Remove coupon', 'wpamelia'),
             'summary_services_subtotal'    => __('Service Subtotal', 'wpamelia'),
             'summary_persons'              => __('people', 'wpamelia'),
             'summary_recurrence'           => __('Recurrence', 'wpamelia'),
@@ -1027,6 +1056,7 @@ class FrontendStrings
             'stripe_account_standard'                => __('Standard Account', 'wpamelia'),
             'stripe_account_express'                 => __('Express Account', 'wpamelia'),
             'red_employee_stripe_description'        => __('Sync your Stripe Connect account for effortless payments and seamless payouts.', 'wpamelia'),
+            'stripe_employee_connect_oauth_unavailable' => __('Employee Stripe Connect is currently unavailable with the new connection method.', 'wpamelia'),
             'success'                                => __('Success', 'wpamelia'),
             'time'                                   => __('Time', 'wpamelia'),
             'today'                                  => __('Today', 'wpamelia'),
@@ -1120,6 +1150,8 @@ class FrontendStrings
             'scan_e_ticket'                          => __('Scan E-Ticket', 'wpamelia'),
             'e_ticket_scanner'                       => __('E-Ticket Scanner', 'wpamelia'),
             'ticket_id'                              => __('Ticket ID', 'wpamelia'),
+            'ticket_ids'                             => __('Ticket IDs', 'wpamelia'),
+            'group_ticket'                           => __('Group Ticket', 'wpamelia'),
             'ticket_name'                            => __('Ticket Name', 'wpamelia'),
             'booking_id'                             => __('Booking ID', 'wpamelia'),
             'attendees_allowed'                        => __('Attendees Allowed', 'wpamelia'),
@@ -1138,6 +1170,7 @@ class FrontendStrings
             'checked_in'                             => __('Checked in', 'wpamelia'),
             'ticket_not_valid'                       => __('Ticket not valid', 'wpamelia'),
             'red_connected'                          => __('Connected', 'wpamelia'),
+            'red_not_available'                      => __('Not available', 'wpamelia'),
             'red_not_connected'                      => __('Not connected', 'wpamelia'),
             'select_calendar'                        => __('Select calendar', 'wpamelia'),
             'add_another_account'                    => __('Add another account', 'wpamelia'),

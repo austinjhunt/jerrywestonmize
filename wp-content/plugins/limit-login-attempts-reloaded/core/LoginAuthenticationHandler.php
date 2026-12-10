@@ -42,6 +42,35 @@ class LoginAuthenticationHandler {
 	/** @var LoginErrorPresenter */
 	private $error_presenter;
 
+	/**
+	 * Raw login string submitted to the authenticate filter. Form-less routes
+	 * (XML-RPC, REST, application passwords) never populate $_REQUEST['log'],
+	 * but the authenticate filter always receives the submitted identifier —
+	 * captured here at priority -9999 so later hooks (wp_authenticate_user)
+	 * can run the literal allowlist check on the real submitted string.
+	 *
+	 * @var string
+	 */
+	private static $request_login = '';
+
+	/**
+	 * The raw login string submitted to the authenticate filter, when known.
+	 *
+	 * @return string
+	 */
+	public static function get_request_login() {
+		return self::$request_login;
+	}
+
+	/**
+	 * Reset per-request captured login (persistent runtimes).
+	 *
+	 * @return void
+	 */
+	public static function reset_request_login() {
+		self::$request_login = '';
+	}
+
 	public function __construct(
 		LimitLoginAttempts $plugin,
 		CloudAclService $cloud_acl,
@@ -85,7 +114,7 @@ class LoginAuthenticationHandler {
 					exit;
 				}
 
-				remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+				$this->detach_error_message_fixup();
 				remove_filter( 'wp_login_failed', array( $this->plugin, 'limit_login_failed' ) );
 				remove_filter( 'wp_authenticate_user', array( $this->plugin, 'wp_authenticate_user' ), 99999 );
 
@@ -97,14 +126,11 @@ class LoginAuthenticationHandler {
 		}
 
 		$ip = $this->ip_resolver->get_address();
-		if ( $this->ip_resolver->is_ip_whitelisted( $ip ) || $this->local_lockout->is_local_allowlisted_username( $username ) ) {
+		if ( $this->local_lockout->is_login_allowlisted( $username ) ) {
 			return false;
 		}
 
-		if (
-			( ! $this->local_lockout->is_username_whitelisted( $username ) && ! $this->ip_resolver->is_ip_whitelisted( $ip ) )
-			&& ( $this->local_lockout->is_local_blacklisted_username( $username ) || $this->ip_resolver->is_ip_blacklisted( $ip ) )
-		) {
+		if ( $this->local_lockout->is_local_blacklisted_username( $username ) || $this->ip_resolver->is_ip_blacklisted( $ip ) ) {
 			$error_message = $this->error_presenter->build_lockout_error_message();
 				$this->log_security_event( 'local_blacklist_block', $username, $ip );
 			LoginFlowTransientStore::ensure_token();
@@ -116,7 +142,7 @@ class LoginAuthenticationHandler {
 			);
 			$this->plugin->all_errors_array['early_hook_errors'] = $error_message;
 
-			remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+			$this->detach_error_message_fixup();
 			remove_filter( 'wp_login_failed', array( $this->plugin, 'limit_login_failed' ) );
 			remove_filter( 'wp_authenticate_user', array( $this->plugin, 'wp_authenticate_user' ), 99999 );
 
@@ -140,6 +166,20 @@ class LoginAuthenticationHandler {
 	private function create_username_blacklisted_error( $error_message ) {
 		return new WP_Error( 'username_blacklisted', $error_message );
 	}
+
+	/**
+	 * Detach fixup_error_messages() for the rest of the request.
+	 *
+	 * It (hooked on login_errors) masks whatever LLAR already produced, so every
+	 * definitive verdict — denylist block, allowlist pass, recorded lockout —
+	 * detaches it. remove_filter() is idempotent.
+	 *
+	 * @return void
+	 */
+	private function detach_error_message_fixup() {
+		remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+	}
+
 	private function log_security_event( $event_type, $username, $ip, $details = array() ) {
 		if ( ! defined( 'WP_DEBUG_LOG' ) || ! WP_DEBUG_LOG ) {
 			return;
@@ -218,24 +258,27 @@ class LoginAuthenticationHandler {
 			return '';
 		}
 
-		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
-			return preg_replace( '/\.\d+$/', '.0', $ip );
+		// Same unmapping as rate-limit keys (::ffff:/compatible → IPv4).
+		$normalized = Helpers::normalize_ip_for_rate_limit( $ip );
+
+		if ( filter_var( $normalized, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+			return preg_replace( '/\.\d+$/', '.0', $normalized );
 		}
 
-		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
-			if ( function_exists( 'inet_pton' ) && function_exists( 'inet_ntop' ) ) {
-				$binary = inet_pton( $ip );
-				if ( false !== $binary && 16 === strlen( $binary ) ) {
-					$masked = substr( $binary, 0, 8 ) . str_repeat( "\0", 8 );
-					$masked_ip = inet_ntop( $masked );
-					if ( false !== $masked_ip ) {
-						return $masked_ip . '/64';
-					}
-				}
+		if ( filter_var( $normalized, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			if ( '::1' === $normalized ) {
+				return '::1';
 			}
-			if ( function_exists( 'wp_hash' ) ) {
-				return wp_hash( $ip );
+			// Privacy: never log finer than /64, even if rate-limit prefix is larger.
+			$prefix    = min( 64, Helpers::ipv6_rate_limit_prefix() );
+			$masked_ip = Helpers::ipv6_network_address( $normalized, $prefix );
+			if ( false !== $masked_ip ) {
+				return $masked_ip . '/' . $prefix;
 			}
+		}
+
+		if ( function_exists( 'wp_hash' ) ) {
+			return wp_hash( $ip );
 		}
 
 		return '***';
@@ -258,7 +301,7 @@ class LoginAuthenticationHandler {
 
 			if ( LimitLoginAttempts::$cloud_app && $response = $this->cloud_acl->get_auth_acl_response( $username ) ) {
 				if ( 'pass' === $response['result'] ) {
-					remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+					$this->detach_error_message_fixup();
 
 					// @temporary WP 7.0 compat — on WP 7.0+ keep all hooks active; late safety net handles recording and lockout.
 					// TODO: Remove after WP 7.1 release or when auth flow is stable.
@@ -277,13 +320,13 @@ class LoginAuthenticationHandler {
 
 				// Check if username is blacklisted
 				if (
-					( ! $this->local_lockout->is_username_whitelisted( $username ) && ! $this->ip_resolver->is_ip_whitelisted( $ip ) )
+					! $this->local_lockout->is_login_allowlisted( $username )
 					&& ( $this->local_lockout->is_local_blacklisted_username( $username ) || $this->ip_resolver->is_ip_blacklisted( $ip ) )
 				) {
 
 					LoginFlowTransientStore::merge( array( 'login_attempts_left' => null ) );
 
-					remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+					$this->detach_error_message_fixup();
 					remove_filter( 'wp_login_failed', array( $this->plugin, 'limit_login_failed' ) );
 					remove_filter( 'wp_authenticate_user', array( $this->plugin, 'wp_authenticate_user' ), 99999 );
 
@@ -307,15 +350,16 @@ class LoginAuthenticationHandler {
 						exit;
 					}
 
-				} elseif ( $this->local_lockout->is_username_whitelisted( $username ) || $this->ip_resolver->is_ip_whitelisted( $ip ) ) {
-					LoginFlowTransientStore::merge( array( 'llar_user_is_whitelisted' => true ) );
-					// Do not run limit_login_failed for whitelist: no lockout, but lockout_check / retries would still run and hit the API.
+				} elseif ( $this->local_lockout->is_login_allowlisted( $username ) ) {
+					// Recording self-mutes for allowlisted logins in
+					// record_failed_login_attempt(); dropping wp_login_failed here
+					// just avoids a needless cloud lockout_check call.
 					remove_filter( 'wp_login_failed', array( $this->plugin, 'limit_login_failed' ) );
 					$mfa_effectively_enabled = Config::get( 'mfa_enabled' ) && ( false === get_transient( MfaConstants::TRANSIENT_MFA_DISABLED ) );
 					if ( ! $mfa_effectively_enabled ) {
 						remove_filter( 'wp_authenticate_user', array( $this->plugin, 'wp_authenticate_user' ), 99999 );
 					}
-					remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+					$this->detach_error_message_fixup();
 
 				} elseif ( LimitLoginAttempts::$cloud_app && LimitLoginAttempts::$cloud_app->last_response_code === 403 ) {
 					add_action('wp_login', array( $this->plugin, 'cloud_app_null' ), 999);
@@ -327,6 +371,11 @@ class LoginAuthenticationHandler {
 	}
 
 	public function authenticate_guard_filter( $user, $username, $password ) {
+
+		// Capture the raw submitted identifier before anything else: form-less
+		// routes never expose it through $_REQUEST, and the literal allowlist
+		// semantics need the submitted string, not the resolved user_login.
+		self::$request_login = (string) $username;
 
 		$error_message = '';
 		if ( $this->check_login_blocked( $username, $password, $error_message ) ) {
@@ -397,10 +446,8 @@ class LoginAuthenticationHandler {
 			}
 		}
 
-		$ip = $this->ip_resolver->get_address();
 		if (
-			! $this->ip_resolver->is_ip_whitelisted( $ip )
-			&& ! $this->local_lockout->is_username_whitelisted( $username )
+			! $this->local_lockout->is_login_allowlisted( $username )
 			&& ! $this->local_lockout->is_limit_login_ok( $username )
 		) {
 			global $limit_login_my_error_shown;
@@ -418,7 +465,17 @@ class LoginAuthenticationHandler {
 
 	public function wp_authenticate_user( $user, $password )
 	{
-		$username = isset( $_REQUEST['log'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['log'] ) ) : '';
+		// Prefer the raw string captured from the authenticate filter. Form-less
+		// routes (XML-RPC, REST, application passwords) never populate
+		// $_REQUEST['log']; when MFA keeps this hook attached, the literal
+		// allowlist check must still see the submitted identifier or a locked
+		// IP wrongly returns too_many_retries for an allowlisted login.
+		$username = '';
+		if ( '' !== self::$request_login ) {
+			$username = sanitize_text_field( self::$request_login );
+		} elseif ( isset( $_REQUEST['log'] ) ) {
+			$username = sanitize_text_field( wp_unslash( $_REQUEST['log'] ) );
+		}
 		if ( '' === $username && $this->plugin->get_integration_manager() ) {
 			$username = $this->plugin->get_integration_manager()->get_login_identifier();
 		}
@@ -429,8 +486,7 @@ class LoginAuthenticationHandler {
 			}
 		}
 		$ip       = $this->ip_resolver->get_address();
-		$user_login = is_a( $user, 'WP_User' ) ? $user->user_login : ( ( ! empty( $user ) && ! is_wp_error( $user ) ) ? $user : '' );
-		$not_locked_out = $this->local_lockout->check_whitelist_ips( false, $ip ) || $this->local_lockout->is_local_allowlisted_username( $username, $user ) || $this->local_lockout->check_whitelist_usernames( false, $user_login ) || $this->local_lockout->is_limit_login_ok( $username );
+		$not_locked_out = $this->local_lockout->is_login_allowlisted( $username ) || $this->local_lockout->is_limit_login_ok( $username );
 
 		if ( is_wp_error( $user ) ) {
 			return $user;
@@ -453,19 +509,36 @@ class LoginAuthenticationHandler {
 		}
 
 		// Trigger MFA flow (for selected roles). Only treat as pre-authenticated if password was verified.
-		if ( $username !== '' ) {
-			$auth_user_for_mfa = ( $password_ok && is_a( $user, 'WP_User' ) ) ? $user : null;
-			$this->mfa_flow->try_mfa_flow_redirect( $username, $password_ok, $auth_user_for_mfa );
+		// The 2FA decision must be made from the authenticated user object, not
+		// from a login-form field: form-less password-auth routes (e.g. XML-RPC)
+		// never supply the log parameter, and keying the trigger on it let them
+		// skip the second factor entirely.
+		$mfa_username = $username;
+		if ( $password_ok && is_a( $user, 'WP_User' ) ) {
+			$mfa_username = $user->user_login;
 		}
+		if ( $mfa_username !== '' ) {
+			$auth_user_for_mfa = ( $password_ok && is_a( $user, 'WP_User' ) ) ? $user : null;
+			// Allowlist runs on the raw submitted string (captured from the
+			// authenticate filter), never on the canonical user_login.
+			$submitted_login = '' !== self::$request_login ? self::$request_login : $username;
+			$mfa_error       = $this->mfa_flow->try_mfa_flow_redirect( $mfa_username, $password_ok, $auth_user_for_mfa, $submitted_login );
+			if ( is_wp_error( $mfa_error ) ) {
+				global $limit_login_my_error_shown;
+				$limit_login_my_error_shown = true;
+				// The refusal reaches a user whose password was already
+				// verified: publish the two-factor message through the
+				// early-hook channel so fixup_error_messages() cannot
+				// rewrite it into "incorrect username or password".
+				LoginFlowTransientStore::merge(
+					array(
+						'errors_in_early_hook'          => false,
+						'llar_early_hook_error_message' => $mfa_error->get_error_message(),
+					)
+				);
 
-		$user_login = '';
-
-		if ( is_a( $user, 'WP_User' ) ) {
-
-			$user_login = $user->user_login;
-		} elseif( ! empty( $user ) && !is_wp_error( $user ) ) {
-
-			$user_login = $user;
+				return $mfa_error;
+			}
 		}
 
 		// In cloud mode the local deny list is failover only: when the cloud ACL
@@ -480,14 +553,12 @@ class LoginAuthenticationHandler {
 		}
 
 		// Enforce the deny list BEFORE the not-locked-out early return.
-		// Allowlist always wins: skip the denylist for allowlisted users/IPs,
+		// Allowlist always wins: skip the denylist for allowlisted logins/IPs,
 		// mirroring the early authenticate hook logic.
 		if (
 			! $cloud_acl_allowed
-			&& ! $this->local_lockout->check_whitelist_ips( false, $ip )
-			&& ! $this->local_lockout->is_local_allowlisted_username( $username, $user )
-			&& ! $this->local_lockout->check_whitelist_usernames( false, $user_login )
-			&& ( $this->local_lockout->is_local_blacklisted_username( $username, $user ) || $this->ip_resolver->is_ip_blacklisted( $ip ) )
+			&& ! $this->local_lockout->is_login_allowlisted( $username )
+			&& ( $this->local_lockout->is_local_blacklisted_username( $username ) || $this->ip_resolver->is_ip_blacklisted( $ip ) )
 		) {
 
 			$error = new WP_Error();
@@ -502,33 +573,24 @@ class LoginAuthenticationHandler {
 
 			// Prevent fixup_error_messages() from masking the deny-list error with a
 			// generic "incorrect" message when the IP is not yet locked out.
-			remove_filter( 'login_errors', array( $this->plugin, 'fixup_error_messages' ) );
+			$this->detach_error_message_fixup();
 
 			LoginFlowTransientStore::merge( array( 'errors_in_early_hook' => false ) );
 
 			return $error;
 		}
 
-		if (
-			$this->local_lockout->check_whitelist_ips( false, $ip )
-			|| $this->local_lockout->is_local_allowlisted_username( $username, $user )
-			|| $this->local_lockout->check_whitelist_usernames( false, $user_login )
-			|| $this->local_lockout->is_limit_login_ok( $username )
-		) {
-			return $user;
+		// Reaching this point means the user is neither locked out nor deny-listed
+		// ($not_locked_out above, denylist block above), so there is nothing left
+		// to enforce. Allowlisted logins only need the recording hooks detached:
+		// record_failed_login_attempt() would skip them anyway, but wp_login_failed
+		// would make a needless cloud lockout_check call.
+		if ( $this->local_lockout->is_login_allowlisted( $username ) ) {
+			remove_filter( 'wp_login_failed', array( $this->plugin, 'limit_login_failed' ) );
+			$this->detach_error_message_fixup();
 		}
 
-		$error = new WP_Error();
-
-		global $limit_login_my_error_shown;
-		$limit_login_my_error_shown = true;
-
-		// This error should be the same as in "shake it" filter below
-		$error->add( 'too_many_retries', $this->error_presenter->error_msg( $username ) );
-
-		LoginFlowTransientStore::merge( array( 'errors_in_early_hook' => false ) );
-
-		return $error;
+		return $user;
 	}
 	public function track_credentials( $user, $username, $password )
 	{

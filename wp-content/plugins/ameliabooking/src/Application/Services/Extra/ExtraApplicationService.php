@@ -4,6 +4,7 @@ namespace AmeliaBooking\Application\Services\Extra;
 
 use AmeliaBooking\Domain\Entity\Bookable\Service\Extra;
 use AmeliaBooking\Domain\Entity\Bookable\Service\Service;
+use AmeliaBooking\Domain\Repository\Booking\Appointment\CustomerBookingExtraRepositoryInterface;
 use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\ExtraRepository;
@@ -51,12 +52,14 @@ class ExtraApplicationService extends AbstractExtraApplicationService
      * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      */
-    public function manageExtrasForServiceUpdate($service)
+    public function manageExtrasForServiceUpdate($service): void
     {
         /** @var ServiceRepository $serviceRepository */
         $serviceRepository = $this->container->get('domain.bookable.service.repository');
         /** @var ExtraRepository $extraRepository */
         $extraRepository = $this->container->get('domain.bookable.extra.repository');
+        /** @var CustomerBookingExtraRepositoryInterface $customerBookingExtraRepository */
+        $customerBookingExtraRepository = $this->container->get('domain.booking.customerBookingExtra.repository');
 
         $serviceId = $service->getId()->getValue();
         $existingExtras = $extraRepository->getByFieldValue('serviceId', $serviceId);
@@ -75,7 +78,13 @@ class ExtraApplicationService extends AbstractExtraApplicationService
         $idsToDelete = array_diff($existingIds, $incomingIds);
 
         foreach ($idsToDelete as $id) {
-            $extraRepository->delete($id);
+            if (
+                !$customerBookingExtraRepository->deleteByEntityId($id, 'extraId')
+                || !$extraRepository->delete($id)
+            ) {
+                $serviceRepository->rollback();
+                throw new QueryExecutionException('Unable to delete extra.');
+            }
         }
 
         if ($service->getExtras() !== null) {
@@ -86,12 +95,14 @@ class ExtraApplicationService extends AbstractExtraApplicationService
                 if ($extra->getId() === null) {
                     if (!($extraId = $extraRepository->add($extra))) {
                         $serviceRepository->rollback();
+                        throw new QueryExecutionException('Unable to add extra.');
                     }
 
                     $extra->setId(new Id($extraId));
                 } else {
                     if (!$extraRepository->update($extra->getId()->getValue(), $extra)) {
                         $serviceRepository->rollback();
+                        throw new QueryExecutionException('Unable to update extra.');
                     }
                 }
             }

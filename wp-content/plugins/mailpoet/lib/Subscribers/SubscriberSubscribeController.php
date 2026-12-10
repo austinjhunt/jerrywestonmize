@@ -15,6 +15,7 @@ use MailPoet\Captcha\Validator\ValidationError;
 use MailPoet\Entities\FormEntity;
 use MailPoet\Entities\SubscriberEntity;
 use MailPoet\Entities\SubscriberTagEntity;
+use MailPoet\Form\Block\Date as DateBlock;
 use MailPoet\Form\FormsRepository;
 use MailPoet\Form\Util\FieldNameObfuscator;
 use MailPoet\NotFoundException;
@@ -126,6 +127,10 @@ class SubscriberSubscribeController {
     $data = $this->initCaptcha($captchaSettings, $form, $data);
     $data = $this->deobfuscateFormPayload($data);
 
+    if (isset($data['email']) && !is_string($data['email'])) {
+      throw new UnexpectedValueException(__('Your email address is invalid!', 'mailpoet'));
+    }
+
     if ($this->hasInvalidName($data)) {
       throw new UnexpectedValueException(__('Please specify a valid name.', 'mailpoet'));
     }
@@ -137,6 +142,13 @@ class SubscriberSubscribeController {
     }
 
     $segmentIds = $this->getSegmentIds($form, $data['segments'] ?? []);
+
+    // Checked before the CAPTCHA so a visitor who must wait is not asked to solve one
+    // and does not use up an answer they already gave.
+    $waitTime = $this->throttling->getWaitTime();
+    if ($waitTime > 0) {
+      return ['error' => $this->getWaitErrorMessage($waitTime)];
+    }
 
     // Keep `segments` in $data until after CAPTCHA validation so that, if the
     // behavioral-baseline path stashes the submission for a deferred challenge,
@@ -157,6 +169,20 @@ class SubscriberSubscribeController {
       return is_numeric($formField['id']) ? "cf_{$formField['id']}" : $formField['id'];
     }, $form->getBlocksByTypes(FormEntity::FORM_FIELD_TYPES)));
     $data = array_intersect_key($data, array_flip($formFieldIds));
+    $datePartsByFieldId = $this->getDatePartsByFieldId($form);
+    if ($this->hasUnexpectedFieldValues($data, $datePartsByFieldId)) {
+      throw new UnexpectedValueException(__('An unknown error occurred.', 'mailpoet'));
+    }
+    $completeData = $this->withoutIncompleteDates($data, $datePartsByFieldId);
+    if (count($completeData) < count($data)) {
+      // A required date that was dropped above still has to stop the sign-up.
+      try {
+        $this->requiredCustomFieldValidator->validate($completeData, $form);
+      } catch (\Exception $e) {
+        throw new UnexpectedValueException($e->getMessage());
+      }
+    }
+    $data = $completeData;
     if ($submittedTimeZone !== null) {
       $data[SubscriberEntity::TIME_ZONE_FIELD_NAME] = $submittedTimeZone;
     }
@@ -173,14 +199,13 @@ class SubscriberSubscribeController {
       $data[$consentKey] = $consentValue;
     }
 
-    // make sure we don't allow too many subscriptions with the same ip address
+    // Records the subscription. It can still return a wait time when another subscription from the same IP
+    // was recorded after the check above. The CAPTCHA answer is already used by then, so the form needs a new one.
     $timeout = $this->throttling->throttle();
 
     if ($timeout > 0) {
-      $timeToWait = $this->throttling->secondsToTimeString($timeout);
       $meta['refresh_captcha'] = true;
-      // translators: %s is the amount of time the user has to wait.
-      $meta['error'] = sprintf(__('You need to wait %s before subscribing again.', 'mailpoet'), $timeToWait);
+      $meta['error'] = $this->getWaitErrorMessage($timeout);
       return $meta;
     }
 
@@ -233,11 +258,20 @@ class SubscriberSubscribeController {
           $meta['redirect_url'] = $redirectUrl;
         }
       } else if ($formSettings['on_success'] === 'url') {
-        $meta['redirect_url'] = $formSettings['success_url'];
+        $successUrl = is_string($formSettings['success_url'] ?? null) ? $formSettings['success_url'] : '';
+        $redirectUrl = $this->wp->escUrlRaw($successUrl, ['http', 'https']);
+        if ($redirectUrl !== '') {
+          $meta['redirect_url'] = $redirectUrl;
+        }
       }
     }
 
     return $meta;
+  }
+
+  private function getWaitErrorMessage(int $seconds): string {
+    // translators: %s is the amount of time the user has to wait.
+    return sprintf(__('You need to wait %s before subscribing again.', 'mailpoet'), $this->throttling->secondsToTimeString($seconds));
   }
 
   private function getSuccessPageUrl(int $pageId): ?string {
@@ -381,6 +415,74 @@ class SubscriberSubscribeController {
       }
     }
     return false;
+  }
+
+  /**
+   * The parts each date field of the form shows (day, month, year), by field ID.
+   *
+   * @return array<string, string[]>
+   */
+  private function getDatePartsByFieldId(FormEntity $form): array {
+    $datePartsByFieldId = [];
+    foreach ($form->getBlocksByTypes([FormEntity::DATE_BLOCK_TYPE]) as $dateBlock) {
+      if (isset($dateBlock['id']) && is_numeric($dateBlock['id'])) {
+        $params = is_array($dateBlock['params'] ?? null) ? $dateBlock['params'] : [];
+        $datePartsByFieldId["cf_{$dateBlock['id']}"] = DateBlock::getPostedDateParts($params);
+      }
+    }
+    return $datePartsByFieldId;
+  }
+
+  /**
+   * Date fields post their day, month and year as separate values. Every other field posts one value.
+   *
+   * @param array<string, string[]> $datePartsByFieldId
+   */
+  private function hasUnexpectedFieldValues(array $data, array $datePartsByFieldId): bool {
+    foreach ($data as $fieldId => $value) {
+      if (!is_array($value)) {
+        continue;
+      }
+      if (!isset($datePartsByFieldId[$fieldId]) || !$this->isDateValue($value)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * @param array<mixed> $value
+   */
+  private function isDateValue(array $value): bool {
+    $parts = array_map('strval', array_keys($value));
+    if (array_diff($parts, ['day', 'month', 'year']) !== []) {
+      return false;
+    }
+    foreach ($value as $part) {
+      if (!is_scalar($part) && $part !== null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * A page cached before a date field's format changed can post fewer or more parts than the field
+   * now shows. Extra parts are ignored when the date is saved; a date missing a part is not saved.
+   *
+   * @param array<string, string[]> $datePartsByFieldId
+   */
+  private function withoutIncompleteDates(array $data, array $datePartsByFieldId): array {
+    foreach ($datePartsByFieldId as $fieldId => $expectedParts) {
+      if (!isset($data[$fieldId]) || !is_array($data[$fieldId])) {
+        continue;
+      }
+      $parts = array_map('strval', array_keys($data[$fieldId]));
+      if (array_diff($expectedParts, $parts) !== []) {
+        unset($data[$fieldId]);
+      }
+    }
+    return $data;
   }
 
   private function validateCaptcha($captchaSettings, $data, FormEntity $form): array {

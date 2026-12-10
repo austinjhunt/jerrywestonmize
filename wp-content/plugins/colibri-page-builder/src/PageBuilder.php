@@ -6,8 +6,6 @@ use ColibriWP\PageBuilder\Customizer\Customizer;
 use ColibriWP\PageBuilder\Customizer\Template;
 use ColibriWP\PageBuilder\Customizer\ThemeSupport;
 use ColibriWP\PageBuilder\DemoImport\DemoImport;
-use ColibriWP\PageBuilder\License\License;
-use ColibriWP\PageBuilder\License\Updater;
 use ColibriWP\PageBuilder\Notify\NotificationsManager;
 use ColibriWP\PageBuilder\OCDI\OCDI;
 use ColibriWP\PageBuilder\OCDI\OneClickDemoImport;
@@ -107,6 +105,31 @@ class PageBuilder
 			'TextDomain' => $textDomain,
 			'Name'       => $name,
 		);
+	}
+
+	/**
+	 * The "Upgrade to PRO" tab of the theme's info page. Free shows the upgrade steps; PRO swaps in its
+	 * license form through the colibri_page_builder/pro_upgrade_tab/* filters ( pro/license/License.php ).
+	 */
+	private function registerProUpgradeTab()
+	{
+		ThemeHooks::prefixed_add_filter('info_page_tabs', function ($tabs) {
+			if (!apply_filters('colibri_page_builder/pro_upgrade_tab/show', !$this->isPRO())) {
+				return $tabs;
+			}
+
+			$tabs['pro-upgrade'] = array(
+				'title'       => apply_filters('colibri_page_builder/pro_upgrade_tab/title', __('Upgrade to PRO', 'colibri-page-builder')),
+				'tab_partial' => apply_filters('colibri_page_builder/pro_upgrade_tab/partial', $this->utilsPath('/pro-upgrade/tab_partial.php')),
+			);
+
+			return $tabs;
+		}, 20);
+	}
+
+	public function pluginFile()
+	{
+		return $this->path;
 	}
 
 	public function utilsPath($rel = "")
@@ -278,8 +301,7 @@ class PageBuilder
 		$this->_customizer = new Customizer($this);
 
 
-		License::load($this->rootPath());
-		Updater::load($this->path);
+		$this->registerProUpgradeTab();
 
 		Template::load();
 		ThemeSupport::load();
@@ -374,19 +396,7 @@ class PageBuilder
 
 	public function checkNotifications()
 	{
-
-		if ($this->isPRO()) {
-			return;
-		}
-
-		$notifications = $this->utilsPath("/notifications.php");
-		if (file_exists($notifications)) {
-			$notifications = require_once $notifications;
-		} else {
-			$notifications = array();
-		}
-
-		NotificationsManager::load($notifications);
+		NotificationsManager::clearLeftovers();
 	}
 
 	public function isPRO()
@@ -524,6 +534,7 @@ class PageBuilder
 			array(
 				"post_status" => "publish",
 				"post_type"   => 'page',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the front page is marked only by this meta.
 				"meta_key"    => 'is_' . $this->themeSlug . '_front_page',
 			)
 		);
@@ -1429,7 +1440,7 @@ class PageBuilder
 		$query_args['name']     = is_string($query_args['name']) ? sanitize_title($query_args['name']) : null;
 		$query_args['title']    = is_string($query_args['title']) ? sanitize_title($query_args['title']) : null;
 		// check if the post_type is an actually registered post type
-		$query_args['post_type'] = isset($post_types[$query_args['post_type']]) ? $query_args['post_type'] : null;
+		$query_args['post_type'] = is_string($query_args['post_type']) && isset($post_types[$query_args['post_type']]) ? $query_args['post_type'] : null;
 
 		// cleanup null values
 		foreach ($query_args as $key => $value) {

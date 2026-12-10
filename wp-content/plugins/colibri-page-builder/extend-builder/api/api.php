@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Api
 {
 
@@ -26,7 +30,7 @@ class Api
         }
 
         if (!defined('DOING_AJAX')) {
-            define( 'DOING_AJAX', true );
+            define( 'DOING_AJAX', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WP core constant.
         }
 	    check_ajax_referer( 'extend_builder_api_nonce' );
         //phpcs:ignore  	WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized

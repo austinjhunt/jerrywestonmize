@@ -4,9 +4,8 @@ namespace AmeliaBooking\Application\Commands\PaymentGateway;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 use Exception;
-use Slim\Exception\ContainerValueNotFoundException;
 
 /**
  * Class WooCommerceProductsCommandHandler
@@ -19,7 +18,6 @@ class WooCommerceProductsCommandHandler extends CommandHandler
      * @param WooCommerceProductsCommand $command
      *
      * @return CommandResult
-     * @throws ContainerValueNotFoundException
      * @throws Exception
      */
     public function handle(WooCommerceProductsCommand $command)
@@ -28,7 +26,10 @@ class WooCommerceProductsCommandHandler extends CommandHandler
 
         $params = $command->getField('params');
 
-        $products = WooCommerceService::getAllProducts(
+        /** @var AbstractWooCommerceService $wooCommerceService */
+        $wooCommerceService = $this->container->get('infrastructure.woocommerce.service');
+
+        $products = $wooCommerceService::getAllProducts(
             [
                 's'       => !empty($params['name']) ? $params['name'] : '',
                 'include' => !empty($params['id']) ? $params['id'] : null,

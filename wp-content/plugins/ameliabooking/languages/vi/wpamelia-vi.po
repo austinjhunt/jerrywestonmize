@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "Số lượng đặt chỗ"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr ""
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr ""
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr ""
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Sự kiện đã được đặt"
 
@@ -216,6 +240,9 @@ msgstr "15 phút"
 msgid "1 day"
 msgstr "1 ngày"
 
+msgid "1 hour after"
+msgstr ""
+
 msgid "1 week"
 msgstr "1 tuần"
 
@@ -233,6 +260,9 @@ msgstr "1 phút"
 
 msgid "20min"
 msgstr "20 phút"
+
+msgid "24 hours after"
+msgstr ""
 
 msgid "2 days"
 msgstr "2 ngày"
@@ -299,6 +329,14 @@ msgstr "8 giờ"
 
 msgid "9h"
 msgstr "9 giờ"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -438,13 +476,13 @@ msgid "Activate"
 msgstr "Kích hoạt"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Kích hoạt ngay"
 
 msgid "Activate with Envato"
 msgstr "Kích hoạt với Envato"
 
 msgid "Activate your license to unlock the features included in your plan."
-msgstr ""
+msgstr "Kích hoạt giấy phép để sử dụng các tính năng có trong gói của bạn."
 
 msgid "Activated with Envato"
 msgstr "Đã kích hoạt với Envato"
@@ -564,6 +602,9 @@ msgstr "Thêm ngày (ngày)"
 msgid "Add day off"
 msgstr "Thêm ngày nghỉ"
 
+msgid "Add device"
+msgstr ""
+
 msgid "Add duration"
 msgstr "Thêm thời gian"
 
@@ -618,6 +659,11 @@ msgstr "Thêm dịch vụ"
 msgid "Add special day"
 msgstr "Thêm ngày đặc biệt"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Thêm vào Lịch"
 
@@ -653,6 +699,12 @@ msgid ""
 msgstr ""
 "Sau khi kích hoạt tài khoản, người đăng ký sẽ được tạo thành khách hàng "
 "trong Amelia"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
 
 msgid "After with space"
 msgstr "Sau với khoảng trống"
@@ -857,7 +909,7 @@ msgid "Already have an account?"
 msgstr "Đã có tài khoản?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Bạn đã mua Amelia rồi?"
 
 msgid "Also cancel and delete future events"
 msgstr "Cũng hủy và xóa các sự kiện sắp tới"
@@ -882,6 +934,11 @@ msgstr "Cài đặt hồ sơ Amelia"
 
 msgid "Amelia Users Settings"
 msgstr "Cài đặt người dùng Amelia"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Số Tiền"
@@ -917,7 +974,7 @@ msgid "Apple Calendar setup"
 msgstr "Cài đặt Lịch Apple"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Sự kiện trong Lịch Apple"
 
 msgid "Application (client) ID"
 msgstr "ID Ứng dụng (khách hàng)"
@@ -988,6 +1045,9 @@ msgstr "Cuộc hẹn không thể được sắp xếp lại"
 
 msgid "Appointment canceled"
 msgstr "Cuộc hẹn đã bị hủy"
+
+msgid "Appointment completed"
+msgstr ""
 
 msgid "Appointment date"
 msgstr "Ngày hẹn"
@@ -1061,6 +1121,9 @@ msgstr "Ghi chú cuộc hẹn"
 msgid "Appointment price"
 msgstr "Giá cuộc hẹn"
 
+msgid "Appointment reminder"
+msgstr ""
+
 msgid "Appointment repeats"
 msgstr "Lịch hẹn lặp lại"
 
@@ -1073,6 +1136,9 @@ msgstr "Thời gian bắt đầu cuộc hẹn"
 msgid "Appointment status"
 msgstr "Trạng thái cuộc hẹn"
 
+msgid "Appointment status changed"
+msgstr ""
+
 msgid "Appointment status has been changed to "
 msgstr "Trạng thái đặt hẹn đã được thay đổi thành"
 
@@ -1081,6 +1147,9 @@ msgstr "Trạng thái cuộc hẹn đã được cập nhật."
 
 msgid "Appointment title"
 msgstr "Tiêu đề cuộc hẹn"
+
+msgid "Appointment updated"
+msgstr ""
 
 msgid "Appointments"
 msgstr "Lịch hẹn"
@@ -1091,11 +1160,17 @@ msgstr "Cuộc hẹn để đặt lịch"
 msgid "Appointments from the first package expire on:"
 msgstr "Cuộc hẹn từ gói đầu tiên hết hạn vào:"
 
+msgid "Appointments have been created."
+msgstr ""
+
 msgid "Appointments in this package"
 msgstr "Cuộc hẹn trong gói này"
 
 msgid "Appointments in this service"
 msgstr "Cuộc hẹn trong dịch vụ này"
+
+msgid "Appointments only"
+msgstr ""
 
 msgid "Appointments to book"
 msgstr "Cuộc hẹn để đặt lịch"
@@ -1108,6 +1183,9 @@ msgstr "Liên kết xác nhận lịch hẹn"
 
 msgid "Approved"
 msgstr "Đã duyệt"
+
+msgid "Approved reviews"
+msgstr ""
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Bạn có chắc không? Hành động này không thể hoàn tác."
@@ -1124,6 +1202,8 @@ msgstr "Bạn có chắc chắn muốn hủy bỏ cuộc hẹn này không?"
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Bạn có chắc chắn muốn hủy lượt đặt chỗ này không? Thao tác này không thể "
+"hoàn tác."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Bạn có chắc chắn muốn hủy sự kiện này không?"
@@ -1161,6 +1241,11 @@ msgstr "Bạn có chắc muốn xóa mã giảm giá này không?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "Bạn có chắc chắn muốn xóa khách hàng này không?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Bạn có chắc chắn muốn xóa nhân viên này không?"
 
@@ -1184,6 +1269,10 @@ msgstr "Bạn có chắc chắn muốn xóa đặt gói này không?"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Bạn có chắc chắn muốn xóa nguồn lực này không?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Bạn có chắc chắn muốn xóa dịch vụ này không?"
@@ -1354,6 +1443,9 @@ msgstr "Tự động phê duyệt đặt chỗ sau khi thanh toán"
 msgid "Auto-fill your details using:"
 msgstr "Tự động điền thông tin của bạn bằng cách sử dụng:"
 
+msgid "Auto-send rating link"
+msgstr ""
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1395,6 +1487,9 @@ msgstr "Tự động tạo Trang Sự kiện cho các sự kiện mới"
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Tự động tạo tài khoản người dùng Khách hàng trong {pluginName}"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
@@ -1402,6 +1497,12 @@ msgstr ""
 "Tự động tạo hóa đơn cho mỗi đơn đặt hàng, giúp việc thanh toán trở nên dễ "
 "dàng hơn, minh bạch hơn và hoàn toàn được tối ưu hóa cho cả bạn và khách "
 "hàng của bạn."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1436,6 +1537,12 @@ msgstr "Có sẵn trong gói"
 
 msgid "Available in package"
 msgstr "Có sẵn trong gói"
+
+msgid "Average rating"
+msgstr ""
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1668,6 +1775,12 @@ msgstr "Đặt chỗ đóng giảm dần"
 
 msgid "Booking Confirmed"
 msgstr "Đặt chỗ đã được xác nhận"
+
+msgid "Booking Date Asc"
+msgstr ""
+
+msgid "Booking Date Desc"
+msgstr ""
 
 msgid "Booking Details"
 msgstr "Chi tiết đặt chỗ"
@@ -1960,6 +2073,9 @@ msgstr "Hủy theo sau"
 msgid "Cancel package"
 msgstr "Hủy gói"
 
+msgid "Cancel terminal payment"
+msgstr ""
+
 msgid "Canceled"
 msgstr "Đã hủy"
 
@@ -2095,11 +2211,23 @@ msgstr "Thay đổi trạng thái nhóm"
 msgid "Change password"
 msgstr "Thay đổi mật khẩu"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr ""
+
 msgid "Charge type"
 msgstr "Loại kích hoạt"
 
+msgid "Charge {amount}"
+msgstr ""
+
 msgid "Check customer's name for existing email/phone when booking"
 msgstr "Kiểm tra tên khách hàng theo email hiện tại khi đặt lịch"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2237,6 +2365,9 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Chọn Placeholder"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2253,8 +2384,11 @@ msgstr "Chọn khi nào lặp lại kết thúc"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "Chọn xem bạn muốn quản lý dịch vụ, sự kiện hay cả hai."
 
-msgid "Choose which tab users see first when they log in"
+msgid "Choose which Square POS terminal to process this {amount} payment."
 msgstr ""
+
+msgid "Choose which tab users see first when they log in"
+msgstr "Chọn thẻ người dùng sẽ thấy đầu tiên sau khi đăng nhập"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Chọn bố cục của bước đầu tiên trong biểu mẫu từng bước"
@@ -2345,6 +2479,14 @@ msgid ""
 msgstr ""
 "Thu thập thông tin bổ sung từ khách hàng trước khi họ hoàn tất đặt lịch."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+
 msgid "Collect the information your business truly needs"
 msgstr "Thu thập thông tin mà doanh nghiệp của bạn thực sự cần"
 
@@ -2356,6 +2498,9 @@ msgstr "Màu sắc"
 
 msgid "Colors & Fonts"
 msgstr "Màu sắc & Phông chữ"
+
+msgid "Coming soon"
+msgstr ""
 
 msgid "Comma-dot"
 msgstr "Dấu phẩy-chấm"
@@ -2442,7 +2587,7 @@ msgid "Confirm"
 msgstr "Xác nhận"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Xác nhận hủy"
 
 msgid "Confirm My Appointment"
 msgstr "Xác nhận lịch hẹn của tôi"
@@ -2958,6 +3103,11 @@ msgstr "Khách hàng đã được cập nhật."
 
 msgid "Customer information"
 msgstr "Thông tin khách hàng"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
 
 msgid "Customer last name"
 msgstr "Tên khách hàng cuối cùng"
@@ -3908,6 +4058,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3918,6 +4078,17 @@ msgstr ""
 "<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Cảm ơn bạn đã lựa chọn công ty chúng tôi,"
 "<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4101,7 +4272,7 @@ msgid "Default back end page"
 msgstr "Trang quản trị mặc định"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Thẻ hiển thị mặc định"
 
 msgid "Default language"
 msgstr "Ngôn ngữ mặc định"
@@ -4176,6 +4347,12 @@ msgstr ""
 "hỗ trợ đã được sử dụng trong một lần đặt chỗ trước đó, nó sẽ được chọn tự "
 "động; nếu không, bạn có thể thiết lập thủ công."
 
+msgid "Delay amount"
+msgstr ""
+
+msgid "Delay unit"
+msgstr ""
+
 msgid "Delete"
 msgstr "Xóa"
 
@@ -4232,6 +4409,9 @@ msgstr "Xóa hồ sơ"
 
 msgid "Delete resource"
 msgstr "Xóa tài nguyên"
+
+msgid "Delete review"
+msgstr ""
 
 msgid "Delete service"
 msgstr "Xóa dịch vụ"
@@ -4290,11 +4470,25 @@ msgstr "Mô tả"
 msgid "Description:"
 msgstr "Mô tả:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+
 msgid "Details"
 msgstr "Chi tiết"
 
 msgid "Details changed"
 msgstr "Chi tiết đã thay đổi"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+
+msgid "Device code generated successfully"
+msgstr ""
+
+msgid "Device deleted successfully"
+msgstr ""
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Không nhận được email? Kiểm tra bộ lọc thư rác của bạn, hoặc"
@@ -4345,6 +4539,9 @@ msgstr "Giảm giá giảm dần"
 msgid "Discount (%)"
 msgstr "Giảm giá (%)"
 
+msgid "Discount code"
+msgstr ""
+
 msgid "Discount type"
 msgstr "Loại giảm giá"
 
@@ -4365,6 +4562,9 @@ msgid ""
 msgstr ""
 "Hiển thị {pluginName} biểu mẫu và bảng đặt chỗ trên trang hồ sơ thành viên "
 "BuddyBoss."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Không thoát khỏi quá trình nhập cho đến khi hoàn tất."
@@ -4546,6 +4746,11 @@ msgstr "Mỗi:"
 msgid "Each spot counts as one attendee."
 msgstr "Mỗi chỗ ngồi được tính là một người tham dự."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+
 msgid "Easily export your customer data in one click"
 msgstr "Dễ dàng xuất dữ liệu khách hàng chỉ với một cú nhấp chuột"
 
@@ -4607,6 +4812,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Cập nhật lịch hẹn/sự kiện khi các sự kiện được liên kết trên Lịch Google "
+"được đổi lịch hoặc bị xóa"
 
 msgid "Edit block time"
 msgstr "Sửa khung giờ bị chặn"
@@ -4640,6 +4847,9 @@ msgstr "Chỉnh sửa trang sự kiện"
 
 msgid "Edit location"
 msgstr "Chỉnh sửa địa điểm"
+
+msgid "Edit notification template"
+msgstr ""
 
 msgid "Edit package"
 msgstr "Chỉnh sửa gói"
@@ -4683,6 +4893,9 @@ msgstr ""
 "Dễ dàng thiết lập và quản lý các sự kiện lặp lại theo lịch trình ưa thích "
 "của bạn - mang lại sự linh hoạt, nhất quán và trải nghiệm mượt mà cho cả "
 "doanh nghiệp và khách hàng của bạn."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4735,6 +4948,14 @@ msgstr "Hồ sơ Nhân viên"
 
 msgid "Employee Selection"
 msgstr "Logic lựa chọn Nhân viên"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr ""
 
 msgid "Employee badges"
 msgstr "Thẻ nhân viên"
@@ -4851,6 +5072,9 @@ msgstr "Cài đặt nhân viên"
 msgid "Employees"
 msgstr "Nhân viên"
 
+msgid "Employees only"
+msgstr ""
+
 msgid "Empower your team with seamless integrations"
 msgstr "Tăng cường khả năng làm việc của đội ngũ với các tích hợp mượt mà"
 
@@ -4888,6 +5112,11 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Bật sử dụng dữ liệu"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+
 msgid "Enable guest booking"
 msgstr "Kích hoạt đặt lịch cho khách vãng lai"
 
@@ -4906,6 +5135,11 @@ msgstr "Hiển thị sự kiện định kỳ"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Kích hoạt sử dụng tài nguyên cho đặt chỗ theo nhóm"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5531,6 +5765,9 @@ msgstr "Thẻ sự kiện đã được lưu."
 msgid "Event tags setup"
 msgstr "Cài đặt thẻ Sự kiện"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Vé sự kiện"
 
@@ -5581,6 +5818,9 @@ msgstr "Danh sách sự kiện"
 
 msgid "Events list view"
 msgstr "Danh sách sự kiện"
+
+msgid "Events only"
+msgstr ""
 
 msgid "Events pagination"
 msgstr "Phân trang sự kiện"
@@ -6007,6 +6247,18 @@ msgid "Generate"
 msgstr "Chung"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+
+msgid "Generate code"
+msgstr ""
+
+msgid "Generate device code"
+msgstr ""
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6015,6 +6267,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Tạo liên kết thanh toán"
+
+msgid "Generated Device Codes"
+msgstr ""
 
 msgid "Get in Touch"
 msgstr "Liên hệ"
@@ -6050,6 +6305,9 @@ msgstr "Đi tới Thông báo"
 
 msgid "Go to Step-by-step form"
 msgstr "Đi đến biểu mẫu từng bước"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -6094,7 +6352,7 @@ msgid "Google Meet setup"
 msgstr "Cài đặt Google Meet"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Sự kiện trên Lịch Google"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Khóa bí mật Google reCAPTCHA v2"
@@ -6131,6 +6389,9 @@ msgstr "Dịch vụ đã được lưu"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Phát triển đội ngũ của bạn với quản lý nhân viên không giới hạn"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Phòng tập thể hình"
@@ -6526,6 +6787,27 @@ msgstr ""
 "<b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6792,6 +7074,9 @@ msgstr "Ẩn địa điểm"
 msgid "Hide locked features"
 msgstr "Ẩn tính năng bị khóa"
 
+msgid "Hide logo"
+msgstr ""
+
 msgid "Hide package"
 msgstr "Ẩn gói"
 
@@ -6803,6 +7088,11 @@ msgstr "Ẩn dịch vụ"
 
 msgid "Hide tax"
 msgstr "Ẩn thuế"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
 
 msgid "Hide tips & suggestions"
 msgstr "Ẩn các gợi ý và đề xuất"
@@ -6816,6 +7106,9 @@ msgstr "Văn bản giá cao hơn"
 msgid "Highest price"
 msgstr "Giá cao nhất"
 
+msgid "Highest rating"
+msgstr ""
+
 msgid "Host link"
 msgstr "Liên kết máy chủ"
 
@@ -6827,6 +7120,9 @@ msgstr "Giờ"
 
 msgid "Hours"
 msgstr "Giờ"
+
+msgid "How device pairing works"
+msgstr ""
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Bạn muốn đặt sự kiện cho bao nhiêu người tham dự?"
@@ -6840,8 +7136,14 @@ msgstr "Cách thực hiện"
 msgid "How to get your"
 msgstr "Cách để lấy"
 
+msgid "How was your appointment?"
+msgstr ""
+
 msgid "How will you use {pluginName}?"
 msgstr "Bạn sẽ dùng {pluginName} như thế nào?"
+
+msgid "How would you rate your experience?"
+msgstr ""
 
 msgid "ID"
 msgstr ""
@@ -7022,7 +7324,7 @@ msgid "Import"
 msgstr "Nhập"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "Nhập/Xuất"
 
 msgid "Import Failed"
 msgstr "Nhập thất bại"
@@ -7055,7 +7357,7 @@ msgid "Import failed. Review the details below."
 msgstr "Nhập không thành công. Xem chi tiết bên dưới."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Nhập hoặc xuất dữ liệu Amelia của bạn."
 
 msgid "Import progress"
 msgstr "Tiến trình nhập"
@@ -7457,6 +7759,9 @@ msgstr "Khóa publishable của Stripe không hợp lệ."
 
 msgid "Invalid Stripe secret key."
 msgstr "Khóa bí mật Stripe không hợp lệ."
+
+msgid "Invalid written review."
+msgstr ""
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Biểu tượng reCAPTCHA ẩn"
@@ -7918,6 +8223,9 @@ msgstr "Giá thấp hơn"
 msgid "Lowest price"
 msgstr "Giá thấp nhất"
 
+msgid "Lowest rating"
+msgstr ""
+
 msgid "Mail service"
 msgstr "Dịch vụ email"
 
@@ -8170,14 +8478,25 @@ msgstr "PPhút"
 msgid "Missing required fields:"
 msgstr "Thiếu các trường bắt buộc:"
 
+msgid "Mobile App"
+msgstr ""
+
 msgid "Mobile menu"
 msgstr "Thu gọn menu"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Liên kết thanh toán Mollie"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Thứ Hai"
@@ -8196,6 +8515,9 @@ msgstr "Tháng"
 
 msgid "More Features Zero Limits"
 msgstr "Nhiều tính năng hơn, không giới hạn"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Thêm tùy chọn"
@@ -8275,6 +8597,10 @@ msgstr "Cần cập nhật ngày nghỉ của công ty?"
 msgid "New"
 msgstr "Mới"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Cuộc Hẹn Mới"
 
@@ -8347,6 +8673,9 @@ msgstr "Dịch vụ mới"
 msgid "New tax"
 msgstr "Thuế mới"
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
 msgstr "Tiếp theo"
 
@@ -8358,6 +8687,9 @@ msgstr "Nhắc nhở vào ngày hôm sau"
 
 msgid "Next image"
 msgstr "Ảnh tiếp theo"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Không"
@@ -8406,6 +8738,9 @@ msgstr "Chưa có lịch hẹn nào."
 
 msgid "No attendees found"
 msgstr "Không tìm thấy người tham dự nào"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Không có cuộc hẹn nào được đặt"
@@ -8470,6 +8805,14 @@ msgstr "Không tìm thấy gói nào"
 msgid "No packages yet"
 msgstr "Chưa có gói nào"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+
+msgid "No ratings to display"
+msgstr ""
+
 msgid "No resources yet"
 msgstr "Chưa có tài nguyên nào"
 
@@ -8484,6 +8827,12 @@ msgstr "Không có kết quả nào được tìm thấy..."
 
 msgid "No results found for"
 msgstr "Không tìm thấy kết quả cho"
+
+msgid "No reviews found"
+msgstr ""
+
+msgid "No reviews yet"
+msgstr ""
 
 msgid "No services or employees available"
 msgstr "Không có dịch vụ hoặc nhân viên nào có sẵn."
@@ -8508,6 +8857,9 @@ msgstr "Không có sự kiện sắp tới"
 
 msgid "No usage limit"
 msgstr "Không giới hạn sử dụng"
+
+msgid "None"
+msgstr ""
 
 msgid "Not available"
 msgstr "Không khả dụng"
@@ -8571,6 +8923,9 @@ msgstr "Trạng thái thông báo chưa được cập nhật."
 
 msgid "Notification template"
 msgstr "Mẫu thông báo"
+
+msgid "Notification trigger"
+msgstr ""
 
 msgid "Notification type"
 msgstr "Loại thông báo"
@@ -8683,6 +9038,9 @@ msgstr ""
 "Cung cấp bán thêm hoặc lợi ích bổ sung trong dịch vụ bằng cách sử dụng các "
 "tiện ích bổ sung."
 
+msgid "Oldest first"
+msgstr ""
+
 msgid "Oliver"
 msgstr ""
 
@@ -8721,6 +9079,9 @@ msgstr "Vào cùng ngày mỗi tháng"
 
 msgid "Once Off"
 msgstr "Một lần"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8879,6 +9240,9 @@ msgstr "Mở cửa vào ngày:"
 msgid "Option {number}"
 msgstr "Tùy chọn {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Tùy chọn"
 
@@ -8941,7 +9305,7 @@ msgstr ""
 "khoản trong cài đặt Tích hợp Outlook."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Các sự kiện trên lịch Outlook"
 
 msgid "Outside of working hours"
 msgstr "Ngoài giờ làm việc"
@@ -9153,6 +9517,15 @@ msgstr "Thanh toán đặt cọc"
 msgid "Paid remaining amount"
 msgstr "Thanh toán số tiền còn lại"
 
+msgid "Paired"
+msgstr ""
+
+msgid "Pairing..."
+msgstr ""
+
+msgid "Pairing code"
+msgstr ""
+
 msgid "Panel & access permissions"
 msgstr "Bảng điều khiển & quyền truy cập"
 
@@ -9281,6 +9654,18 @@ msgstr "Loại Thanh toán:"
 msgid "Payment amount"
 msgstr "Số tiền thanh toán"
 
+msgid "Payment canceled"
+msgstr ""
+
+msgid "Payment canceled from {pluginName}."
+msgstr ""
+
+msgid "Payment canceled on terminal."
+msgstr ""
+
+msgid "Payment completed successfully"
+msgstr ""
+
 msgid "Payment created"
 msgstr "Ngày Thanh Toán"
 
@@ -9298,6 +9683,9 @@ msgstr "Số tiền đến hạn thanh toán"
 
 msgid "Payment error"
 msgstr "Lỗi thanh toán"
+
+msgid "Payment failed"
+msgstr ""
 
 msgid "Payment history"
 msgstr "Lịch sử thanh toán"
@@ -9317,14 +9705,23 @@ msgstr "Các phương thức thanh toán"
 msgid "Payment protected by policy and powered by"
 msgstr "Thanh toán được bảo vệ bởi chính sách và được hỗ trợ bởi"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Phần thanh toán"
 
 msgid "Payment status"
 msgstr "Trạng thái thanh toán"
 
+msgid "Payment status unknown"
+msgstr ""
+
 msgid "Payment summary"
 msgstr "Tổng kết thanh toán"
+
+msgid "Payment timed out"
+msgstr ""
 
 msgid "Payment type"
 msgstr "Loại thanh toán"
@@ -9346,6 +9743,9 @@ msgstr "Các cuộc hẹn đang chờ xử lý"
 
 msgid "Pending payment"
 msgstr "Đang chờ thanh toán"
+
+msgid "Pending reviews"
+msgstr ""
 
 msgid "People"
 msgstr "Người"
@@ -9379,6 +9779,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Tỉ lệ Tải"
+
+msgid "Performed by"
+msgstr ""
 
 msgid "Period"
 msgstr "Khoảng thời gian"
@@ -9703,8 +10106,14 @@ msgstr "Vui lòng nhập sức chứa danh sách chờ"
 msgid "Please fill in your address."
 msgstr "Vui lòng điền địa chỉ của bạn."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Vui lòng đăng nhập vào Square"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Vui lòng ánh xạ dữ liệu tương ứng vào các cột:"
@@ -9769,6 +10178,9 @@ msgstr "Vui lòng chọn một thời gian."
 
 msgid "Please select a type."
 msgstr "Vui lòng chọn một loại."
+
+msgid "Please select a valid rating."
+msgstr ""
 
 msgid "Please select an action."
 msgstr "Vui lòng chọn một hành động."
@@ -10020,6 +10432,9 @@ msgstr "Xử lý thanh toán dễ dàng với Square."
 msgid "Processing"
 msgstr "Đang xử lý"
 
+msgid "Processing payment on terminal..."
+msgstr ""
+
 msgid "Profile"
 msgstr "Hồ sơ của tôi"
 
@@ -10071,6 +10486,9 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Việc hoàn tất mua hàng không tự động nâng cấp plugin đã cài đặt lên phiên "
+"bản đầy đủ. Hãy làm theo hướng dẫn từng bước của chúng tôi để chuyển sang "
+"phiên bản đầy đủ."
 
 msgid "Purple"
 msgstr "Màu Tím"
@@ -10126,6 +10544,27 @@ msgstr "Ngẫu nhiên"
 
 msgid "Rate"
 msgstr "Tỷ lệ"
+
+msgid "Rate what?"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Rating & Review Details"
+msgstr ""
+
+msgid "Rating link"
+msgstr ""
+
+msgid "Rating request has been sent."
+msgstr ""
+
+msgid "Ratings & Reviews"
+msgstr ""
+
+msgid "Ratings are currently not available."
+msgstr ""
 
 msgid "Razorpay"
 msgstr ""
@@ -10281,6 +10720,10 @@ msgstr "Phần còn lại của tổng số tiền sẽ được thanh toán t�
 msgid "Remind me when my SMS balance is low"
 msgstr "Nhắc nhở tôi khi số dư SMS của tôi thấp"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr ""
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Xóa khung giờ từ sự kiện trong Apple Calendar"
 
@@ -10292,6 +10735,9 @@ msgstr "Xóa các khung giờ bận trên Google Calendar"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Xóa các khung thời gian bận trong Lịch Outlook"
+
+msgid "Remove coupon"
+msgstr ""
 
 msgid "Reorder Packages"
 msgstr "Sắp xếp lại các gói"
@@ -10426,6 +10872,15 @@ msgstr "Quay lại"
 
 msgid "Revenue"
 msgstr "Doanh thu"
+
+msgid "Review"
+msgstr ""
+
+msgid "Review has been deleted."
+msgstr ""
+
+msgid "Review request"
+msgstr ""
 
 msgid "Ribbon"
 msgstr "Dải băng"
@@ -10572,6 +11027,9 @@ msgstr "Lên lịch trước sự kiện"
 msgid "Scheduled notification"
 msgstr "Thông báo được lên lịch"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Phạm vi"
 
@@ -10647,6 +11105,9 @@ msgstr "Tìm kiếm gói dịch vụ"
 msgid "Search resources"
 msgstr "Tìm tài nguyên"
 
+msgid "Search reviews"
+msgstr ""
+
 msgid "Search services"
 msgstr "Tìm kiếm dịch vụ"
 
@@ -10684,7 +11145,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Xử lý thanh toán an toàn bằng Stripe."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Xem hướng dẫn nâng cấp."
 
 msgid "Segment"
 msgstr "Phân đoạn"
@@ -10789,6 +11250,9 @@ msgstr "Chọn một chỗ giữ chỗ để chèn vào vị trí con trỏ củ
 msgid "Select at least one option."
 msgstr "Chọn ít nhất một tùy chọn."
 
+msgid "Select at least one target for ratings."
+msgstr ""
+
 msgid "Select box"
 msgstr "Hộp chọn"
 
@@ -10848,6 +11312,9 @@ msgstr "Chọn vị trí cụ thể cho khoảng thời gian này."
 
 msgid "Select specific services for each period."
 msgstr "Chọn các dịch vụ cụ thể cho mỗi khoảng thời gian."
+
+msgid "Select terminal"
+msgstr ""
 
 msgid "Select the Appointment Time"
 msgstr "Chọn Thời Gian Đặt lịch"
@@ -10982,6 +11449,9 @@ msgid ""
 "Send personalized email and SMS notifications tailored to your business."
 msgstr ""
 "Gửi thông báo email và SMS cá nhân hóa phù hợp với doanh nghiệp của bạn."
+
+msgid "Send rating request"
+msgstr ""
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Gửi thông báo thông minh và cá nhân hóa đến bạn."
@@ -11362,6 +11832,9 @@ msgstr "Cài đặt"
 msgid "Settings have been saved."
 msgstr "Cài đặt đã được lưu."
 
+msgid "Share your experience..."
+msgstr ""
+
 msgid "Shared"
 msgstr "Chia sẻ"
 
@@ -11452,6 +11925,9 @@ msgstr "Hiển thị trong {pluginName} popup"
 msgid "Show less"
 msgstr "Ẩn bớt"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Hiển thị địa điểm"
 
@@ -11472,6 +11948,9 @@ msgstr "Hiển thị sự kiện định kỳ"
 
 msgid "Show resource"
 msgstr "Hiển thị tài nguyên"
+
+msgid "Show review"
+msgstr ""
 
 msgid "Show service"
 msgstr "Hiển thị dịch vụ"
@@ -11516,6 +11995,11 @@ msgstr ""
 msgid "Showing"
 msgstr "Hiển thị"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+
 msgid "Sidebar"
 msgstr "Thanh bên"
 
@@ -11550,7 +12034,7 @@ msgid "Sign in with Outlook"
 msgstr "Đăng nhập bằng Outlook"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Đăng xuất và sử dụng tài khoản khách hàng"
 
 msgid "Sign out from Google"
 msgstr "Đăng xuất khỏi Google"
@@ -11707,6 +12191,9 @@ msgstr "Sức chứa chỗ"
 msgid "Square"
 msgstr "Hình vuông"
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Tài khoản Square đã ngắt kết nối thành công"
 
@@ -11767,6 +12254,11 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Giữ kết nối với thông báo WhatsApp"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11870,8 +12362,19 @@ msgstr "Stripe"
 msgid "Stripe Connect"
 msgstr "Nội dung bước"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Liên kết thanh toán Stripe"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Studio"
@@ -11887,6 +12390,12 @@ msgstr "Chủ đề"
 
 msgid "Subject placeholders"
 msgstr "Các chỗ dành sẵn cho chủ đề"
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
 
 msgid "Subscribe to our mailing list"
 msgstr "Đăng ký vào danh sách gửi thư của chúng tôi"
@@ -11959,8 +12468,18 @@ msgstr "Hỗ trợ {pluginName} bằng cách hiển thị liên kết trỏ về
 msgid "Switch Camera"
 msgstr "Chuyển đổi camera"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Đồng bộ sự kiện trên Lịch Google"
 
 msgid "Sync with"
 msgstr "Đồng bộ với"
@@ -12073,6 +12592,12 @@ msgstr "Tổng quan về thuế"
 msgid "Template name"
 msgstr "Tên mẫu"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr ""
+
 msgid "Test API key"
 msgstr "Kiểm tra khóa API"
 
@@ -12133,6 +12658,9 @@ msgstr "Cảm ơn bạn! Đặt của bạn đã hoàn thành."
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Cảm ơn bạn! Đặt của bạn đã hoàn thành và hiện đang chờ xác nhận."
 
+msgid "Thank you for your review!"
+msgstr ""
+
 msgid "The appointment can't be rescheduled."
 msgstr "Cuộc hẹn không thể được đặt lại."
 
@@ -12185,6 +12713,11 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Gói có hạn thời gian là"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+
 msgid "The payment will be done on-site."
 msgstr "Thanh toán sẽ được thực hiện tại hiện trường."
 
@@ -12214,6 +12747,11 @@ msgstr ""
 
 msgid "The purchase code is invalid or it has expired"
 msgstr "Mã mua hàng không hợp lệ hoặc đã hết hạn"
+
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
 
 msgid "The refund amount will be"
 msgstr "Số tiền hoàn lại sẽ là"
@@ -12247,6 +12785,21 @@ msgid ""
 msgstr ""
 "Phần còn lại của các cuộc hẹn có thể được đặt sau trên Bảng điều khiển Khách "
 "hàng."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+
+msgid "The terminal payment was canceled."
+msgstr ""
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12473,17 +13026,13 @@ msgstr ""
 "không hỗ trợ phản hồi qua WhatsApp."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Thông báo này yêu cầu một công việc cron. Thêm dòng dưới đây vào cấu hình "
-"cron của bạn."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Tùy chọn này chỉ áp dụng cho những người đi cùng được thêm qua mục \"Bạn có "
+"đi cùng ai không\". Khi tùy chọn này tắt, giá dịch vụ chỉ được tính một lần "
+"cho toàn bộ lượt đặt lịch, bất kể số người đi cùng được thêm vào."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12512,6 +13061,14 @@ msgstr ""
 "Gói này có {count} cuộc hẹn trong quá khứ. | Gói này có {count} cuộc hẹn "
 "trong quá khứ."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12526,6 +13083,12 @@ msgstr ""
 
 msgid "This range"
 msgstr "Khoảng này"
+
+msgid "This review has already been submitted."
+msgstr ""
+
+msgid "This review link is invalid or has expired."
+msgstr ""
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Dịch vụ này không thể bị xóa vì nó được bao gồm trong một gói."
@@ -12595,6 +13158,9 @@ msgstr "Vé"
 
 msgid "Ticket ID"
 msgstr "Vé"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Tên vé"
@@ -12711,6 +13277,12 @@ msgstr "Tiêu đề văn bản"
 
 msgid "To"
 msgstr "Đến"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Đến khách hàng"
@@ -12832,11 +13404,19 @@ msgstr "Tổng số người"
 msgid "Total price"
 msgstr "Tổng giá"
 
+msgid "Total reviews"
+msgstr ""
+
 msgid "Total services booked"
 msgstr "Tổng số dịch vụ đã đặt"
 
 msgid "Total tickets"
 msgstr "Tổng số vé"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12888,11 +13468,17 @@ msgid "Try adjusting your search to find what you are looking for."
 msgstr ""
 "Hãy thử điều chỉnh tìm kiếm của bạn để tìm thấy những gì bạn đang tìm kiếm."
 
+msgid "Try again"
+msgstr ""
+
 msgid "Tue"
 msgstr "Thứ Ba"
 
 msgid "Tuesday"
 msgstr "Thứ Ba"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr ""
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12925,14 +13511,29 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "Không thể hoàn tất kích hoạt plugin. Vui lòng thử lại."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "Không thể vô hiệu hóa plugin. Vui lòng thử lại sau."
+
+msgid "Unable to load this review."
+msgstr ""
+
+msgid "Unable to load this review. Please try again."
+msgstr ""
 
 msgid "Unable to retrieve payments results"
 msgstr "Không thể lấy kết quả thanh toán"
 
 msgid "Unable to save custom fields positions"
 msgstr "Không thể lưu vị trí trường tùy chỉnh"
+
+msgid "Unable to send rating request."
+msgstr ""
+
+msgid "Unable to submit your review. Please try again."
+msgstr ""
 
 msgid "Unavailable Time Slots"
 msgstr "Khe trống không sẵn"
@@ -12970,6 +13571,9 @@ msgstr "Đơn giá"
 
 msgid "Unlimited"
 msgstr "Không giới hạn"
+
+msgid "Unpaired"
+msgstr ""
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "URL chuyển hướng khi hủy không thành công"
@@ -13240,12 +13844,33 @@ msgstr ""
 "Chúng tôi sẽ thông báo cho bạn nếu có chỗ trống và đặt chỗ của bạn được chấp "
 "thuận."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Chúng tôi đã chuẩn bị một tệp .csv với các khách hàng chưa được nhập. Sau "
 "khi khắc phục các vấn đề, bạn có thể thử lại."
+
+msgid "We couldn't find what you are looking for."
+msgstr ""
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13445,6 +14070,15 @@ msgstr "Giờ làm việc"
 msgid "Working hours"
 msgstr "Giờ làm việc"
 
+msgid "Written review is required"
+msgstr ""
+
+msgid "Written review is required."
+msgstr ""
+
+msgid "Written review is too long."
+msgstr ""
+
 msgid "Wrong address?"
 msgstr "Địa chỉ sai?"
 
@@ -13472,6 +14106,10 @@ msgid ""
 msgstr ""
 "Bạn đang thay đổi các cài đặt đã được cấu hình riêng cho nhân viên. Bạn có "
 "muốn áp dụng những thay đổi này cho tất cả nhân viên không?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13612,6 +14250,11 @@ msgstr "ID của bạn phải chứa ít nhất một chữ cái"
 msgid "Your Information"
 msgstr "Thông tin của bạn"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Tên của bạn"
 
@@ -13650,6 +14293,10 @@ msgstr ""
 "Đơn đặt hàng của bạn đã được xử lý thành công, nhưng không thể được phê "
 "duyệt. Vui lòng liên hệ với quản trị viên nếu bạn cần hỗ trợ."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Ngày hết hạn thẻ của bạn không đầy đủ"
 
@@ -13679,6 +14326,11 @@ msgid "Your name"
 msgstr "Tên của bạn"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr "Mật khẩu của bạn đã được đặt lại thành công"
 
@@ -13689,6 +14341,8 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Thanh toán của bạn vẫn đang được xử lý. Bạn sẽ nhận được xác nhận ngay khi "
+"quá trình xử lý thanh toán hoàn tất."
 
 msgid "Your postal code is incomplete"
 msgstr "Mã bưu điện của bạn không đầy đủ"
@@ -13843,6 +14497,9 @@ msgstr "vào"
 msgid "opens in new tab"
 msgstr "Mở trong thẻ mới"
 
+msgid "optional"
+msgstr ""
+
 msgid "out of"
 msgstr "trong tổng số"
 
@@ -13953,6 +14610,9 @@ msgstr "tuần"
 
 msgid "weeks"
 msgstr "tuần"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr ""
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} Đã đặt"
@@ -14230,3 +14890,6 @@ msgstr ""
 "‘Ngày và giờ đặt lịch’ sẽ đặt giới hạn dựa trên ngày khi đặt lịch được tạo "
 "ra, bất kể ngày và giờ của sự kiện.<br>Tùy chọn ‘Ngày và giờ bắt đầu sự "
 "kiện’ sẽ đặt giới hạn dựa trên ngày và giờ bắt đầu của sự kiện."
+
+msgid "← Book another appointment"
+msgstr ""

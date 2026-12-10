@@ -2,11 +2,15 @@
 declare(strict_types = 1);
 namespace Automattic\WooCommerce\EmailEditor\Engine;
 if (!defined('ABSPATH')) exit;
+use Automattic\WooCommerce\EmailEditor\Engine\Logger\Email_Editor_Logger;
 use Automattic\WooCommerce\EmailEditor\Engine\PersonalizationTags\HTML_Tag_Processor;
 use Automattic\WooCommerce\EmailEditor\Engine\PersonalizationTags\Personalization_Tag;
 use Automattic\WooCommerce\EmailEditor\Engine\PersonalizationTags\Personalization_Tags_Registry;
+use Automattic\WooCommerce\EmailEditor\Engine\Renderer\Html2Text;
+use Automattic\WooCommerce\EmailEditor\Integrations\Utils\Html_Processing_Helper;
 class Personalizer {
 private const TAG_NAME_PATTERN = '[a-zA-Z0-9\-\/]+';
+public const TAG_ARGUMENTS_PATTERN = '(?:\s(?:=(?:"[^"]*"(?=[\s\]])|\'[^\']*\'(?=[\s\]]))|[^\]])*+)?';
 public const RENDERING_CONTEXT_HTML = 'html';
 public const RENDERING_CONTEXT_TEXT = 'text';
 public const RENDERING_CONTEXT_HREF = 'href';
@@ -14,9 +18,27 @@ public const RENDERING_CONTEXT_KEY = 'rendering_context';
 private Personalization_Tags_Registry $tags_registry;
 private array $context;
 private $value_interceptor = null;
-public function __construct( Personalization_Tags_Registry $tags_registry ) {
+private ?Email_Editor_Logger $logger;
+public function __construct( Personalization_Tags_Registry $tags_registry, ?Email_Editor_Logger $logger = null ) {
 $this->tags_registry = $tags_registry;
+$this->logger = $logger;
 $this->context = array();
+}
+private function get_tag_value( Personalization_Tag $tag, string $rendering_context, array $arguments ): string {
+try {
+return $tag->execute_callback( $this->get_callback_context( $rendering_context ), $arguments );
+} catch ( \Throwable $e ) {
+if ( $this->logger ) {
+$this->logger->error(
+'Personalization tag callback failed',
+array(
+'token' => $tag->get_token(),
+'error' => $e->getMessage(),
+)
+);
+}
+return '';
+}
 }
 public function set_context( array $context ) {
 $this->context = $context;
@@ -39,6 +61,15 @@ public function personalize_content( string $content, string $rendering_context 
 if ( ! in_array( $rendering_context, array( self::RENDERING_CONTEXT_HTML, self::RENDERING_CONTEXT_TEXT ), true ) ) {
 $rendering_context = self::RENDERING_CONTEXT_HTML;
 }
+if ( self::RENDERING_CONTEXT_TEXT === $rendering_context ) {
+$content = $this->personalize_text_link_targets( $content );
+}
+return $this->replace_tags( $content, $rendering_context, false );
+}
+public function personalize_rich_text_as_plain_text( string $rich_text ): string {
+return Html_Processing_Helper::get_plain_text( $this->replace_tags( $rich_text, self::RENDERING_CONTEXT_TEXT, true ) );
+}
+private function replace_tags( string $content, string $rendering_context, bool $escape_values ): string {
 $content_processor = new HTML_Tag_Processor( $content );
 while ( $content_processor->next_token() ) {
 if ( $content_processor->get_token_type() === '#comment' ) {
@@ -46,14 +77,23 @@ $modifiable_text = $content_processor->get_modifiable_text();
 $token = $this->parse_token( $modifiable_text );
 $tag = $this->tags_registry->get_by_token( $token['token'] );
 if ( ! $tag ) {
+if ( self::RENDERING_CONTEXT_TEXT === $rendering_context && '' !== $token['token'] ) {
+$content_processor->replace_token( '' );
+}
 continue;
 }
-$value = $tag->execute_callback( $this->get_callback_context( $rendering_context ), $token['arguments'] );
+$arguments = $token['arguments'];
+if ( self::RENDERING_CONTEXT_HTML === $rendering_context && Personalization_Tag::VALUE_TYPE_HTML === $tag->get_value_type() ) {
+$arguments = array_map( 'esc_html', $arguments );
+}
+$value = $this->get_tag_value( $tag, $rendering_context, $arguments );
 if ( self::RENDERING_CONTEXT_HTML === $rendering_context && Personalization_Tag::VALUE_TYPE_TEXT === $tag->get_value_type() ) {
 $value = esc_html( $value );
+} elseif ( self::RENDERING_CONTEXT_TEXT === $rendering_context && Personalization_Tag::VALUE_TYPE_HTML === $tag->get_value_type() ) {
+$value = $this->convert_html_value_to_text( $value );
 }
 $value = $this->intercept_value( (string) $value, trim( $modifiable_text ), $rendering_context );
-$content_processor->replace_token( $value );
+$content_processor->replace_token( $escape_values ? htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ) : $value );
 } elseif ( $content_processor->get_token_type() === '#tag' && $content_processor->get_tag() === 'TITLE' ) {
 $modifiable_text = $content_processor->get_modifiable_text();
 $title = $this->personalize_content( $modifiable_text, self::RENDERING_CONTEXT_TEXT );
@@ -65,7 +105,7 @@ $tag = $this->tags_registry->get_by_token( $token['token'] );
 if ( ! $tag ) {
 continue;
 }
-$value = $tag->execute_callback( $this->get_callback_context( self::RENDERING_CONTEXT_HREF ), $token['arguments'] );
+$value = $this->get_tag_value( $tag, self::RENDERING_CONTEXT_HREF, $token['arguments'] );
 $value = $this->replace_link_href( $href, $tag->get_token(), $value );
 $value = $this->intercept_value( $value, $href, self::RENDERING_CONTEXT_HREF );
 if ( '' !== $value ) {
@@ -87,9 +127,36 @@ $content_processor->set_attribute( 'href', $personalized_href );
 $content_processor->flush_updates();
 return $content_processor->get_updated_html();
 }
+private function personalize_text_link_targets( string $content ): string {
+return (string) preg_replace_callback(
+'/\]\((\[' . self::TAG_NAME_PATTERN . self::TAG_ARGUMENTS_PATTERN . '\]|(?:[^()\s]++|\([^()\s]*\))++)\)/',
+function ( array $matches ): string {
+$url = $this->personalize_href_tokens( $matches[1] );
+if ( null !== $url ) {
+return '](' . $url . ')';
+}
+return '[' === $matches[1][0] ? ']' : $matches[0];
+},
+$content
+);
+}
+private function convert_html_value_to_text( string $value ): string {
+if ( ! preg_match( '/<[a-z!\/]|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/i', $value ) ) {
+return $value;
+}
+$value = (string) preg_replace( '/<(?![a-z!\/])/i', '&lt;', $value );
+$text = Html2Text::convert( $value, array( 'ignore_errors' => true ) );
+$space = '(?:\s|&nbsp;|&#160;|&#xa0;)';
+$leading = preg_match( '/^' . $space . '/i', $value ) ? ' ' : '';
+$trailing = preg_match( '/' . $space . '$/i', $value ) ? ' ' : '';
+if ( '' === $text ) {
+return ( '' !== $leading . $trailing ) ? ' ' : '';
+}
+return $leading . $text . $trailing;
+}
 private function personalize_href_tokens( string $href ): ?string {
 $decoded_href = html_entity_decode( urldecode( $href ), ENT_QUOTES, 'UTF-8' );
-if ( ! preg_match_all( '/\[' . self::TAG_NAME_PATTERN . '(?:\s+[^\]]+)?\]/', $decoded_href, $matches ) ) {
+if ( ! preg_match_all( '/\[' . self::TAG_NAME_PATTERN . self::TAG_ARGUMENTS_PATTERN . '\]/', $decoded_href, $matches ) ) {
 return null;
 }
 $replacements = array();
@@ -99,7 +166,7 @@ $tag = $this->tags_registry->get_by_token( $token['token'] );
 if ( ! $tag ) {
 continue;
 }
-$value = $tag->execute_callback( $this->get_callback_context( self::RENDERING_CONTEXT_HREF ), $token['arguments'] );
+$value = $this->get_tag_value( $tag, self::RENDERING_CONTEXT_HREF, $token['arguments'] );
 $value = $this->intercept_value( $value, $token_string, self::RENDERING_CONTEXT_HREF );
 if ( '' !== $value ) {
 $replacements[ $token_string ] = $value;
@@ -115,7 +182,7 @@ $base = $decoded_href;
 break;
 }
 }
-if ( preg_match( '#^https?://(\[' . self::TAG_NAME_PATTERN . '(?:\s+[^\]]+)?\])#i', $base, $prefix_match ) && isset( $replacements[ $prefix_match[1] ] ) ) {
+if ( preg_match( '#^https?://(\[' . self::TAG_NAME_PATTERN . self::TAG_ARGUMENTS_PATTERN . '\])#i', $base, $prefix_match ) && isset( $replacements[ $prefix_match[1] ] ) ) {
 $base = (string) preg_replace( '#^https?://#i', '', $base );
 }
 return strtr( $base, $replacements );
@@ -137,12 +204,13 @@ $double_quoted_value = $attribute[2] ?? '';
 $single_quoted_value = $attribute[3] ?? '';
 $unquoted_value = $attribute[4] ?? '';
 if ( '' !== $double_quoted_value ) {
-$result['arguments'][ $attribute[1] ] = $double_quoted_value;
+$value = $double_quoted_value;
 } elseif ( '' !== $single_quoted_value ) {
-$result['arguments'][ $attribute[1] ] = $single_quoted_value;
+$value = $single_quoted_value;
 } else {
-$result['arguments'][ $attribute[1] ] = $unquoted_value;
+$value = $unquoted_value;
 }
+$result['arguments'][ $attribute[1] ] = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 }
 }
 }
@@ -150,7 +218,7 @@ return $result;
 }
 private function replace_link_href( string $content, string $token, string $replacement ) {
 $escaped_shortcode = preg_quote( substr( $token, 1, strlen( $token ) - 2 ), '/' );
-$pattern = '/\[' . $escaped_shortcode . '(?:\s+[^\]]+)?\]/';
+$pattern = '/\[' . $escaped_shortcode . self::TAG_ARGUMENTS_PATTERN . '\]/';
 return trim( (string) preg_replace( $pattern, addcslashes( $replacement, '\\$' ), $content ) );
 }
 }

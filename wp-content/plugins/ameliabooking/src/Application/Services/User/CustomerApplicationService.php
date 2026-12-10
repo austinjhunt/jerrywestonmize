@@ -3,6 +3,7 @@
 namespace AmeliaBooking\Application\Services\User;
 
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
 use AmeliaBooking\Application\Services\Booking\EventApplicationService;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
 use AmeliaBooking\Domain\Collection\Collection;
@@ -19,6 +20,7 @@ use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Factory\User\UserFactory;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
+use AmeliaBooking\Domain\ValueObjects\String\Email;
 use AmeliaBooking\Domain\ValueObjects\String\Name;
 use AmeliaBooking\Domain\ValueObjects\String\Phone;
 use AmeliaBooking\Infrastructure\Common\Container;
@@ -26,7 +28,6 @@ use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\PackageCustomerRepository;
 use AmeliaBooking\Infrastructure\Repository\Bookable\Service\PackageCustomerServiceRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\AppointmentRepository;
-use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\CustomerBookingExtraRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\CustomerBookingRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\CustomerBookingEventPeriodRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\EventRepository;
@@ -56,13 +57,14 @@ class CustomerApplicationService extends UserApplicationService
     }
 
     /**
-     * @param array $fields
+     * @param array             $fields
+     * @param AbstractUser|null $currentUser Caller; defaults to the logged-in WP user
      *
      * @return CommandResult
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
      */
-    public function createCustomer($fields)
+    public function createCustomer($fields, ?AbstractUser $currentUser = null): CommandResult
     {
         $result = new CommandResult();
 
@@ -71,7 +73,33 @@ class CustomerApplicationService extends UserApplicationService
 
         $fields['type'] = Entities::CUSTOMER;
 
-        if ((int)$fields['externalId'] && !$userAS->isRoleForExternalIdAllowed((int)$fields['externalId'], Entities::CUSTOMER)) {
+        if ($currentUser === null) {
+            /** @var AbstractUser|null $currentUser */
+            $currentUser = $this->container->get('logged.in.user');
+        }
+
+        // Linking to an existing WP user is admin/manager only. A provider-cabinet
+        // token can add customers, but must not attach them to someone else's account.
+        if (
+            !empty($fields['externalId']) &&
+            (int)$fields['externalId'] !== 0 &&
+            !$userAS->isAdminOrManager($currentUser)
+        ) {
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Could not create user.');
+
+            return $result;
+        }
+
+        if (!empty($fields['externalId']) && $userAS->isWpUserLinkedToAnotherUser((int)$fields['externalId'])) {
+            $result->setResult(CommandResult::RESULT_CONFLICT);
+            $result->setMessage('This WordPress user is already linked to another Amelia user.');
+            $result->setData([]);
+
+            return $result;
+        }
+
+        if (!empty($fields['externalId']) && !$userAS->isRoleForExternalIdAllowed((int)$fields['externalId'], Entities::CUSTOMER)) {
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage('Could not create user.');
 
@@ -87,7 +115,21 @@ class CustomerApplicationService extends UserApplicationService
         if ($oldUser = $userRepository->getByEmail($user->getEmail()->getValue())) {
             $result->setResult(CommandResult::RESULT_CONFLICT);
             $result->setMessage('Email already exist.');
-            $result->setData('This email is already in use.');
+            $result->setData(['emailError' => true]);
+
+            return $result;
+        }
+
+        if (
+            $userAS->isWpUserMatchLinkedToAnotherUser(
+                isset($fields['externalId']) ? $fields['externalId'] : null,
+                $user->getEmail()->getValue(),
+                $currentUser
+            )
+        ) {
+            $result->setResult(CommandResult::RESULT_CONFLICT);
+            $result->setMessage('This WordPress user is already linked to another Amelia user.');
+            $result->setData([]);
 
             return $result;
         }
@@ -105,12 +147,14 @@ class CustomerApplicationService extends UserApplicationService
         if ($userId = $userRepository->add($user)) {
             $user->setId(new Id($userId));
 
-            if ($fields['externalId'] === 0) {
-                /** @var UserApplicationService $userAS */
-                $userAS = $this->container->get('application.user.service');
-
-                $userAS->setWpUserIdForNewUser($userId, $user, Entities::CUSTOMER);
-            }
+            $userAS->createWpUserFromRequestIfAllowed(
+                isset($fields['externalId']) ? $fields['externalId'] : null,
+                $userId,
+                $user,
+                Entities::CUSTOMER,
+                null,
+                $currentUser
+            );
 
             $result->setResult(CommandResult::RESULT_SUCCESS);
             $result->setMessage('Successfully added new user.');
@@ -159,14 +203,20 @@ class CustomerApplicationService extends UserApplicationService
      * @param CommandResult $result
      * @param bool          $validateUserName
      * @param bool          $updateExisting
+     * @param string        $requestType
      *
-     * @return Customer
+     * @return AbstractUser
      *
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
      */
-    public function getNewOrExistingCustomer($userData, $result, $validateUserName, $updateExisting = true)
-    {
+    public function getNewOrExistingCustomer(
+        $userData,
+        $result,
+        $validateUserName,
+        $updateExisting = true,
+        string $requestType = Entities::APPOINTMENT
+    ): AbstractUser {
         /** @var AbstractUser $loggedInUser */
         $loggedInUser = $this->container->get('logged.in.user');
 
@@ -229,37 +279,72 @@ class CustomerApplicationService extends UserApplicationService
                 $result->setData($userWithSameMail ? ['emailError' => true] : ['phoneError' => true]);
             } else {
                 if ($updateExisting) {
-                    if (empty($userWithSameValue->getEmail()->getValue()) && !empty($user->getEmail())) {
-                        $userRepository->updateFieldById(
-                            $userWithSameValue->getId()->getValue(),
-                            $user->getEmail()->getValue(),
-                            'email'
+                    /** @var Id|null $matchedCustomerId */
+                    $matchedCustomerId = $userWithSameValue->getId();
+                    $canUpdateExistingProfile = false;
+
+                    if ($matchedCustomerId && $matchedCustomerId->getValue()) {
+                        /** @var BookingApplicationService $bookingAS */
+                        $bookingAS = $this->container->get('application.booking.booking.service');
+                        $canUpdateExistingProfile = $bookingAS->canUseExistingCustomerData(
+                            $matchedCustomerId->getValue(),
+                            $requestType
                         );
-                        $userWithSameValue->setEmail($user->getEmail());
                     }
 
-                    if (
-                        empty($userWithSameValue->getPhone() ? $userWithSameValue->getPhone()->getValue() : null) &&
-                        !empty($user->getPhone() ? $user->getPhone()->getValue() : null)
-                    ) {
-                        $userRepository->updateFieldById(
-                            $userWithSameValue->getId()->getValue(),
-                            $user->getPhone()->getValue(),
-                            'phone'
-                        );
-                        $userWithSameValue->setPhone(new Phone($user->getPhone()->getValue()));
+                    if ($canUpdateExistingProfile) {
+                        /** @var Email|null $customerEmail */
+                        $customerEmail = $userWithSameValue->getEmail();
+                        /** @var Email|null $requestEmail */
+                        $requestEmail = $user->getEmail();
+
+                        $existingEmail = $customerEmail
+                            ? trim((string)$customerEmail->getValue())
+                            : '';
+                        $incomingEmail = $requestEmail
+                            ? trim((string)$requestEmail->getValue())
+                            : '';
 
                         if (
-                            empty($userWithSameValue->getCountryPhoneIso() ? $userWithSameValue->getCountryPhoneIso()->getValue() : null) &&
-                            !empty($user->getCountryPhoneIso() ? $user->getCountryPhoneIso()->getValue() : null)
+                            $existingEmail === '' &&
+                            $incomingEmail !== '' &&
+                            isset($bookingAS) &&
+                            $bookingAS->canBackfillExistingCustomerEmail(
+                                $matchedCustomerId ? $matchedCustomerId->getValue() : null,
+                                $requestType
+                            )
                         ) {
                             $userRepository->updateFieldById(
                                 $userWithSameValue->getId()->getValue(),
-                                $user->getCountryPhoneIso()->getValue(),
-                                'countryPhoneIso'
+                                $incomingEmail,
+                                'email'
                             );
+                            $userWithSameValue->setEmail(new Email($incomingEmail));
+                        }
 
-                            $userWithSameValue->setCountryPhoneIso(new Name($user->getCountryPhoneIso()->getValue()));
+                        if (
+                            empty($userWithSameValue->getPhone() ? $userWithSameValue->getPhone()->getValue() : null) &&
+                            !empty($user->getPhone() ? $user->getPhone()->getValue() : null)
+                        ) {
+                            $userRepository->updateFieldById(
+                                $userWithSameValue->getId()->getValue(),
+                                $user->getPhone()->getValue(),
+                                'phone'
+                            );
+                            $userWithSameValue->setPhone(new Phone($user->getPhone()->getValue()));
+
+                            if (
+                                empty($userWithSameValue->getCountryPhoneIso() ? $userWithSameValue->getCountryPhoneIso()->getValue() : null) &&
+                                !empty($user->getCountryPhoneIso() ? $user->getCountryPhoneIso()->getValue() : null)
+                            ) {
+                                $userRepository->updateFieldById(
+                                    $userWithSameValue->getId()->getValue(),
+                                    $user->getCountryPhoneIso()->getValue(),
+                                    'countryPhoneIso'
+                                );
+
+                                $userWithSameValue->setCountryPhoneIso(new Name($user->getCountryPhoneIso()->getValue()));
+                            }
                         }
                     }
                 }
@@ -357,7 +442,7 @@ class CustomerApplicationService extends UserApplicationService
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
      */
-    public function delete($customer)
+    public function delete($customer): bool
     {
         /** @var AppointmentRepository $appointmentRepository */
         $appointmentRepository = $this->container->get('domain.booking.appointment.repository');
@@ -368,11 +453,11 @@ class CustomerApplicationService extends UserApplicationService
         /** @var CustomerBookingRepository $bookingRepository */
         $bookingRepository = $this->container->get('domain.booking.customerBooking.repository');
 
-        /** @var CustomerBookingExtraRepository $customerBookingExtraRepository */
-        $customerBookingExtraRepository = $this->container->get('domain.booking.customerBookingExtra.repository');
-
         /** @var PaymentRepository $paymentRepository */
         $paymentRepository = $this->container->get('domain.payment.repository');
+
+        /** @var BookingApplicationService $bookingApplicationService */
+        $bookingApplicationService = $this->container->get('application.booking.booking.service');
 
         /** @var UserRepository $userRepository */
         $userRepository = $this->container->get('domain.users.repository');
@@ -404,25 +489,14 @@ class CustomerApplicationService extends UserApplicationService
         /** @var Appointment $appointment */
         foreach ($appointments->getItems() as $appointment) {
             /** @var CustomerBooking $booking */
-            foreach ($appointment->getBookings()->getItems() as $bookingId => $booking) {
+            foreach ($appointment->getBookings()->getItems() as $booking) {
                 if ($booking->getCustomer()->getId()->getValue() !== $customer->getId()->getValue()) {
                     continue;
                 }
 
-                /** @var Collection $payments */
-                $payments = $paymentRepository->getByEntityId($bookingId, 'customerBookingId');
-
-                /** @var Payment $payment */
-                foreach ($payments->getItems() as $payment) {
-                    if (!$paymentAS->delete($payment)) {
-                        return false;
-                    }
-                }
-
-                if (
-                    !$customerBookingExtraRepository->deleteByEntityId($bookingId, 'customerBookingId') ||
-                    !$bookingRepository->delete($bookingId)
-                ) {
+                // Reviews have no foreign key, and this path used to delete the booking row directly.
+                // BookingApplicationService::delete() removes the review with the payments and extras.
+                if (!$bookingApplicationService->delete($booking)) {
                     return false;
                 }
             }

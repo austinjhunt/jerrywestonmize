@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "Αριθμός κρατήσεων"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr ""
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr ""
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr ""
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Η εκδήλωση κρατήθηκε"
 
@@ -218,6 +242,9 @@ msgstr "15λ"
 msgid "1 day"
 msgstr "1 μέρα"
 
+msgid "1 hour after"
+msgstr ""
+
 msgid "1 week"
 msgstr "1 εβδομάδα"
 
@@ -235,6 +262,9 @@ msgstr "1 λεπτό"
 
 msgid "20min"
 msgstr "20λ"
+
+msgid "24 hours after"
+msgstr ""
 
 msgid "2 days"
 msgstr "2 μέρες"
@@ -301,6 +331,14 @@ msgstr "8ω"
 
 msgid "9h"
 msgstr "9ω"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -442,13 +480,15 @@ msgid "Activate"
 msgstr "Ενεργοποίηση"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Ενεργοποιήστε τώρα"
 
 msgid "Activate with Envato"
 msgstr "Ενεργοποίηση με Envato"
 
 msgid "Activate your license to unlock the features included in your plan."
 msgstr ""
+"Ενεργοποιήστε την άδεια χρήσης σας για να αποκτήσετε πρόσβαση στις "
+"λειτουργίες που περιλαμβάνονται στο πακέτο σας."
 
 msgid "Activated with Envato"
 msgstr "Ενεργοποιήθηκε με Envato"
@@ -568,6 +608,9 @@ msgstr "Προσθήκη ημέρας/ημερών"
 msgid "Add day off"
 msgstr "Προσθήκη ημέρας αργίας"
 
+msgid "Add device"
+msgstr ""
+
 msgid "Add duration"
 msgstr "Προσθήκη διάρκειας"
 
@@ -622,6 +665,11 @@ msgstr "Προσθήκη υπηρεσιών"
 msgid "Add special day"
 msgstr "Προσθήκη ειδικής ημέρας"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Προσθήκη στο ημερολόγιο"
 
@@ -657,6 +705,12 @@ msgid ""
 msgstr ""
 "Μετά την ενεργοποίηση του λογαριασμού, οι συνδρομητές θα δημιουργηθούν ως "
 "πελάτες στην Amelia. "
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
 
 msgid "After with space"
 msgstr "Μετά, με κενό"
@@ -867,7 +921,7 @@ msgid "Already have an account?"
 msgstr "Έχετε ήδη λογαριασμό;"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Έχετε ήδη αγοράσει το Amelia;"
 
 msgid "Also cancel and delete future events"
 msgstr "Ακύρωση και διαγραφή μελλοντικών εκδηλώσεων"
@@ -892,6 +946,11 @@ msgstr "Ρυθμίσεις προφίλ Amelia"
 
 msgid "Amelia Users Settings"
 msgstr "Ρυθμίσεις χρηστών Amelia"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Ποσό"
@@ -928,7 +987,7 @@ msgid "Apple Calendar setup"
 msgstr "Ρύθμιση Ημερολογίου Apple"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Συμβάντα ημερολογίου Apple"
 
 msgid "Application (client) ID"
 msgstr "Αναγνωριστικό εφαρμογής (πελάτη)"
@@ -1003,6 +1062,9 @@ msgstr "Δεν είναι δυνατή η αναπρογραμματισμός �
 msgid "Appointment canceled"
 msgstr "Το ραντεβού ακυρώθηκε"
 
+msgid "Appointment completed"
+msgstr ""
+
 msgid "Appointment date"
 msgstr "Ημερομηνία ραντεβού"
 
@@ -1075,6 +1137,9 @@ msgstr "Σημειώσεις ραντεβού"
 msgid "Appointment price"
 msgstr "Τιμή ραντεβού"
 
+msgid "Appointment reminder"
+msgstr ""
+
 msgid "Appointment repeats"
 msgstr "Επαναλήψεις ραντεβού"
 
@@ -1087,6 +1152,9 @@ msgstr "Ώρα έναρξης ραντεβού"
 msgid "Appointment status"
 msgstr "Η κατάσταση του ραντεβού άλλαξε σε "
 
+msgid "Appointment status changed"
+msgstr ""
+
 msgid "Appointment status has been changed to "
 msgstr "Η κατάσταση του ραντεβού άλλαξε σε "
 
@@ -1095,6 +1163,9 @@ msgstr "Η κατάσταση του ραντεβού έχει ενημερωθ�
 
 msgid "Appointment title"
 msgstr "Τίτλος ραντεβού"
+
+msgid "Appointment updated"
+msgstr ""
 
 msgid "Appointments"
 msgstr "Ραντεβού"
@@ -1105,11 +1176,17 @@ msgstr "Σημειώσεις ραντεβού"
 msgid "Appointments from the first package expire on:"
 msgstr "Σημειώσεις ραντεβού"
 
+msgid "Appointments have been created."
+msgstr ""
+
 msgid "Appointments in this package"
 msgstr "Σημειώσεις ραντεβού"
 
 msgid "Appointments in this service"
 msgstr "Υπάρχει διαθεσιμότητα ραντεβού για αυτή την υπηρεσία"
+
+msgid "Appointments only"
+msgstr ""
 
 msgid "Appointments to book"
 msgstr "Ραντεβού για κράτηση"
@@ -1122,6 +1199,9 @@ msgstr "Εγκρίνετε τον σύνδεσμο ραντεβού"
 
 msgid "Approved"
 msgstr "Εγκρίθηκε"
+
+msgid "Approved reviews"
+msgstr ""
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Είστε σίγουροι; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
@@ -1139,6 +1219,8 @@ msgstr "Είστε σίγουροι ότι θέλετε να ακυρώσετε 
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Θέλετε σίγουρα να ακυρώσετε αυτή την κράτηση; Αυτή η ενέργεια δεν μπορεί να "
+"αναιρεθεί."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Είστε σίγουροι ότι θέλετε να ακυρώσετε αυτό το συμβάν;"
@@ -1177,6 +1259,11 @@ msgstr "Σίγουρα θέλετε να διαγράψετε αυτό το κο
 msgid "Are you sure you want to delete this customer?"
 msgstr "Σίγουρα θέλετε να διαγράψετε αυτόν τον πελάτη;"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Σίγουρα θέλετε να διαγράψετε αυτό τον εργαζόμενο;"
 
@@ -1200,6 +1287,10 @@ msgstr "Είστε σίγουροι ότι θέλετε να διαγράψετ�
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Σίγουρα θέλετε να διαγράψετε αυτή την υπηρεσία;"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Σίγουρα θέλετε να διαγράψετε αυτή την υπηρεσία;"
@@ -1369,6 +1460,9 @@ msgstr "Αυτόματη έγκριση κράτησης μετά την πλη�
 msgid "Auto-fill your details using:"
 msgstr "Συμπληρώστε αυτόματα τα στοιχεία σας χρησιμοποιώντας:"
 
+msgid "Auto-send rating link"
+msgstr ""
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1410,6 +1504,9 @@ msgstr "Αυτόματη δημιουργία σελίδας Εκδήλωσης 
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Αυτόματη δημιουργία {pluginName} χρήστη Πελάτη"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
@@ -1417,6 +1514,12 @@ msgstr ""
 "Δημιουργήστε αυτόματα τιμολόγια για κάθε κράτηση, καθιστώντας τις πληρωμές "
 "ευκολότερες, πιο διαφανείς και πλήρως απλοποιημένες τόσο για εσάς όσο και "
 "για τους πελάτες σας."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1451,6 +1554,12 @@ msgstr "Διαθέσιμο με άδεια Elite"
 
 msgid "Available in package"
 msgstr "Διαθέσιμο σε πακέτο"
+
+msgid "Average rating"
+msgstr ""
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1683,6 +1792,12 @@ msgstr "Κλείσιμο κρατήσεων φθίνουσα"
 
 msgid "Booking Confirmed"
 msgstr "Η κράτηση επιβεβαιώθηκε"
+
+msgid "Booking Date Asc"
+msgstr ""
+
+msgid "Booking Date Desc"
+msgstr ""
 
 msgid "Booking Details"
 msgstr "Λεπτομέρειες κράτησης"
@@ -1978,6 +2093,9 @@ msgstr "Ακύρωση παρακολούθησης"
 msgid "Cancel package"
 msgstr "Ακύρωση πακέτου"
 
+msgid "Cancel terminal payment"
+msgstr ""
+
 msgid "Canceled"
 msgstr "Ακυρώθηκε"
 
@@ -2113,12 +2231,24 @@ msgstr "Αλλαγή κατάστασης ομάδας"
 msgid "Change password"
 msgstr "Αλλαγή κωδικού πρόσβασης"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr ""
+
 msgid "Charge type"
 msgstr "Τύπος χρέωσης"
+
+msgid "Charge {amount}"
+msgstr ""
 
 msgid "Check customer's name for existing email/phone when booking"
 msgstr ""
 "Ελέγξτε το όνομα του πελάτη για υπάρχον email/τηλέφωνο κατά την κράτηση"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2266,6 +2396,9 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Επιλέξτε ομαδική υπηρεσία"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2283,8 +2416,13 @@ msgid "Choose whether you want to manage services, events, or both."
 msgstr ""
 "Επιλέξτε αν θέλετε να διαχειρίζεστε υπηρεσίες, εκδηλώσεις ή και τα δύο."
 
+msgid "Choose which Square POS terminal to process this {amount} payment."
+msgstr ""
+
 msgid "Choose which tab users see first when they log in"
 msgstr ""
+"Επιλέξτε ποια καρτέλα θα εμφανίζεται αρχικά στους χρήστες μετά τη σύνδεσή "
+"τους στον λογαριασμό τους."
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Επιλογή διάταξης του πρώτου βήματος στη φόρμα βήμα προς βήμα"
@@ -2378,6 +2516,14 @@ msgstr ""
 "Συλλέξτε επιπλέον πληροφορίες από τους πελάτες σας πριν ολοκληρώσουν την "
 "κράτηση."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+
 msgid "Collect the information your business truly needs"
 msgstr ""
 "Συγκεντρώστε τις πληροφορίες που χρειάζεται πραγματικά η επιχείρησή σας"
@@ -2390,6 +2536,9 @@ msgstr "Χρώματα"
 
 msgid "Colors & Fonts"
 msgstr "Χρώματα & γραμματοσειρές"
+
+msgid "Coming soon"
+msgstr ""
 
 msgid "Comma-dot"
 msgstr "Κόμμα-τελεία"
@@ -2485,7 +2634,7 @@ msgid "Confirm"
 msgstr "Επιβεβαίωση"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Επιβεβαίωση ακύρωσης"
 
 msgid "Confirm My Appointment"
 msgstr "Επιβεβαίωσε το ραντεβού μου"
@@ -3013,6 +3162,11 @@ msgstr "Ο πελάτης έχει ενημερωθεί."
 
 msgid "Customer information"
 msgstr "Πληροφορίες πελατών"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
 
 msgid "Customer last name"
 msgstr "Επώνυμο πελάτη"
@@ -3977,6 +4131,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3987,6 +4151,17 @@ msgstr ""
 "<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Σας ευχαριστούμε που επιλέξατε την εταιρεία μας,"
 "<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4171,7 +4346,7 @@ msgid "Default back end page"
 msgstr "Προεπιλεγμένη σελίδα back end"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Προεπιλεγμένη αρχική καρτέλα"
 
 msgid "Default language"
 msgstr "Προεπιλεγμένη γλώσσα"
@@ -4252,6 +4427,12 @@ msgstr ""
 "χρησιμοποιήθηκε μια υποστηριζόμενη γλώσσα, θα επιλεγεί αυτόματα. "
 "Διαφορετικά, μπορείτε να την ορίσετε χειροκίνητα."
 
+msgid "Delay amount"
+msgstr ""
+
+msgid "Delay unit"
+msgstr ""
+
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -4308,6 +4489,9 @@ msgstr "Διαγραφή προφίλ"
 
 msgid "Delete resource"
 msgstr "Διαγραφή πόρου"
+
+msgid "Delete review"
+msgstr ""
 
 msgid "Delete service"
 msgstr "Διαγραφή υπηρεσίας"
@@ -4366,11 +4550,25 @@ msgstr "Περιγραφή"
 msgid "Description:"
 msgstr "Περιγραφή:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
 msgid "Details changed"
 msgstr "Λεπτομέρειες που άλλαξαν"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+
+msgid "Device code generated successfully"
+msgstr ""
+
+msgid "Device deleted successfully"
+msgstr ""
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Δεν λάβατε το email; Ελέγξτε το φίλτρο spam ή"
@@ -4422,6 +4620,9 @@ msgstr "Έκπτωση φθίνουσα"
 msgid "Discount (%)"
 msgstr "Έκπτωση (%)"
 
+msgid "Discount code"
+msgstr ""
+
 msgid "Discount type"
 msgstr "Τύπος έκπτωσης"
 
@@ -4443,6 +4644,9 @@ msgid ""
 msgstr ""
 "Εμφάνιση φορμών κράτησης και πλαισίων του {pluginName} στα προφίλ μελών του "
 "BuddyBoss."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Μην κλείσετε την εισαγωγή μέχρι να ολοκληρωθεί."
@@ -4627,6 +4831,11 @@ msgstr "Κάθε:"
 msgid "Each spot counts as one attendee."
 msgstr "Κάθε θέση μετράει ως ένας συμμετέχων."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+
 msgid "Easily export your customer data in one click"
 msgstr "Εξάγετε εύκολα τα δεδομένα των πελατών σας με ένα κλικ"
 
@@ -4688,6 +4897,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Ενημέρωση ραντεβού/εκδηλώσεων όταν αλλάζει η ημερομηνία ή η ώρα των "
+"συνδεδεμένων συμβάντων στο Ημερολόγιο Google ή όταν αυτά διαγράφονται"
 
 msgid "Edit block time"
 msgstr "Επεξεργασία μπλοκαρισμένου χρόνου"
@@ -4721,6 +4932,9 @@ msgstr "Επεξεργασία σελίδας εκδήλωσης"
 
 msgid "Edit location"
 msgstr "Επεξεργασία τοποθεσίας"
+
+msgid "Edit notification template"
+msgstr ""
 
 msgid "Edit package"
 msgstr "Επεξεργασία πακέτου"
@@ -4765,6 +4979,9 @@ msgstr ""
 "Ρυθμίστε και διαχειριστείτε εύκολα εκδηλώσεις που επαναλαμβάνονται σύμφωνα "
 "με το προτιμώμενο πρόγραμμά σας, προσφέροντας ευελιξία, συνέπεια και ομαλή "
 "εμπειρία τόσο για την επιχείρησή σας όσο και για τους πελάτες σας."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4820,6 +5037,14 @@ msgstr "Προφίλ υπαλλήλου"
 
 msgid "Employee Selection"
 msgstr "Email εργαζόμενου"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr ""
 
 msgid "Employee badges"
 msgstr "Εντοπισμός υπαλλήλων"
@@ -4936,6 +5161,9 @@ msgstr "Ρύθμιση υπαλλήλου"
 msgid "Employees"
 msgstr "Εργαζόμενοι"
 
+msgid "Employees only"
+msgstr ""
+
 msgid "Empower your team with seamless integrations"
 msgstr "Ενδυναμώστε την ομάδα σας με απρόσκοπτες ενσωματώσεις"
 
@@ -4974,6 +5202,11 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Ενεργοποίηση χρήσης δεδομένων"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+
 msgid "Enable guest booking"
 msgstr "Ενεργοποίηση κράτησης επισκεπτών"
 
@@ -4992,6 +5225,11 @@ msgstr "Εισαγωγή εκκρεμών ραντεβού"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Ενεργοποίηση χρήσης πόρων για ομαδική κράτηση"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5643,6 +5881,9 @@ msgstr "Οι ετικέτες εκδηλώσεων αποθηκεύτηκαν."
 msgid "Event tags setup"
 msgstr "Ρύθμιση ετικετών εκδηλώσεων"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Εκδοχή εισιτηρίων για εκδηλώσεις"
 
@@ -5693,6 +5934,9 @@ msgstr "Λίστα εκδηλώσεων"
 
 msgid "Events list view"
 msgstr "Προβολή λίστας εκδηλώσεων"
+
+msgid "Events only"
+msgstr ""
 
 msgid "Events pagination"
 msgstr "Σελιδοποίηση Εκδηλώσεων"
@@ -6131,6 +6375,18 @@ msgid "Generate"
 msgstr "Γενικά"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+
+msgid "Generate code"
+msgstr ""
+
+msgid "Generate device code"
+msgstr ""
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6139,6 +6395,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Δημιουργία συνδέσμων πληρωμής"
+
+msgid "Generated Device Codes"
+msgstr ""
 
 msgid "Get in Touch"
 msgstr "Επικοινωνήστε μαζί μας"
@@ -6174,6 +6433,9 @@ msgstr "Μετάβαση στις ειδοποιήσεις"
 
 msgid "Go to Step-by-step form"
 msgstr "Μεταβείτε στη φόρμα βήμα προς βήμα"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -6220,7 +6482,7 @@ msgid "Google Meet setup"
 msgstr "Ρύθμιση Google Meet"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Συμβάντα του Ημερολογίου Google"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Μυστικό κλειδί Google reCAPTCHA v2"
@@ -6257,6 +6519,9 @@ msgstr "Η υπηρεσία έχει αποθηκευτεί"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Αναπτύξτε την ομάδα σας με απεριόριστη διαχείριση υπαλλήλων"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Γυμναστήρια"
@@ -6664,6 +6929,27 @@ msgstr ""
 "<b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6933,6 +7219,9 @@ msgstr "Απόκρυψη τοποθεσίας"
 msgid "Hide locked features"
 msgstr "Απόκρυψη κλειδωμένων λειτουργιών"
 
+msgid "Hide logo"
+msgstr ""
+
 msgid "Hide package"
 msgstr "Απόκρυψη πακέτου"
 
@@ -6944,6 +7233,11 @@ msgstr "Απόκρυψη υπηρεσίας"
 
 msgid "Hide tax"
 msgstr "Απόκρυψη φόρου"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
 
 msgid "Hide tips & suggestions"
 msgstr "Απόκρυψη συμβουλών και προτάσεων"
@@ -6957,6 +7251,9 @@ msgstr "Κείμενο υψηλότερης τιμής"
 msgid "Highest price"
 msgstr "Κόστος υπηρεσίας"
 
+msgid "Highest rating"
+msgstr ""
+
 msgid "Host link"
 msgstr "Σύνδεσμος φιλοξενίας"
 
@@ -6968,6 +7265,9 @@ msgstr "Ώρα"
 
 msgid "Hours"
 msgstr "Ωράριο λειτουργίας & Αργίες"
+
+msgid "How device pairing works"
+msgstr ""
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Για πόσους συμμετέχοντες θέλετε να κάνετε κράτηση για την εκδήλωση;"
@@ -6981,8 +7281,14 @@ msgstr "Πώς να"
 msgid "How to get your"
 msgstr "Πώς να αποκτήσετε το"
 
+msgid "How was your appointment?"
+msgstr ""
+
 msgid "How will you use {pluginName}?"
 msgstr "Πώς θα χρησιμοποιήσετε το {pluginName};"
+
+msgid "How would you rate your experience?"
+msgstr ""
 
 msgid "ID"
 msgstr "Live Client ID"
@@ -7170,7 +7476,7 @@ msgid "Import"
 msgstr "Εισαγωγή"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "Εισαγωγή/Εξαγωγή"
 
 msgid "Import Failed"
 msgstr "Η εισαγωγή απέτυχε"
@@ -7203,7 +7509,7 @@ msgid "Import failed. Review the details below."
 msgstr "Η εισαγωγή απέτυχε. Ελέγξτε τις λεπτομέρειες παρακάτω."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Εισαγάγετε ή εξαγάγετε τα δεδομένα σας στο Amelia."
 
 msgid "Import progress"
 msgstr "Πρόοδος εισαγωγής"
@@ -7606,6 +7912,9 @@ msgstr "Μη έγκυρο δημοσιεύσιμο κλειδί του Stripe."
 
 msgid "Invalid Stripe secret key."
 msgstr "Μη έγκυρο μυστικό κλειδί Stripe."
+
+msgid "Invalid written review."
+msgstr ""
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Αόρατο σήμα reCAPTCHA"
@@ -8071,6 +8380,9 @@ msgstr "Κείμενο χαμηλότερης τιμής"
 msgid "Lowest price"
 msgstr "Τιμή ραντεβού"
 
+msgid "Lowest rating"
+msgstr ""
+
 msgid "Mail service"
 msgstr "Υπηρεσία αλληλογραφίας"
 
@@ -8323,14 +8635,25 @@ msgstr "Πρακτικά"
 msgid "Missing required fields:"
 msgstr "Λείπουν τα απαιτούμενα πεδία:"
 
+msgid "Mobile App"
+msgstr ""
+
 msgid "Mobile menu"
 msgstr "Μενού για κινητά"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Σύνδεσμος πληρωμής Mollie"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Δευ"
@@ -8349,6 +8672,9 @@ msgstr "Μήνας"
 
 msgid "More Features Zero Limits"
 msgstr "Περισσότερες λειτουργίες Χωρίς όρια"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Περισσότερες επιλογές"
@@ -8430,6 +8756,10 @@ msgstr "Πρέπει να ενημερώσετε τις ημέρες αργία�
 msgid "New"
 msgstr "Νέοι"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Νέο ραντεβού"
 
@@ -8502,6 +8832,9 @@ msgstr "Νέα υπηρεσία"
 msgid "New tax"
 msgstr "Νέος φόρος"
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
 msgstr "Επόμενο"
 
@@ -8513,6 +8846,9 @@ msgstr "Υπενθύμιση επόμενης ημέρας"
 
 msgid "Next image"
 msgstr "Επόμενη εικόνα"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Όχι"
@@ -8565,6 +8901,9 @@ msgstr "Δεν υπάρχουν ακόμη ραντεβού"
 
 msgid "No attendees found"
 msgstr "Δεν βρέθηκαν συμμετέχοντες"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Δεν υπάρχουν κλεισμένα ραντεβού"
@@ -8629,6 +8968,14 @@ msgstr "Δεν βρέθηκαν πακέτα"
 msgid "No packages yet"
 msgstr "Δεν υπάρχουν ακόμη πακέτα"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+
+msgid "No ratings to display"
+msgstr ""
+
 msgid "No resources yet"
 msgstr "Δεν υπάρχουν ακόμη πόροι"
 
@@ -8643,6 +8990,12 @@ msgstr "Δεν βρέθηκαν αποτελέσματα..."
 
 msgid "No results found for"
 msgstr "Δεν βρέθηκαν αποτελέσματα για"
+
+msgid "No reviews found"
+msgstr ""
+
+msgid "No reviews yet"
+msgstr ""
 
 msgid "No services or employees available"
 msgstr "Δεν υπάρχουν διαθέσιμες υπηρεσίες ή υπάλληλοι"
@@ -8667,6 +9020,9 @@ msgstr "Δεν υπάρχουν προσεχείς εκδηλώσεις"
 
 msgid "No usage limit"
 msgstr "Χωρίς όριο χρήσης"
+
+msgid "None"
+msgstr ""
 
 msgid "Not available"
 msgstr "Δεν είναι διαθέσιμο"
@@ -8730,6 +9086,9 @@ msgstr "Η κατάσταση της ειδοποίησης δεν έχει εν
 
 msgid "Notification template"
 msgstr "Πρότυπο ειδοποίησης"
+
+msgid "Notification trigger"
+msgstr ""
 
 msgid "Notification type"
 msgstr "Τύπος ειδοποίησης"
@@ -8845,6 +9204,9 @@ msgstr ""
 "Προσφέρετε επιπλέον πωλήσεις ή πρόσθετα οφέλη στο πλαίσιο μιας υπηρεσίας "
 "χρησιμοποιώντας πρόσθετα."
 
+msgid "Oldest first"
+msgstr ""
+
 msgid "Oliver"
 msgstr ""
 
@@ -8883,6 +9245,9 @@ msgstr "Την ίδια ημέρα κάθε μήνα"
 
 msgid "Once Off"
 msgstr "Μία φορά"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -9044,6 +9409,9 @@ msgstr "Ανοίγει σε:"
 msgid "Option {number}"
 msgstr "Επιλογή {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Επιλογές"
 
@@ -9106,7 +9474,7 @@ msgstr ""
 "λογαριασμού στις ρυθμίσεις ενσωμάτωσης του Outlook."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Συμβάντα ημερολογίου Outlook"
 
 msgid "Outside of working hours"
 msgstr "Εκτός ωραρίου εργασίας"
@@ -9318,6 +9686,15 @@ msgstr "Πληρωμένη προκαταβολή"
 msgid "Paid remaining amount"
 msgstr "Υπόλοιπο πληρωμής"
 
+msgid "Paired"
+msgstr ""
+
+msgid "Pairing..."
+msgstr ""
+
+msgid "Pairing code"
+msgstr ""
+
 msgid "Panel & access permissions"
 msgstr "Πίνακας ελέγχου και δικαιώματα πρόσβασης"
 
@@ -9446,6 +9823,18 @@ msgstr "Τύπος πληρωμής:"
 msgid "Payment amount"
 msgstr "Ποσό πληρωμής"
 
+msgid "Payment canceled"
+msgstr ""
+
+msgid "Payment canceled from {pluginName}."
+msgstr ""
+
+msgid "Payment canceled on terminal."
+msgstr ""
+
+msgid "Payment completed successfully"
+msgstr ""
+
 msgid "Payment created"
 msgstr "Ημερομηνία πληρωμής"
 
@@ -9463,6 +9852,9 @@ msgstr "Ποσό πληρωμής που οφείλεται"
 
 msgid "Payment error"
 msgstr "Σφάλμα πληρωμής"
+
+msgid "Payment failed"
+msgstr ""
 
 msgid "Payment history"
 msgstr "Ιστορικό πληρωμών"
@@ -9482,14 +9874,23 @@ msgstr "Μέθοδοι πληρωμής"
 msgid "Payment protected by policy and powered by"
 msgstr "Πληρωμή προστατευόμενη από πολιτική και υποστηριζόμενη από"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Τμήμα πληρωμών"
 
 msgid "Payment status"
 msgstr "Κατάσταση πληρωμής"
 
+msgid "Payment status unknown"
+msgstr ""
+
 msgid "Payment summary"
 msgstr "Σύνοψη πληρωμών"
+
+msgid "Payment timed out"
+msgstr ""
 
 msgid "Payment type"
 msgstr "Τύπος πληρωμής"
@@ -9511,6 +9912,9 @@ msgstr "Εκκρεμείς συναντήσεις"
 
 msgid "Pending payment"
 msgstr "Εκκρεμής πληρωμή"
+
+msgid "Pending reviews"
+msgstr ""
 
 msgid "People"
 msgstr "Άτομα"
@@ -9544,6 +9948,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Ποσοστό φόρτωσης"
+
+msgid "Performed by"
+msgstr ""
 
 msgid "Period"
 msgstr "Περίοδος"
@@ -9872,8 +10279,14 @@ msgstr "Παρακαλώ εισάγετε τη χωρητικότητα της �
 msgid "Please fill in your address."
 msgstr "Παρακαλώ συμπληρώστε τη διεύθυνσή σας."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Συνδεθείτε στο Square"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Παρακαλώ αντιστοιχίστε τα αντίστοιχα δεδομένα στις στήλες:"
@@ -9939,6 +10352,9 @@ msgstr "Παρακαλώ επιλέξτε μια ώρα."
 
 msgid "Please select a type."
 msgstr "Επιλέξτε έναν τύπο."
+
+msgid "Please select a valid rating."
+msgstr ""
 
 msgid "Please select an action."
 msgstr "Παρακαλώ επιλέξτε μια ενέργεια."
@@ -10193,6 +10609,9 @@ msgstr "Επεξεργαστείτε εύκολα τις πληρωμές με �
 msgid "Processing"
 msgstr "Επεξεργασία"
 
+msgid "Processing payment on terminal..."
+msgstr ""
+
 msgid "Profile"
 msgstr "Προφίλ"
 
@@ -10244,6 +10663,9 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Η αγορά δεν αναβαθμίζει αυτόματα το εγκατεστημένο πρόσθετο στην πλήρη "
+"έκδοση. Ακολουθήστε τον οδηγό μας βήμα προς βήμα για να μεταβείτε στην πλήρη "
+"έκδοση."
 
 msgid "Purple"
 msgstr "Μωβ"
@@ -10299,6 +10721,27 @@ msgstr "Τυχαία"
 
 msgid "Rate"
 msgstr "Βαθμολογία"
+
+msgid "Rate what?"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Rating & Review Details"
+msgstr ""
+
+msgid "Rating link"
+msgstr ""
+
+msgid "Rating request has been sent."
+msgstr ""
+
+msgid "Ratings & Reviews"
+msgstr ""
+
+msgid "Ratings are currently not available."
+msgstr ""
 
 msgid "Razorpay"
 msgstr ""
@@ -10454,6 +10897,10 @@ msgstr "Το υπόλοιπο του συνολικού ποσού θα κατα
 msgid "Remind me when my SMS balance is low"
 msgstr "Να μου υπενθυμίζεις όταν το υπόλοιπο των SMS μου είναι χαμηλό"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr ""
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Αφαίρεση χρονοθυρίδων εκδηλώσεων από το Apple Calendar"
 
@@ -10465,6 +10912,9 @@ msgstr "Κατάργηση των απασχολημένων χρονοθυρί�
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Κατάργηση των απασχολημένων χρονοθυρίδων του Ημερολογίου του Outlook"
+
+msgid "Remove coupon"
+msgstr ""
 
 msgid "Reorder Packages"
 msgstr "Επαναταξινόμηση πακέτων"
@@ -10599,6 +11049,15 @@ msgstr "Παλιοί"
 
 msgid "Revenue"
 msgstr "Έσοδα"
+
+msgid "Review"
+msgstr ""
+
+msgid "Review has been deleted."
+msgstr ""
+
+msgid "Review request"
+msgstr ""
 
 msgid "Ribbon"
 msgstr "Κορδέλα"
@@ -10739,6 +11198,9 @@ msgstr "Προγραμματισμένο πριν από το συμβάν"
 msgid "Scheduled notification"
 msgstr "Προγραμματισμένη ειδοποίηση"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Πεδίο εφαρμογής"
 
@@ -10814,6 +11276,9 @@ msgstr "Αναζήτηση πακέτων"
 msgid "Search resources"
 msgstr "Αναζήτηση πόρων"
 
+msgid "Search reviews"
+msgstr ""
+
 msgid "Search services"
 msgstr "Υπηρεσίες αναζήτησης"
 
@@ -10851,7 +11316,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Επεξεργαστείτε με ασφάλεια τις πληρωμές χρησιμοποιώντας το Stripe."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Συμβουλευτείτε τον οδηγό αναβάθμισης."
 
 msgid "Segment"
 msgstr "Τμήμα"
@@ -10958,6 +11423,9 @@ msgstr ""
 msgid "Select at least one option."
 msgstr "Επιλέξτε τουλάχιστον μία επιλογή."
 
+msgid "Select at least one target for ratings."
+msgstr ""
+
 msgid "Select box"
 msgstr "Πλαίσιο επιλογής"
 
@@ -11017,6 +11485,9 @@ msgstr "Επιλέξτε συγκεκριμένη τοποθεσία για αυ
 
 msgid "Select specific services for each period."
 msgstr "Επιλέξτε συγκεκριμένες υπηρεσίες για κάθε περίοδο."
+
+msgid "Select terminal"
+msgstr ""
 
 msgid "Select the Appointment Time"
 msgstr "Επιλέξτε την ώρα του ραντεβού"
@@ -11162,6 +11633,9 @@ msgid ""
 msgstr ""
 "Στείλτε εξατομικευμένες ειδοποιήσεις μέσω email και SMS, προσαρμοσμένες στις "
 "ανάγκες της επιχείρησής σας."
+
+msgid "Send rating request"
+msgstr ""
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Στείλτε έξυπνες, εξατομικευμένες ειδοποιήσεις με τον δικό σας τρόπο"
@@ -11563,6 +12037,9 @@ msgstr "Ρυθμίσεις"
 msgid "Settings have been saved."
 msgstr "Οι ρυθμίσεις έχουν αποθηκευτεί."
 
+msgid "Share your experience..."
+msgstr ""
+
 msgid "Shared"
 msgstr "Κοινόχρηστο"
 
@@ -11653,6 +12130,9 @@ msgstr "Εμφάνιση σε {pluginName} αναδυόμενο παράθυρο
 msgid "Show less"
 msgstr "Εμφάνιση λιγότερων"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Εμφάνιση τοποθεσίας"
 
@@ -11673,6 +12153,9 @@ msgstr "Εμφάνιση επαναλαμβανόμενων συμβάντων"
 
 msgid "Show resource"
 msgstr "Εμφάνιση πόρου"
+
+msgid "Show review"
+msgstr ""
 
 msgid "Show service"
 msgstr "Εμφάνιση υπηρεσίας"
@@ -11718,6 +12201,11 @@ msgstr ""
 msgid "Showing"
 msgstr "Εμφάνιση"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+
 msgid "Sidebar"
 msgstr "Πλαϊνή στήλη"
 
@@ -11752,7 +12240,7 @@ msgid "Sign in with Outlook"
 msgstr "Σύνδεση με το Outlook"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Αποσυνδεθείτε και χρησιμοποιήστε λογαριασμό πελάτη"
 
 msgid "Sign out from Google"
 msgstr "Αποσύνδεση από το Google"
@@ -11914,6 +12402,9 @@ msgstr "Διαθεσιμότητα"
 msgid "Square"
 msgstr "Τετράγωνο"
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Ο λογαριασμός Square αποσυνδέθηκε με επιτυχία"
 
@@ -11974,6 +12465,11 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Μείνετε συνδεδεμένοι με τις ειδοποιήσεις WhatsApp"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -12077,8 +12573,19 @@ msgstr "Stripe"
 msgid "Stripe Connect"
 msgstr "Σύνδεση"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Σύνδεσμος πληρωμής Stripe"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Στούντιο"
@@ -12094,6 +12601,12 @@ msgstr "Θέμα"
 
 msgid "Subject placeholders"
 msgstr "Θέσεις κράτησης θέματος"
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
 
 msgid "Subscribe to our mailing list"
 msgstr "Εγγραφείτε στη λίστα αλληλογραφίας μας"
@@ -12166,8 +12679,18 @@ msgstr "Υποστηρίξτε {pluginName} εμφανίζοντας ένα back
 msgid "Switch Camera"
 msgstr "Αλλαγή κάμερας"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Συγχρονισμός συμβάντων του Ημερολογίου Google"
 
 msgid "Sync with"
 msgstr "Συγχρονισμός με"
@@ -12288,6 +12811,12 @@ msgstr "Επισκόπηση φόρων"
 msgid "Template name"
 msgstr "Όνομα προτύπου"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr ""
+
 msgid "Test API key"
 msgstr "Δοκιμαστικό κλειδί API"
 
@@ -12348,6 +12877,9 @@ msgstr "Ευχαριστούμε! Η κράτησή σας έχει ολοκλη
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Ευχαριστούμε! Η κράτησή σας έχει ολοκληρωθεί και περιμένει έγκριση."
 
+msgid "Thank you for your review!"
+msgstr ""
+
 msgid "The appointment can't be rescheduled."
 msgstr "Η συνάντηση δεν μπορεί να αναπρογραμματιστεί."
 
@@ -12403,6 +12935,11 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Το πακέτο έχει χρονικό περιορισμό έως"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+
 msgid "The payment will be done on-site."
 msgstr "Η πληρωμή θα γίνει επιτόπου."
 
@@ -12433,6 +12970,11 @@ msgstr ""
 
 msgid "The purchase code is invalid or it has expired"
 msgstr "Ο κωδικός αγοράς δεν είναι έγκυρος ή έχει λήξει."
+
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
 
 msgid "The refund amount will be"
 msgstr "Το ποσό της επιστροφής θα είναι"
@@ -12467,6 +13009,21 @@ msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr ""
 "Οι υπόλοιπες συναντήσεις μπορούν να κλείνονται αργότερα στον πίνακα Πελάτες."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+
+msgid "The terminal payment was canceled."
+msgstr ""
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12703,17 +13260,15 @@ msgstr ""
 "ενημερώνοντάς τον ότι οι απαντήσεις μέσω WhatsApp δεν υποστηρίζονται."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Αυτή η ειδοποίηση απαιτεί μια εργασία cron. Προσθέστε την παρακάτω γραμμή "
-"στη διαμόρφωση cron."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Αυτή η επιλογή ισχύει μόνο για τα συνοδευτικά άτομα που προστίθενται μέσω "
+"του πεδίου \"Θα φέρετε κάποιο άτομο μαζί σας;\". Αν η επιλογή είναι "
+"απενεργοποιημένη, η τιμή της υπηρεσίας χρεώνεται μία μόνο φορά για ολόκληρη "
+"την κράτηση, ανεξάρτητα από τον αριθμό των συνοδευτικών ατόμων που "
+"περιλαμβάνονται."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12742,6 +13297,14 @@ msgstr ""
 "Αυτό το πακέτο έχει {count} ραντεβού στο παρελθόν. | Αυτό το πακέτο έχει "
 "{count} ραντεβού στο παρελθόν."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12756,6 +13319,12 @@ msgstr ""
 
 msgid "This range"
 msgstr "Αυτό το εύρος"
+
+msgid "This review has already been submitted."
+msgstr ""
+
+msgid "This review link is invalid or has expired."
+msgstr ""
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr ""
@@ -12829,6 +13398,9 @@ msgstr "Επιλέξτε ώρα"
 
 msgid "Ticket ID"
 msgstr "Επιλέξτε ώρα"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Επιλέξτε ώρα"
@@ -12947,6 +13519,12 @@ msgstr "Κείμενο τίτλου"
 
 msgid "To"
 msgstr "έως"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Προς τον πελάτη"
@@ -13070,11 +13648,19 @@ msgstr "Συνολικός αριθμός ατόμων"
 msgid "Total price"
 msgstr "Συνολική τιμή"
 
+msgid "Total reviews"
+msgstr ""
+
 msgid "Total services booked"
 msgstr "Συνολικός αριθμός κρατήσεων υπηρεσιών"
 
 msgid "Total tickets"
 msgstr "Συνολικός αριθμός εισιτηρίων"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -13127,11 +13713,17 @@ msgid "Try adjusting your search to find what you are looking for."
 msgstr ""
 "Προσπαθήστε να προσαρμόσετε την αναζήτησή σας για να βρείτε αυτό που ψάχνετε."
 
+msgid "Try again"
+msgstr ""
+
 msgid "Tue"
 msgstr "Τρι"
 
 msgid "Tuesday"
 msgstr "Τρίτη"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr ""
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -13166,16 +13758,31 @@ msgstr ""
 "Δεν ήταν δυνατή η ολοκλήρωση της ενεργοποίησης του πρόσθετου. Παρακαλούμε "
 "δοκιμάστε ξανά."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr ""
 "Δεν είναι δυνατή η απενεργοποίηση του πρόσθετου. Παρακαλώ δοκιμάστε ξανά "
 "αργότερα."
+
+msgid "Unable to load this review."
+msgstr ""
+
+msgid "Unable to load this review. Please try again."
+msgstr ""
 
 msgid "Unable to retrieve payments results"
 msgstr "Δεν είναι δυνατή η ανάκτηση των αποτελεσμάτων πληρωμών"
 
 msgid "Unable to save custom fields positions"
 msgstr "Αποτυχία αποθήκευσης της θέσης των ειδικών πεδίων"
+
+msgid "Unable to send rating request."
+msgstr ""
+
+msgid "Unable to submit your review. Please try again."
+msgstr ""
 
 msgid "Unavailable Time Slots"
 msgstr "Μη διαθέσιμα χρονικά διαστήματα"
@@ -13214,6 +13821,9 @@ msgstr "Μονάδα τιμής"
 
 msgid "Unlimited"
 msgstr "Απεριόριστο"
+
+msgid "Unpaired"
+msgstr ""
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "Αποτυχημένη ανακατεύθυνση URL ακύρωσης"
@@ -13482,12 +14092,33 @@ msgstr "Θα σας ειδοποιήσουμε αν ανοίξει θέση."
 msgid "We'll notify you if a spot opens up and your booking is approved."
 msgstr "Θα σας ειδοποιήσουμε αν ανοίξει θέση και η κράτησή σας εγκριθεί."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Έχουμε ετοιμάσει ένα αρχείο .csv με τους πελάτες που δεν εισήχθησαν. Αφού "
 "διορθώσετε τα προβλήματα, μπορείτε να δοκιμάσετε ξανά."
+
+msgid "We couldn't find what you are looking for."
+msgstr ""
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13692,6 +14323,15 @@ msgstr "Ρυθμίσεις εργάσιμων ωρών & αργιών"
 msgid "Working hours"
 msgstr "Ωράριο εργασίας"
 
+msgid "Written review is required"
+msgstr ""
+
+msgid "Written review is required."
+msgstr ""
+
+msgid "Written review is too long."
+msgstr ""
+
 msgid "Wrong address?"
 msgstr "Λάθος διεύθυνση;"
 
@@ -13719,6 +14359,10 @@ msgid ""
 msgstr ""
 "Αλλάζετε ρυθμίσεις που έχουν διαμορφωθεί ξεχωριστά για τους υπαλλήλους. "
 "Θέλετε να εφαρμόσετε αυτές τις αλλαγές σε όλους τους υπαλλήλους;"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13862,6 +14506,11 @@ msgstr "Το αναγνωριστικό σας πρέπει να περιλαμ�
 msgid "Your Information"
 msgstr "Οι πληροφορίες σας"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Το όνομά σας"
 
@@ -13901,6 +14550,10 @@ msgstr ""
 "Η κράτησή σας υποβλήθηκε με επιτυχία, αλλά δεν μπόρεσε να εγκριθεί. Παρακαλώ "
 "επικοινωνήστε με τον διαχειριστή αν χρειάζεστε βοήθεια."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Δεν έχει συμπληρωθεί η ημερομηνία λήξης της κάρτας σας"
 
@@ -13930,6 +14583,11 @@ msgid "Your name"
 msgstr "Το όνομά σας"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr ""
 "Ο κωδικός πρόσβασής σας έχει αλλάξει με επιτυχία. Χρησιμοποιήστε τον νέο "
@@ -13942,6 +14600,8 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Η επεξεργασία της πληρωμής σας βρίσκεται ακόμη σε εξέλιξη. Θα λάβετε "
+"επιβεβαίωση μόλις ολοκληρωθεί η επεξεργασία."
 
 msgid "Your postal code is incomplete"
 msgstr "Δεν έχει συμπληρωθεί ο ταχυδρομικός κωδικός"
@@ -14097,6 +14757,9 @@ msgstr "Γραμματοσειρά"
 msgid "opens in new tab"
 msgstr "Ανοίγει σε νέα καρτέλα"
 
+msgid "optional"
+msgstr ""
+
 msgid "out of"
 msgstr "από"
 
@@ -14207,6 +14870,9 @@ msgstr "Εβδομάδα"
 
 msgid "weeks"
 msgstr "Εβδομάδα"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr ""
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} Κρατημένο"
@@ -14503,3 +15169,6 @@ msgstr ""
 "δημιουργίας της κράτησης, ανεξάρτητα από την ημερομηνία και την ώρα της "
 "εκδήλωσης.<br>Η «Ημερομηνία και ώρα έναρξης της εκδήλωσης» θα το ορίσει με "
 "βάση την ημερομηνία και την ώρα έναρξης της εκδήλωσης."
+
+msgid "← Book another appointment"
+msgstr ""

@@ -38,7 +38,7 @@ class __TwigTemplate_a23278e043e57c5a5a159f68109eef0e57fbdd4a848470bd2254637ae95
     {
         $macros = $this->macros;
         yield "{{#each availableSets}}
-    <div class=\"mailpoet_social_icon_set{{#ifCond ../activeSet '==' this }} mailpoet_active_icon_set{{/ifCond}}\" data-setName=\"{{ this }}\">
+    <div class=\"mailpoet_social_icon_set{{#ifCond ../activeSet \x27==\x27 this }} mailpoet_active_icon_set{{/ifCond}}\" data-setName=\"{{ this }}\">
       {{#each ../availableSocialIcons}}
         <img src=\"{{#if (lookup (lookup ../../socialIconSets ../this) this)}}{{lookup (lookup ../../socialIconSets ../this) this}}{{else}}{{../../imageMissingSrc}}{{/if}}\" />
       {{/each}}
@@ -66,6 +66,6 @@ class __TwigTemplate_a23278e043e57c5a5a159f68109eef0e57fbdd4a848470bd2254637ae95
 
     public function getSourceContext()
     {
-        return new Source("", "newsletter/templates/blocks/social/settingsStyles.hbs", "/home/circleci/mailpoet/mailpoet/views/newsletter/templates/blocks/social/settingsStyles.hbs");
+        return new Source("", "newsletter/templates/blocks/social/settingsStyles.hbs", "/home/runner/work/mailpoet/mailpoet/mailpoet/views/newsletter/templates/blocks/social/settingsStyles.hbs");
     }
 }

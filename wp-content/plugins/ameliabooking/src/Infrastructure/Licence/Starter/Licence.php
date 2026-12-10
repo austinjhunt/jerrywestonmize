@@ -59,6 +59,19 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Lite\Licence
                 Commands\Report\GetEventBookingsCommand::class                     => new Commands\Report\GetEventBookingsCommandHandler($c),
                 // Search
                 Commands\Search\GetSearchCommand::class                            => new Commands\Search\GetSearchCommandHandler($c),
+                // Square POS
+                Commands\Square\GetSquareDeviceCodesCommand::class                 => new Commands\Square\GetSquareDeviceCodesCommandHandler($c),
+                Commands\Square\CreateSquareDeviceCodeCommand::class               => new Commands\Square\CreateSquareDeviceCodeCommandHandler($c),
+                Commands\Square\SquareDevicePairedWebhookCommand::class            =>
+                    new Commands\Square\SquareDevicePairedWebhookCommandHandler($c),
+                Commands\Square\CreateSquareTerminalCheckoutCommand::class         =>
+                    new Commands\Square\CreateSquareTerminalCheckoutCommandHandler($c),
+                Commands\Square\GetSquareTerminalCheckoutCommand::class            =>
+                    new Commands\Square\GetSquareTerminalCheckoutCommandHandler($c),
+                Commands\Square\CancelSquareTerminalCheckoutCommand::class         =>
+                    new Commands\Square\CancelSquareTerminalCheckoutCommandHandler($c),
+                Commands\Square\SquareTerminalCheckoutWebhookCommand::class        =>
+                    new Commands\Square\SquareTerminalCheckoutWebhookCommandHandler($c),
                 // User/Customer
                 Commands\User\Customer\ReauthorizeCommand::class                   => new Commands\User\Customer\ReauthorizeCommandHandler($c),
                 Commands\User\Customer\UpdateCustomerStatusCommand::class          => new Commands\User\Customer\UpdateCustomerStatusCommandHandler($c),
@@ -94,6 +107,8 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Lite\Licence
         Routes\Cabinet\Cabinet::routes($app);
 
         Routes\Booking\Event\EventTag::routes($app);
+
+        Routes\Square\SquarePos::routes($app);
     }
 
     /**

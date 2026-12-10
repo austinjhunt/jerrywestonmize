@@ -51,7 +51,7 @@ class EventListener extends \AmeliaBooking\Infrastructure\Licence\Basic\EventLis
      * @throws QueryExecutionException
      * @throws ContainerException
      */
-    public static function handleAppointmentListeners(Container $container, EventInterface $event, $param = null)
+    public static function handleAppointmentListeners(Container $container, EventInterface $event, $param = null): void
     {
         parent::handleAppointmentListeners($container, $event, $param);
 

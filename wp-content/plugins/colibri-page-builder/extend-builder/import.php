@@ -5,6 +5,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\PageBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function blog_partials() {
 	return array(
 		"main/post",

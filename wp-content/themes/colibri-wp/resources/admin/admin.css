@@ -708,7 +708,9 @@
   color: #fff;
   font-size: 30px;
   position: absolute;
-  top: 9px;
+  display: block;
+  line-height: 1;
+  top: 4px;
   left: 28px;
 }
 

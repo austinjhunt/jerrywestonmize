@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__.'/editor-data/index.php';
 
 function asyncScripts() {
@@ -81,7 +85,7 @@ function registerCustomizerAssets() {
 
     if ( isDev() ) {
         wp_enqueue_script( 'h-index', devUrl( "index.js" ),
-            array( 'cp-customizer-base' ), false, true );
+            array( 'cp-customizer-base' ), $ver, true );
         wp_enqueue_style( 'h-index', devUrl( "dist/static/css/index.css" ),
             array(), $ver );
     } else {
@@ -94,9 +98,10 @@ function registerCustomizerAssets() {
     }
 
     wp_enqueue_style( 'colibri-icons-style',
-        $root . "static/colibri-icons-style.css", array(), true );
+        $root . "static/colibri-icons-style.css", array(), $ver );
     wp_enqueue_script( 'extend-builder', $root . "index.js", array( 'h-index' ),
         $ver, true );
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- remote Google Fonts URL, a ?ver= has no effect on it.
     wp_enqueue_style( 'h-fonts',
         "//fonts.googleapis.com/css?family=Material+Icons" );
 }

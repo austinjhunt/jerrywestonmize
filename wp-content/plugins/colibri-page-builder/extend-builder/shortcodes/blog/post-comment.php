@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode( 'colibri_post_comments', '\ExtendBuilder\colibri_post_comments' );
 
 function colibri_post_comments_template( $template ) {

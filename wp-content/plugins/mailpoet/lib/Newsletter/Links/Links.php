@@ -12,6 +12,7 @@ use MailPoet\Entities\NewsletterLinkEntity;
 use MailPoet\Entities\SendingQueueEntity;
 use MailPoet\InvalidStateException;
 use MailPoet\Newsletter\NewslettersRepository;
+use MailPoet\Newsletter\Renderer\EscapeHelper;
 use MailPoet\Newsletter\Renderer\PostProcess\OpenTracking;
 use MailPoet\Newsletter\Sending\Placeholders\PlaceholderCollector;
 use MailPoet\Newsletter\Sending\SendingQueuesRepository;
@@ -90,17 +91,27 @@ class Links {
       if (!$link->href) continue;
       $extractedLinks[] = [
         'type' => self::LINK_TYPE_URL,
-        'link' => $link->href,
+        'link' => self::decodeAmpersands($link->href),
       ];
     }
     return array_unique($extractedLinks, SORT_REGULAR);
+  }
+
+  /**
+   * An href is read from the HTML as it is written there, where "&" is usually "&amp;" ("&#038;" by
+   * esc_url()), while the text part has a plain "&". Links are stored and matched with plain ampersands;
+   * only ampersands are decoded, once.
+   */
+  public static function decodeAmpersands(string $url): string {
+    return strtr($url, ['&amp;' => '&', '&#038;' => '&', '&#38;' => '&']);
   }
 
   public function replace($content, $processedLinks) {
     // replace HTML anchor tags
     $DOM = DomParser::parseStr($content);
     foreach ($DOM->query('a') as $link) {
-      $linkToReplace = $link->href;
+      if (!is_string($link->href)) continue;
+      $linkToReplace = self::decodeAmpersands($link->href);
       $replacementLink = (!empty($processedLinks[$linkToReplace]['processed_link'])) ?
         $processedLinks[$linkToReplace]['processed_link'] :
         null;
@@ -276,9 +287,10 @@ class Links {
 
   /**
    * @param (callable(string): string)|null $urlMapper Applied to every restored URL before it is put back
+   * @param array<string, string>|null $urlsByHash The queue's stored link URLs by hash, if already loaded
    */
-  public function convertHashedLinksToShortcodesAndUrls($content, $queueId, $convertAll = false, ?callable $urlMapper = null) {
-    $urlsByHash = $this->getUrlsByHash($queueId);
+  public function convertHashedLinksToShortcodesAndUrls($content, $queueId, $convertAll = false, ?callable $urlMapper = null, ?array $urlsByHash = null) {
+    $urlsByHash = $urlsByHash ?? $this->getUrlsByHash($queueId);
     preg_match_all($this->getLinkRegex(), $content, $links);
     $links = array_unique(Helpers::flattenArray($links));
     foreach ($links as $link) {
@@ -292,6 +304,9 @@ class Links {
       // option is specified
       if (preg_match('/\[link:/', $storedUrl) || $convertAll) {
         $url = $urlMapper ? $urlMapper($storedUrl) : $storedUrl;
+        if (EscapeHelper::hasDisallowedScheme($url)) {
+          $url = '';
+        }
         $content = str_replace($link, $url, $content);
       }
     }
@@ -345,7 +360,7 @@ class Links {
   private function hash($extractedLinks, $savedLinks) {
     $processedLinks = array_map(function($link) {
       $link['type'] = Links::LINK_TYPE_URL;
-      $link['link'] = $link['url'];
+      $link['link'] = self::decodeAmpersands($link['url']);
       $link['processed_link'] = self::DATA_TAG_CLICK . '-' . $link['hash'];
       return $link;
     }, $savedLinks);
@@ -367,7 +382,8 @@ class Links {
 
     $savedLinks = [];
     foreach ($links as $link) {
-      $savedLinks[$link->getUrl()] = $link->toArray();
+      // keyed like extract() returns links; links saved earlier keep "&amp;"
+      $savedLinks[self::decodeAmpersands($link->getUrl())] = $link->toArray();
     }
     return $savedLinks;
   }

@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__ . '/base.php';
 require_once __DIR__ . '/wrapper.php';
 require_once __DIR__ . '/menu-1.php';

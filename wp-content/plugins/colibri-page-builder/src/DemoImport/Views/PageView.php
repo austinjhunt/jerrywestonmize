@@ -72,7 +72,7 @@ class PageView {
 			wp_enqueue_script( 'jquery-ui-dialog' );
 			wp_enqueue_style( 'wp-jquery-ui-dialog' );
             wp_enqueue_script( 'extendthemes-ocdi-main-js', PageBuilder::instance()->assetsRootURL() . '/ocdi/main.js', array( 'jquery', 'jquery-ui-dialog' ),
-                COLIBRI_PAGE_BUILDER_VERSION );
+                COLIBRI_PAGE_BUILDER_VERSION, false );
 
 
 			if ( ! isDev() ) {
@@ -84,7 +84,7 @@ class PageView {
                 ),
 					$ver, true );
 			} else {
-				wp_enqueue_script( 'colibri-regenerate-theme', devUrl( "renderer.js" ), array('shortcode') );
+				wp_enqueue_script( 'colibri-regenerate-theme', devUrl( "renderer.js" ), array('shortcode'), $ver, false );
 			}
 
             wp_localize_script( 'extendthemes-ocdi-main-js', 'extendthemes_ocdi',
@@ -122,7 +122,7 @@ class PageView {
 			?>
             <script>
                 window.ocdi_needs_instalation = true;
-                window.ocdi_current_state = "<?php echo PageBuilder::instance()->theme()->getPluginsManager()->getPluginState( 'one-click-demo-import' ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>";
+                window.ocdi_current_state = "<?php echo PageBuilder::instance()->theme() ? PageBuilder::instance()->theme()->getPluginsManager()->getPluginState( 'one-click-demo-import' ) : ''; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>";
             </script>
 			<?php
 		}

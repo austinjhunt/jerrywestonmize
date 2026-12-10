@@ -181,6 +181,7 @@ class UpdraftPlus {
 		
 		add_action('plugins_loaded', array($this, 'plugins_loaded'));
 		add_action('plugins_loaded', array($this, 'udcentral_keys_revocation_plugins_loaded'), 9);
+		add_action('updraftplus_version_changed', array($this, 'remove_saved_updraftvault_password'));
 
 		// Since the WordPress version 5.5, we are no longer forcing an auto update by hooking the auto_update_plugin filter because WordPress does something different to its auto-update interface
 		if (version_compare($this->get_wordpress_version(), '5.5', '<')) {
@@ -857,30 +858,6 @@ class UpdraftPlus {
 	public function attach_updraftcentral_host($hosts) {
 		$hosts[] = 'updraftplus';
 		return $hosts;
-	}
-	
-	/**
-	 * Get the character set for the current database connection
-	 *
-	 * @uses WPDB::determine_charset() - exists on WP 4.6+
-	 *
-	 * @param Object|Null $wpdb - WPDB object; if none passed, then use the global one
-	 *
-	 * @return String
-	 */
-	public function get_connection_charset($wpdb = null) {
-		if (null === $wpdb) {
-			global $wpdb;
-		}
-
-		$charset = (defined('DB_CHARSET') && DB_CHARSET) ? DB_CHARSET : 'utf8mb4';
-		
-		if (method_exists($wpdb, 'determine_charset')) {
-			$charset_collate = $wpdb->determine_charset($charset, '');
-			if (!empty($charset_collate['charset'])) $charset = $charset_collate['charset'];
-		}
-		
-		return $charset;
 	}
 	
 	/**
@@ -1764,6 +1741,7 @@ class UpdraftPlus {
 		global $wpdb;
 		$table_name = $wpdb->get_blog_prefix().'options';
 		$pfile = md5(time().wp_rand()).'.tmp';
+		// As at Nov 2026, mariadb-dump still processes [mysqldump] sections - https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump
 		file_put_contents($updraft_dir.'/'.$pfile, "[mysqldump]\npassword=\"".addslashes(DB_PASSWORD)."\"\n");
 
 		$result = false;
@@ -1773,20 +1751,22 @@ class UpdraftPlus {
 			
 			if ($log_it) $this->log("Testing potential mysqldump binary: $potsql");
 
+			$pre_exec = '';
+			
 			if ('win' == strtolower(substr(PHP_OS, 0, 3))) {
-				$exec = "cd ".escapeshellarg(str_replace('/', '\\', $updraft_dir))." & ";
+				$pre_exec = "cd ".escapeshellarg(str_replace('/', '\\', $updraft_dir))." & ";
 				$siteurl = "'siteurl'";
 				if (false !== strpos($potsql, ' ')) $potsql = '"'.$potsql.'"';
 			} else {
-				$exec = "cd ".escapeshellarg($updraft_dir)."; ";
+				$pre_exec = "cd ".escapeshellarg($updraft_dir)."; ";
 				$siteurl = "\\'siteurl\\'";
 				if (false !== strpos($potsql, ' ')) $potsql = "'$potsql'";
 			}
 				
 			// Allow --max_allowed_packet to be configured via constant. Experience has shown some customers with complex CMS or pagebuilder setups can have extrememly large postmeta entries.
 			$msqld_max_allowed_packet = (defined('UPDRAFTPLUS_MYSQLDUMP_MAX_ALLOWED_PACKET') && (is_int(UPDRAFTPLUS_MYSQLDUMP_MAX_ALLOWED_PACKET) || is_string(UPDRAFTPLUS_MYSQLDUMP_MAX_ALLOWED_PACKET))) ? UPDRAFTPLUS_MYSQLDUMP_MAX_ALLOWED_PACKET : '1M';
-				
-			$exec .= "$potsql --defaults-file=$pfile --max_allowed_packet=$msqld_max_allowed_packet --quote-names --add-drop-table";
+			
+			$exec = "$potsql --defaults-file=$pfile --max_allowed_packet=$msqld_max_allowed_packet --quote-names --add-drop-table";
 			
 			static $mysql_version = null;
 			if (null === $mysql_version) {
@@ -1797,7 +1777,21 @@ class UpdraftPlus {
 				$exec .= " --no-tablespaces";
 			}
 			
-			$exec .= " --skip-comments --skip-set-charset --allow-keywords --dump-date --extended-insert --where=option_name=$siteurl --user=".escapeshellarg(DB_USER)." ";
+			// No statements to SET GTID values desired
+			if (false === strpos(strtolower($mysql_version), 'mariadb')) {
+				// Suppress errors, because it might actually still be MariaDB, or something else entirely which does not have this global (e.g. older MySQL)
+				$old_suppress = $wpdb->suppress_errors(true);
+				$gtid_mode = $wpdb->get_var('SELECT @@GLOBAL.gtid_mode');
+				$wpdb->suppress_errors($old_suppress);
+				if (is_string($gtid_mode) && preg_match('/^on/i', $gtid_mode)) {
+					$exec .= ' --set-gtid-purged=OFF';
+				}
+			}
+			
+			$exec .= " --skip-comments --skip-set-charset --allow-keywords --dump-date --extended-insert --where=option_name=$siteurl ";
+			
+			// Though it shouldn't be sensitive, we choose not to log the host/user/database name
+			$log_exec = $exec;
 			
 			if (preg_match('#^(.*):(\d+)$#', DB_HOST, $matches)) {
 				// The escapeshellarg() on $matches[2] is only to avoid tripping static analysis tools
@@ -1809,6 +1803,8 @@ class UpdraftPlus {
 			}
 			
 			$exec .= DB_NAME." ".escapeshellarg($table_name);
+			
+			$exec = $pre_exec.$exec." --user=".escapeshellarg(DB_USER);
 			
 			$handle = (function_exists('popen') && function_exists('pclose')) ? popen($exec, "r") : false;
 			if ($handle) {
@@ -1829,7 +1825,7 @@ class UpdraftPlus {
 					}
 				} else {
 					if (false !== stripos($output, 'insert into')) {
-						if ($log_it) $this->log("Working binary mysqldump found: $potsql");
+						if ($log_it) $this->log("Working binary mysqldump found: $potsql, tested with $log_exec");
 						$result = $potsql;
 						break;
 					}
@@ -2623,7 +2619,7 @@ class UpdraftPlus {
 
 		$backup_files = $this->jobdata_get('backup_files');
 
-		global $updraftplus_backup;
+		global $updraftplus_backup, $wpdb;
 		// Bring in all the backup routines
 		updraft_try_include_file('backup.php', 'include_once');
 		$updraftplus_backup = new UpdraftPlus_Backup($backup_files, apply_filters('updraftplus_files_altered_since', -1, $job_type));
@@ -2715,9 +2711,13 @@ class UpdraftPlus {
 					continue;
 				}
 
+				// The dump switches WordPress's connection to UTF-8, so remember its own character set and put it back afterwards
+				if ('wp' == $whichdb) $wpdb_charset_before_dump = $wpdb->get_row('SELECT @@character_set_connection, @@collation_connection', ARRAY_N);
+
 				// Catch fatal errors through try/catch blocks around the database backup
 				try {
 					$db_backup = $updraftplus_backup->backup_db($backup_database, $whichdb, $dbinfo);
+					if ('wp' == $whichdb && is_array($wpdb_charset_before_dump)) $wpdb->set_charset($wpdb->dbh, $wpdb_charset_before_dump[0], $wpdb_charset_before_dump[1]);
 				} catch (Exception $e) {
 					$log_message = 'Exception ('.get_class($e).') occurred during files backup: '.$e->getMessage().' (Code: '.$e->getCode().', line '.$e->getLine().' in '.$e->getFile().')';
 					$this->log($log_message);
@@ -3398,7 +3398,56 @@ class UpdraftPlus {
 
 		$is_scheduled_backup = is_bool($backup_files) || is_bool($backup_database);
 
+		$is_autobackup = !empty($options['extradata']) && (!empty($options['extradata']['autobackup']) || 'autobackup' === $options['extradata']);
+
+		$enabled_storage_objects_and_ids = array();
+
+		// All scheduled backups will go through this condition (and some others may too)
+		// This section sets up default options, filters services/instances, and populates $options['remote_storage_instances']
+		if (!is_string($service) && !is_array($service)) {
+			$all_services = !empty($options['remote_storage_instances']) ? array_keys($options['remote_storage_instances']) : UpdraftPlus_Options::get_updraft_option('updraft_service');
+			if (is_string($all_services)) $all_services = (array) $all_services;
+			
+			$enabled_storage_objects_and_ids = UpdraftPlus_Storage_Methods_Interface::get_enabled_storage_objects_and_ids($all_services);
+			$legacy_storage_instances = array();
+			
+			if (!isset($options['remote_storage_instances'])) {
+			
+				$remote_storage_instances = array();
+			
+				foreach ($enabled_storage_objects_and_ids as $method_id => $method_info) {
+				
+					if ($method_info['object']->supports_feature('multi_options')) {
+						foreach ($method_info['instance_settings'] as $instance_id => $instance_settings) {
+							// We already know the instance is enabled, as we only selected those. We just want to give add-ons an opportunity to filter it.
+							
+							if (!apply_filters('updraft_boot_backup_remote_storage_instance_include', true, $instance_settings, $method_id, $instance_id, $is_scheduled_backup)) continue;
+							
+							if (!isset($remote_storage_instances[$method_id])) $remote_storage_instances[$method_id] = array();
+							
+							$remote_storage_instances[$method_id][] = $instance_id;
+						}
+					} else {
+						$legacy_storage_instances[] = $method_id;
+					}
+				
+				}
+				
+				$options['remote_storage_instances'] = $remote_storage_instances;
+			}
+			
+			$service = array_merge(array_keys($options['remote_storage_instances']), $legacy_storage_instances);
+		}
+		
+		$service = $this->just_one($service);
+		$service = $this->get_canonical_service_list($service);
+
+		if (!empty($options['extradata']) && !empty($options['extradata']['services']) && preg_match('#remotesend/(\d+)#', $options['extradata']['services'])) {
+			$service[] = 'remotesend';
+		}
+
 		$hosting_company = $this->get_hosting_info();
+		$monthly_limit_msg = __('You have reached the monthly limit for the number of backups you can create at this time.', 'updraftplus');
 		if (!empty($options['incremental']) && in_array('only_one_incremental_per_day', $this->is_hosting_backup_limit_reached())) {
 			$this->log(
 				__("You have reached the daily limit for the number of incremental backups you can create at this time.", 'updraftplus').' '.
@@ -3411,13 +3460,20 @@ class UpdraftPlus {
 			return false;
 		} elseif (empty($options['incremental']) && in_array('only_one_backup_per_month', $this->is_hosting_backup_limit_reached())) {
 			$this->log(
-				__('You have reached the monthly limit for the number of backups you can create at this time.', 'updraftplus').' '.
+				$monthly_limit_msg.' '.
 				__('Your hosting provider only allows you to take one backup per month.', 'updraftplus').' '.
 				sprintf(
 					/* translators: %s: Hosting provider name */
 					__('Please contact your hosting company (%s) if you require further support.', 'updraftplus'),
 				$hosting_company['name'])
 			);
+			return false;
+		}
+		if (empty($options['incremental']) && !$is_autobackup && in_array('monthly_backup_quota_constraint', $this->is_hosting_backup_limit_reached())) {
+			$error_msg = $monthly_limit_msg.' '.
+				/* translators: 1: Hosting provider name, 2: Maximum number of full backups allowed per month */
+				sprintf(__('For compatibility reasons, %1$s hosting limits the number of backups to %2$d per month', 'updraftplus'), esc_html($hosting_company['name']), $hosting_company['monthly_backup_quota']);
+			$this->log($error_msg);
 			return false;
 		}
 
@@ -3503,52 +3559,6 @@ class UpdraftPlus {
 		if (false == apply_filters('updraftplus_boot_backup', true, $backup_files, $backup_database, $one_shot)) {
 			$this->log("Backup aborted (via filter)");
 			return false;
-		}
-
-		$enabled_storage_objects_and_ids = array();
-
-		// All scheduled backups will go through this condition (and some others may too)
-		// This section sets up default options, filters services/instances, and populates $options['remote_storage_instances']
-		if (!is_string($service) && !is_array($service)) {
-			$all_services = !empty($options['remote_storage_instances']) ? array_keys($options['remote_storage_instances']) : UpdraftPlus_Options::get_updraft_option('updraft_service');
-			if (is_string($all_services)) $all_services = (array) $all_services;
-			
-			$enabled_storage_objects_and_ids = UpdraftPlus_Storage_Methods_Interface::get_enabled_storage_objects_and_ids($all_services);
-			$legacy_storage_instances = array();
-			
-			if (!isset($options['remote_storage_instances'])) {
-			
-				$remote_storage_instances = array();
-			
-				foreach ($enabled_storage_objects_and_ids as $method_id => $method_info) {
-				
-					if ($method_info['object']->supports_feature('multi_options')) {
-						foreach ($method_info['instance_settings'] as $instance_id => $instance_settings) {
-							// We already know the instance is enabled, as we only selected those. We just want to give add-ons an opportunity to filter it.
-							
-							if (!apply_filters('updraft_boot_backup_remote_storage_instance_include', true, $instance_settings, $method_id, $instance_id, $is_scheduled_backup)) continue;
-							
-							if (!isset($remote_storage_instances[$method_id])) $remote_storage_instances[$method_id] = array();
-							
-							$remote_storage_instances[$method_id][] = $instance_id;
-						}
-					} else {
-						$legacy_storage_instances[] = $method_id;
-					}
-				
-				}
-				
-				$options['remote_storage_instances'] = $remote_storage_instances;
-			}
-			
-			$service = array_merge(array_keys($options['remote_storage_instances']), $legacy_storage_instances);
-		}
-		
-		$service = $this->just_one($service);
-		$service = $this->get_canonical_service_list($service);
-
-		if (!empty($options['extradata']) && !empty($options['extradata']['services']) && preg_match('#remotesend/(\d+)#', $options['extradata']['services'])) {
-			$service[] = 'remotesend';
 		}
 
 		$canonised_storage_objects_and_ids = array_merge(array_flip($service), $enabled_storage_objects_and_ids);
@@ -4029,6 +4039,11 @@ class UpdraftPlus {
 			$warnings,
 		$jobdata);
 
+		$email_body = $body;
+		if (!class_exists('UpdraftPlus_Addon_Reporting')) {
+			$email_body = nl2br(make_clickable(esc_html(trim(str_replace((string) $ws_notice, '', $body))))).'<br><br>'.$updraftplus_notices->do_notice(false, 'report', true);
+		}
+
 		$this->attachments = apply_filters('updraft_report_attachments', $attachments);
 
 		$attach_size = 0;
@@ -4072,6 +4087,7 @@ class UpdraftPlus {
 					$headers = array();
 					try {
 						$headers[] = "X-UpdraftPlus-Backup-ID: ".$this->nonce;
+						if (!class_exists('UpdraftPlus_Addon_Reporting')) $headers[] = sprintf('Content-Type: text/html; charset=%s', get_bloginfo('charset'));
 						$from_email = apply_filters('updraftplus_email_from_header', $this->get_email_from_header());
 						$from_name = apply_filters('updraftplus_email_from_name_header', $this->get_email_from_name_header());
 						$use_wp_from_name_filter = '' === $from_email;
@@ -4082,7 +4098,7 @@ class UpdraftPlus {
 							add_filter('wp_mail_from_name', array($this, 'get_email_from_name_header'), 9);
 						}
 						add_action('wp_mail_failed', array($this, 'log_email_delivery_failure'));
-						wp_mail(trim($sendmail_addr), $subject, $body, $headers, is_array($this->attachments) ? $this->attachments : array());
+						wp_mail(trim($sendmail_addr), $subject, $email_body, $headers, is_array($this->attachments) ? $this->attachments : array());
 						remove_action('wp_mail_failed', array($this, 'log_email_delivery_failure'));
 						if ($use_wp_from_name_filter) remove_filter('wp_mail_from_name', array($this, 'get_email_from_name_header'), 9);
 					} catch (Exception $e) {
@@ -5247,7 +5263,7 @@ class UpdraftPlus {
 			return array($mess, $warn, $err, $info);
 		}
 
-		$is_plain = ('.gz' == substr($db_file, -3, 3)) ? false : true;
+		$is_plain = ('.gz' == strtolower(substr($db_file, -3, 3))) ? false : true;
 
 		$dbhandle = $is_plain ? fopen($db_file, 'r') : UpdraftPlus_Filesystem_Functions::gzopen_for_read($db_file, $warn, $err);
 		if (!is_resource($dbhandle)) {
@@ -5294,8 +5310,10 @@ class UpdraftPlus {
 		$db_charset_collate_scan_timeout = (defined('UPDRAFTPLUS_DB_CHARSET_COLLATE_SCAN_TIMEOUT') && is_numeric(UPDRAFTPLUS_DB_CHARSET_COLLATE_SCAN_TIMEOUT)) ? UPDRAFTPLUS_DB_CHARSET_COLLATE_SCAN_TIMEOUT : 10;
 		$charset_scan_start_time = microtime(true);
 		$db_supported_character_sets = (array) $GLOBALS['wpdb']->get_results('SHOW CHARACTER SET', OBJECT_K);
+		$db_supported_character_set_list = array_keys($db_supported_character_sets);
 		$db_supported_collations = (array) $GLOBALS['wpdb']->get_results('SHOW COLLATION', OBJECT_K);
 		$db_charsets_found = array();
+		$set_names_charsets_found = array();
 		$db_collates_found = array();
 		$db_supported_charset_related_to_unsupported_collation = false;
 		$db_supported_charsets_related_to_unsupported_collations = array();
@@ -5304,7 +5322,7 @@ class UpdraftPlus {
 			// Up to 1MB
 			$buffer = $is_plain ? rtrim(fgets($dbhandle, 1048576)) : rtrim(gzgets($dbhandle, 1048576));
 			// Comments are what we are interested in
-			if (substr($buffer, 0, 1) == '#') {
+			if ('#' === substr($buffer, 0, 1)) {
 				$processing_create = false;
 				$processing_routine = false;
 				if ('' == $old_siteurl && preg_match('/^\# Backup of: (http(.*))$/', $buffer, $matches)) {
@@ -5387,7 +5405,7 @@ class UpdraftPlus {
 					}
 				} elseif (!isset($info['created_by_version']) && preg_match('/^\# Created by UpdraftPlus version ([\d\.]+)/', $buffer, $matches)) {
 					$info['created_by_version'] = trim($matches[1]);
-				} elseif ('' == $old_wp_version && preg_match('/^\# WordPress Version: ([0-9]+(\.[0-9]+)+)(-[-a-z0-9]+,)?(.*)$/', $buffer, $matches)) {
+				} elseif ('' == $old_wp_version && preg_match('/^\# WordPress Version: ([0-9]+(\.[0-9]+)+)(-[-a-zA-Z0-9]+,)?(.*)$/', $buffer, $matches)) {
 					$old_wp_version = $matches[1];
 					if (!empty($matches[3])) $old_wp_version .= substr($matches[3], 0, strlen($matches[3])-1);
 					if (version_compare($old_wp_version, $wp_version, '>')) {
@@ -5404,7 +5422,7 @@ class UpdraftPlus {
 						$current_php_version = $cmatches[1];
 						if (version_compare($old_php_version, $current_php_version, '>')) {
 							/* translators: 1: Old PHP version, 2: PHP */
-							$warn[] = sprintf(__('The site in this backup was running on a webserver with version %1$s of %2$s.', 'updraftplus'), $old_php_version, 'PHP').' '.
+							$warn[] = sprintf(__('The site in this backup was running on a webserver with version %1$s of %2$s.', 'updraftplus'), esc_html($old_php_version), 'PHP').' '.
 									/* translators: %s: Current PHP version */
 									sprintf(__('This is significantly newer than the server which you are now restoring onto (version %s).', 'updraftplus'), PHP_VERSION).' '.
 									/* translators: %s: PHP */
@@ -5413,7 +5431,7 @@ class UpdraftPlus {
 									sprintf(__('Any support requests to do with %s should be raised with your web hosting company.', 'updraftplus'), 'PHP');
 						} elseif (version_compare($old_php_version, $current_php_version, '<')) {
 							/* translators: 1: PHP version, 2: PHP */
-							$warn[] = sprintf(__('The site in this backup was running on a webserver with version %1$s of %2$s.', 'updraftplus'), $old_php_version, 'PHP').' '.
+							$warn[] = sprintf(__('The site in this backup was running on a webserver with version %1$s of %2$s.', 'updraftplus'), esc_html($old_php_version), 'PHP').' '.
 									/* translators: %s: Current PHP version */
 									sprintf(__('This is older than the server which you are now restoring onto (version %s).', 'updraftplus'), PHP_VERSION).' '.
 									/* translators: %s: PHP */
@@ -5467,7 +5485,11 @@ class UpdraftPlus {
 				}
 
 			} elseif (preg_match('#^\s*/\*\!40\d+ SET NAMES (.*)\*\/#i', $buffer, $smatches)) {
-				$db_charsets_found[] = rtrim($smatches[1]);
+				$charset_name = rtrim($smatches[1]);
+				if (preg_match('/\A[a-zA-Z0-9_]+\z/', $charset_name)) {
+					$db_charsets_found[] = $charset_name;
+					$set_names_charsets_found[] = $charset_name;
+				}
 			} elseif (!$processing_routine && !$processing_create && preg_match("/^[^'\"]*create[^'\"]*(?:definer\s*=\s*(?:`.{1,17}`@`[^\s]+`|'.{1,17}'@'[^\s]+'))?.+?(?:function(?:\s\s*if\s\s*not\s\s*exists)?|procedure)\s*`([^\r\n]+)`/is", $buffer, $matches)) {
 				// ^\s*create\s\s*(?:or\s\s*replace\s\s*)?.*?(?:aggregate\s\s*function|function|procedure)\s\s*`(.+)`(?:\s\s*if\s\s*not\s\s*exists\s*|\s*)?\(
 				if (!preg_match('/END\s*(?:\*\/)?;;\s*$/is', $buffer) && !preg_match('/\;\s*;;\s*$/is', $buffer) && !preg_match('/\s*(?:\*\/)?;;\s*$/is', $buffer)) $processing_routine = true;
@@ -5491,29 +5513,29 @@ class UpdraftPlus {
 			} elseif ($processing_create) {
 				if (!empty($db_supported_collations)) {
 					if (preg_match('/ COLLATE=([^\s;]+)/i', $buffer, $collate_match)) {
-						$db_collates_found[] = $collate_match[1];
-						if (!isset($db_supported_collations[$collate_match[1]])) {
-							$db_supported_charset_related_to_unsupported_collation = true;
+						if (preg_match('/\A[a-zA-Z0-9_]+\z/', $collate_match[1])) {
+							$db_collates_found[] = $collate_match[1];
+							if (!isset($db_supported_collations[$collate_match[1]])) {
+								$db_supported_charset_related_to_unsupported_collation = true;
+							}
 						}
 					}
-					if (preg_match('/ COLLATE ([a-zA-Z0-9._-]+),/i', $buffer, $collate_match)) {
-						$db_collates_found[] = $collate_match[1];
-						if (!isset($db_supported_collations[$collate_match[1]])) {
-							$db_supported_charset_related_to_unsupported_collation = true;
-						}
-					}
-					if (preg_match('/ COLLATE ([a-zA-Z0-9._-]+) /i', $buffer, $collate_match)) {
-						$db_collates_found[] = $collate_match[1];
-						if (!isset($db_supported_collations[$collate_match[1]])) {
-							$db_supported_charset_related_to_unsupported_collation = true;
+					if (preg_match('/ COLLATE ([a-zA-Z0-9._-]+)[, ]/i', $buffer, $collate_match)) {
+						if (preg_match('/\A[a-zA-Z0-9_]+\z/', $collate_match[1])) {
+							$db_collates_found[] = $collate_match[1];
+							if (!isset($db_supported_collations[$collate_match[1]])) {
+								$db_supported_charset_related_to_unsupported_collation = true;
+							}
 						}
 					}
 				}
 				if (!empty($db_supported_character_sets)) {
 					if (preg_match('/\b(?:CHARSET|CHARACTER SET)\b\s*=?\s*([^\s;,]+)/i', $buffer, $charset_match)) {
-						$db_charsets_found[] = $charset_match[1];
-						if ($db_supported_charset_related_to_unsupported_collation && !in_array($charset_match[1], $db_supported_charsets_related_to_unsupported_collations)) {
-							$db_supported_charsets_related_to_unsupported_collations[] = $charset_match[1];
+						if (preg_match('/\A[a-zA-Z0-9_]+\z/', $charset_match[1])) {
+							$db_charsets_found[] = $charset_match[1];
+							if ($db_supported_charset_related_to_unsupported_collation && !in_array($charset_match[1], $db_supported_charsets_related_to_unsupported_collations)) {
+								$db_supported_charsets_related_to_unsupported_collations[] = $charset_match[1];
+							}
 						}
 					}
 				}
@@ -5536,6 +5558,23 @@ class UpdraftPlus {
 				if ((preg_match('/END\s*(?:\*\/)?;;\s*$/is', $buffer) || preg_match('/\;\s*;;\s*$/is', $buffer) || preg_match('/\s*(?:\*\/)?;;\s*$/is', $buffer)) && !preg_match('/(?:--|#).+?;;\s*$/i', $buffer)) $processing_routine = false;
 			}
 		}
+		
+		// Keep harmonised with the list in Updraft_Restorer
+		$allowed_set_name_charsets = array_intersect($db_supported_character_set_list, array('latin1', 'latin2', 'ascii', 'utf8mb4', 'utf8mb3', 'utf8', 'utf16', 'utf16le', 'utf32'));
+		
+		$set_names_found_but_not_allowed = array_diff($set_names_charsets_found, $allowed_set_name_charsets);
+		
+		if (!empty($set_names_found_but_not_allowed)) {
+			/* translators: %s: Character sets */
+			$message = sprintf(__('The database uses disallowed connection character set(s): (%s).', 'updraftplus').' '.__('If you wish to restore it, then you must set the constant UPDRAFTPLUS_ALLOW_ANY_SET_NAMES and then try again; this should only be done if the backup was created by a third-party tool which you know handles encoding correctly, to avoid corruption.', 'updraftplus'), esc_html(implode(', ', $set_names_found_but_not_allowed)));
+			
+			if (defined('UPDRAFTPLUS_ALLOW_ANY_SET_NAMES') && UPDRAFTPLUS_ALLOW_ANY_SET_NAMES) {
+				$warn[] .= __('Warning:', 'updraftplus')." $message";
+			} else {
+				$err[] .= __('Error:', 'updraftplus')." $message";
+			}
+		}
+		
 		if ($is_plain) {
 			if (!feof($dbhandle)) $db_scan_timed_out = true;
 			@fclose($dbhandle);// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged -- Silenced to suppress errors that may arise because of the function.
@@ -5558,7 +5597,7 @@ class UpdraftPlus {
 				$warn[] = sprintf(
 					/* translators: %s: Character sets */
 					_n("The database server that this WordPress site is running on doesn't support the character set (%s) which you are trying to import.", "The database server that this WordPress site is running on doesn't support the character sets (%s) which you are trying to import.", count($db_unsupported_charset_unique), 'updraftplus'),
-					implode(', ', $db_unsupported_charset_unique)
+					esc_html(implode(', ', $db_unsupported_charset_unique))
 				).' '.
 				__('You can choose another suitable character set instead and continue with the restoration at your own risk.', 'updraftplus').' <a target="_blank" href="https://teamupdraft.com/documentation/updraftplus/topics/restoration/faqs/what-are-the-implications-of-changing-a-tables-character-set/" target="_blank">'.__('Go here for more information.', 'updraftplus').'</a>';
 				$db_supported_character_sets = array_keys($db_supported_character_sets);
@@ -5598,7 +5637,7 @@ class UpdraftPlus {
 				$warn[] = sprintf(
 					/* translators: %s: Collations */
 					_n("The database server that this WordPress site is running on doesn't support the collation (%s) used in the database which you are trying to import.", "The database server that this WordPress site is running on doesn't support multiple collations (%s) used in the database which you are trying to import.", count($db_unsupported_collate_unique), 'updraftplus'),
-					implode(', ', $db_unsupported_collate_unique)
+					esc_html(implode(', ', $db_unsupported_collate_unique))
 				).' '.
 				__('You can choose another suitable collation instead and continue with the restoration (at your own risk).', 'updraftplus');
 				$similar_type_collate = '';
@@ -5705,11 +5744,11 @@ class UpdraftPlus {
 
 				if (count($missing_tables)>0) {
 					/* translators: %s: Missing WordPress tables */
-					$warn[] = sprintf(__('This database backup is missing core WordPress tables: %s', 'updraftplus'), implode(', ', $missing_tables));
+					$warn[] = sprintf(__('This database backup is missing core WordPress tables: %s', 'updraftplus'), esc_html(implode(', ', $missing_tables)));
 				}
 				if (count($skipped_tables)>0) {
 					/* translators: %s: Excluded database tables */
-					$warn[] = sprintf(__('This database backup has the following non-core WordPress database tables excluded: %s', 'updraftplus'), implode(', ', $skipped_tables));
+					$warn[] = sprintf(__('This database backup has the following non-core WordPress database tables excluded: %s', 'updraftplus'), esc_html(implode(', ', $skipped_tables)));
 				}
 			}
 		} else {
@@ -5744,14 +5783,14 @@ class UpdraftPlus {
 					/* translators: %s: UpdraftPlus version */
 					__('This backup was created on a previous UpdraftPlus version (%s) which did not correctly backup tables with composite primary keys (such as the term_relationships table, which records tags and product attributes).', 'updraftplus').' '.
 					__('Therefore it is advised that you take a fresh backup on the source site, using a later version.', 'updraftplus'),
-					$info['created_by_version']
+					esc_html($info['created_by_version'])
 				);
 			} else {
 				$warn[] = sprintf(
 					/* translators: %s: UpdraftPlus version */
 					__('This backup was created on a previous UpdraftPlus version (%s) which did not correctly backup tables with composite primary keys (such as the term_relationships table, which records tags and product attributes).', 'updraftplus').' '.
 					__('Therefore, affected tables on the current site which already exist will not be replaced by default, to avoid corrupting them (you can review this in the list of tables below).', 'updraftplus'),
-					$info['created_by_version']
+					esc_html($info['created_by_version'])
 				);
 			}
 		}
@@ -5775,7 +5814,7 @@ class UpdraftPlus {
 				if ($db_scan_timed_out) $all_other_table_title = __('The database scan was taking too long and consequently the list of all tables in the database could not be completed.', 'updraftplus').' '.__('This option will ensure all tables not found will be backed up.', 'updraftplus');
 				if ($php_max_input_vars_exceeded) $all_other_table_title = __('The amount of database tables scanned is near or over the php_max_input_vars value so some tables maybe truncated.', 'updraftplus').' '.__('This option will ensure all tables not found will be backed up.', 'updraftplus');
 				$select_restore_tables .= '<div style="margin-bottom:0.7rem;margin-top:0.7rem;"><input class="updraft_restore_tables_options" id="updraft_restore_table_udp_all_other_tables" checked="checked" type="checkbox" name="updraft_restore_tables_options[]" value="udp_all_other_tables"> ';
-				$select_restore_tables .= '<label for="updraft_restore_table_udp_all_other_tables"  title="'.$all_other_table_title.'">'.__('Include all tables not listed below', 'updraftplus').'</label></div>';
+				$select_restore_tables .= '<label for="updraft_restore_table_udp_all_other_tables"  title="'.esc_attr($all_other_table_title).'">'.__('Include all tables not listed below', 'updraftplus').'</label></div>';
 			}
 
 			foreach ($tables_found as $table) {
@@ -5787,8 +5826,8 @@ class UpdraftPlus {
 				$disabled = $is_user_table ? ' disabled="disabled"' : '';
 				$style = $is_user_table ? ' style="opacity: 0.5;"' : '';
 				
-				$select_restore_tables .= '<input class="updraft_restore_tables_options" id="updraft_restore_table_'.$table.'" '. $checked . $disabled .' type="checkbox" name="updraft_restore_tables_options[]" value="'.$table.'"> ';
-				$select_restore_tables .= '<label for="updraft_restore_table_'.$table.'"'.$style.'>'.$table.'</label><br>';
+				$select_restore_tables .= '<input class="updraft_restore_tables_options" id="updraft_restore_table_'.esc_attr($table).'" '. $checked . $disabled .' type="checkbox" name="updraft_restore_tables_options[]" value="'.esc_attr($table).'"> ';
+				$select_restore_tables .= '<label for="updraft_restore_table_'.esc_attr($table).'"'.$style.'>'.esc_html($table).'</label><br>';
 			}
 
 			$select_restore_tables .= $select_table_button;
@@ -6071,6 +6110,7 @@ class UpdraftPlus {
 			'prefixed_transients' => array(
 				'ud_forgt_%',
 				'ud_rsenddck_%',
+				'udaddons_connect_%',
 				'updraftplus_%',
 			),
 			'crons' => array(
@@ -6615,12 +6655,15 @@ class UpdraftPlus {
 
 	/**
 	 * Check whether the hosting has a number of backups restrictions that can be created at a particular time and whether that number has reached the limit or the time elapsed has passed the limit
+	 *
+	 * @return Array - a list of restriction identifiers that have been reached/exceeded (empty if none)
 	 */
 	public function is_hosting_backup_limit_reached() {
 		$res = array();
 		$last_backup = UpdraftPlus_Options::get_updraft_option('updraft_last_backup', array());
 		if (empty($last_backup)) $last_backup = array();
 		$current_time = time();
+		$hosting_info = $this->get_hosting_info();
 		if (!empty($last_backup['incremental_backup_time'])) {
 			// $next_day_from_last_backup = strtotime(gmdate('Y-m-d', (int) $last_backup['backup_time'])) + 86400;
 			$next_24hours_from_last_backup = strtotime(gmdate('Y-m-d H:i:s', (int) $last_backup['incremental_backup_time'])) + 86400;
@@ -6632,6 +6675,19 @@ class UpdraftPlus {
 			$next_thirty_days_from_last_backup = strtotime(gmdate('Y-m-d H:i:s', (int) $last_backup['nonincremental_backup_time'])) + (86400 * 30);
 			// Check whether the hosting provider permits only one backup per month and whether the time has gone 30 days past the last backup time
 			if ($this->is_restricted_hosting('only_one_backup_per_month') && $current_time < $next_thirty_days_from_last_backup) $res[] = 'only_one_backup_per_month';
+		}
+		if (empty($last_backup['backup_time'])) return $res;
+		$recent_backups = UpdraftPlus_Options::get_updraft_option('updraftplus_performed_backup_counter', array());
+		if (!is_array($recent_backups)) $recent_backups = array();
+		$is_same_month = gmdate('Y-m') === gmdate('Y-m', $last_backup['backup_time']);
+		$is_same_day = gmdate('Y-m-d') === gmdate('Y-m-d', $last_backup['backup_time']);
+		if (!empty($recent_backups['incremental'])) {
+			if ($is_same_day && ($total_backup = end($recent_backups['incremental'])) >= 1 && $this->is_restricted_hosting('daily_incremental_quota_constraint') && !empty($hosting_info['daily_incremental_quota']) && $total_backup >= $hosting_info['daily_incremental_quota']) $res[] = "daily_incremental_quota_constraint";
+			if ($is_same_month && ($total_backup = array_sum($recent_backups['incremental'])) >= 1 && $this->is_restricted_hosting('monthly_incremental_quota_constraint') && !empty($hosting_info['monthly_incremental_quota']) && $total_backup >= $hosting_info['monthly_incremental_quota']) $res[] = "monthly_incremental_quota_constraint";
+		}
+		if (!empty($recent_backups['fullbackup'])) {
+			if ($is_same_day && ($total_backup = end($recent_backups['fullbackup'])) >= 1 && $this->is_restricted_hosting('daily_backup_quota_constraint') && !empty($hosting_info['daily_backup_quota']) && $total_backup >= $hosting_info['daily_backup_quota']) $res[] = "daily_backup_quota_constraint";
+			if ($is_same_month && ($total_backup = array_sum($recent_backups['fullbackup'])) >= 1 && $this->is_restricted_hosting('monthly_backup_quota_constraint') && !empty($hosting_info['monthly_backup_quota']) && $total_backup >= $hosting_info['monthly_backup_quota']) $res[] = "monthly_backup_quota_constraint";
 		}
 		return $res;
 	}
@@ -7022,5 +7078,28 @@ class UpdraftPlus {
 		}
 
 		if ($changed) UpdraftPlus_Options::update_updraft_option('updraft_central_localkeys', array_values($updraft_central_localkeys));
+	}
+
+	/**
+	 * Called upon the WP action plugins_loaded. Remove any UpdraftVault password that older versions of the onboarding wizard saved in the UpdraftVault settings (only the token is needed).
+	 *
+	 * @return void
+	 */
+	public function remove_saved_updraftvault_password() {
+
+		$updraftvault = UpdraftPlus_Options::get_updraft_option('updraft_updraftvault');
+
+		if (!is_array($updraftvault) || empty($updraftvault['settings']) || !is_array($updraftvault['settings'])) return;
+
+		$changed = false;
+
+		foreach ($updraftvault['settings'] as $instance_id => $instance_settings) {
+			if (is_array($instance_settings) && array_key_exists('password', $instance_settings)) {
+				unset($updraftvault['settings'][$instance_id]['password']);
+				$changed = true;
+			}
+		}
+
+		if ($changed) UpdraftPlus_Options::update_updraft_option('updraft_updraftvault', $updraftvault);
 	}
 }

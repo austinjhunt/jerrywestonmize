@@ -36,12 +36,12 @@ class AppointmentFactory
      * @return Appointment
      * @throws InvalidArgumentException
      */
-    public static function create($data)
+    public static function create($data): Appointment
     {
         $appointment = new Appointment(
             new DateTimeValue(DateTimeService::getCustomDateTimeObject($data['bookingStart'])),
             new DateTimeValue(DateTimeService::getCustomDateTimeObject($data['bookingEnd'])),
-            $data['notifyParticipants'],
+            isset($data['notifyParticipants']) ? $data['notifyParticipants'] : 1,
             new Id($data['serviceId']),
             new Id($data['providerId'])
         );
@@ -126,6 +126,10 @@ class AppointmentFactory
             $appointment->setChangedStatus(new BooleanValueObject($data['isChangedStatus']));
         }
 
+        if (array_key_exists('unavailable', $data)) {
+            $appointment->setUnavailable(new BooleanValueObject($data['unavailable']));
+        }
+
         if (!empty($data['initialAppointmentDateTime']['bookingStart'])) {
             $appointment->setInitialBookingStart(
                 new DateTimeValue(
@@ -164,7 +168,7 @@ class AppointmentFactory
      * @return Collection
      * @throws InvalidArgumentException
      */
-    public static function createCollection($rows)
+    public static function createCollection($rows): Collection
     {
         $appointments = [];
 
@@ -257,7 +261,7 @@ class AppointmentFactory
                         ]
                     ] : null,
                     'duration'       => isset($row['booking_duration']) ? $row['booking_duration'] : null,
-                    'created'        => !empty($row['booking_created']) ? DateTimeService::getCustomDateTimeFromUtc($row['booking_created']) : null,
+                    'created'        => !empty($row['booking_created']) ? $row['booking_created'] : null,
                     'tax'            => isset($row['booking_tax']) ? $row['booking_tax'] : null,
                     'ivyEntryId'     => isset($row['booking_ivyEntryId']) ? $row['booking_ivyEntryId'] : null,
                 ];

@@ -12,16 +12,20 @@ use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Helper\HelperService;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
+use AmeliaBooking\Application\Services\User\UserApplicationService;
 use AmeliaBooking\Domain\Collection\Collection;
+use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Booking\Appointment\CustomerBooking;
 use AmeliaBooking\Domain\Entity\Booking\Event\CustomerBookingEventTicket;
 use AmeliaBooking\Domain\Entity\Booking\Event\Event;
 use AmeliaBooking\Domain\Entity\CustomField\CustomField;
 use AmeliaBooking\Domain\Entity\Entities;
+use AmeliaBooking\Domain\Entity\User\AbstractUser;
 use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Report\ReportServiceInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\CustomerBookingEventTicketRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\EventRepository;
 use AmeliaBooking\Infrastructure\Repository\Booking\Event\EventTicketRepository;
@@ -39,22 +43,23 @@ class GetEventAttendeesCommandHandler extends CommandHandler
      * @param GetEventAttendeesCommand $command
      *
      * @return CommandResult
-     * @throws \Slim\Exception\ContainerValueNotFoundException
      * @throws AccessDeniedException
-     * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
-     * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException
+     * @throws InvalidArgumentException
+     * @throws QueryExecutionException
      */
-    public function handle(GetEventAttendeesCommand $command)
+    public function handle(GetEventAttendeesCommand $command): CommandResult
     {
-        if (!$command->getPermissionService()->currentUserCanRead(Entities::EVENTS)) {
-            throw new AccessDeniedException('You are not allowed to read events.');
-        }
+        /** @var AbstractUser $user */
+        $user = $command->authorize();
 
         $result = new CommandResult();
 
         $this->checkMandatoryFields($command);
 
         $params = $command->getField('params');
+
+        /** @var UserApplicationService $userAS */
+        $userAS = $this->container->get('application.user.service');
 
         /** @var CustomFieldRepository $customFieldRepository */
         $customFieldRepository = $this->container->get('domain.customField.repository');
@@ -67,6 +72,28 @@ class GetEventAttendeesCommandHandler extends CommandHandler
 
         /** @var Event $event */
         $event = $eventRepository->getById((int)$params['id'], ['fetchBookingsTickets' => true]);
+
+        if (
+            $user &&
+            $user->getType() === AbstractUser::USER_ROLE_PROVIDER &&
+            !$event->isOrganizer($user) &&
+            !$event->hasProvider($user)
+        ) {
+            throw new AccessDeniedException('You are not allowed to read events.');
+        }
+
+        if ($user && $userAS->isAmeliaUser($user) && $userAS->isCustomer($user)) {
+            $customerId = $user->getId()->getValue();
+
+            foreach ($event->getBookings()->keys() as $bookingKey) {
+                /** @var CustomerBooking $booking */
+                $booking = $event->getBookings()->getItem($bookingKey);
+
+                if (!$booking->getCustomerId() || $booking->getCustomerId()->getValue() !== $customerId) {
+                    $event->getBookings()->deleteItem($bookingKey);
+                }
+            }
+        }
 
         /** @var ReportServiceInterface $reportService */
         $reportService = $this->container->get('infrastructure.report.csv.service');
@@ -106,7 +133,6 @@ class GetEventAttendeesCommandHandler extends CommandHandler
 
             /** @var CustomField $customFiled*/
             foreach ($customFieldsList->getItems() as $customFieldId => $customFiled) {
-                /** @var CustomField $item **/
                 $item = $customFieldsJson && !empty($customFieldsJson[$customFieldId]) ? $customFieldsJson[$customFieldId] : null;
                 $label = $customFiled->getLabel()->getValue();
                 if ($item) {
@@ -189,7 +215,7 @@ class GetEventAttendeesCommandHandler extends CommandHandler
 
             if (in_array('paymentMethod', $params['fields'], true)) {
                 $payments    = $booking->getPayments() && $booking->getPayments()->length() > 0 ?
-                    $booking->getPayments()->toArray() : null;
+                    $booking->getPayments()->toArray() : [];
                 $methodsUsed = array_map(
                     function ($payment) {
                         $method = $payment['gateway'];
@@ -209,9 +235,9 @@ class GetEventAttendeesCommandHandler extends CommandHandler
             }
 
             if (in_array('wcOrderId', $params['fields'], true)) {
-                /** @var array|null $payments */
+                /** @var array $payments */
                 $payments  = $booking->getPayments() && $booking->getPayments()->length() > 0 ?
-                    $booking->getPayments()->toArray() : null;
+                    $booking->getPayments()->toArray() : [];
                 $wcOrderId = implode((empty($delimiterSeparate) ? ', ' : '/'), array_column($payments, 'wcOrderId'));
                 $row[BackendStrings::get('wc_order_id_export')] .= $wcOrderId . $delimiterSeparate;
             }

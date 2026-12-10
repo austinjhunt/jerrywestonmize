@@ -305,6 +305,10 @@ class CompleteStripePaymentIntentCommandHandler extends CommandHandler
 
                 $this->runPostBookingActionsOnce($result);
 
+                if ($result->getResult() === CommandResult::RESULT_SUCCESS) {
+                    $stripeService->syncCustomerBillingDetails($paymentIntentId, $transfers);
+                }
+
                 $result->setDataInResponse(true);
 
                 return $result;
@@ -613,6 +617,10 @@ class CompleteStripePaymentIntentCommandHandler extends CommandHandler
         }
 
         $this->runPostBookingActionsOnce($result);
+
+        if ($result->getResult() === CommandResult::RESULT_SUCCESS) {
+            $stripeService->syncCustomerBillingDetails($paymentIntentId, $transfers);
+        }
 
         $result->setDataInResponse(true);
 

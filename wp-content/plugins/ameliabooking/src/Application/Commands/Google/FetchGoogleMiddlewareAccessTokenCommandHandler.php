@@ -4,6 +4,7 @@ namespace AmeliaBooking\Application\Commands\Google;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Google\GoogleCalendar;
 use AmeliaBooking\Domain\Factory\Google\GoogleCalendarFactory;
@@ -14,6 +15,8 @@ use AmeliaBooking\Infrastructure\Services\Google\AbstractGoogleCalendarService;
 use AmeliaBooking\Infrastructure\Repository\Google\GoogleCalendarRepository;
 use AmeliaBooking\Infrastructure\Repository\User\ProviderRepository;
 use AmeliaBooking\Infrastructure\Services\Google\AbstractGoogleCalendarMiddlewareService;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 use Throwable;
 
 class FetchGoogleMiddlewareAccessTokenCommandHandler extends CommandHandler
@@ -21,22 +24,44 @@ class FetchGoogleMiddlewareAccessTokenCommandHandler extends CommandHandler
     /**
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
+     * @throws AccessDeniedException
      */
     public function handle(FetchGoogleMiddlewareAccessTokenCommand $command): CommandResult
     {
         $result = new CommandResult();
 
-        $accessToken = $this->normalizeAccessToken($command->getField('params')['access_token'] ?? null);
+        /** @var MiddlewareConnectService $connectService */
+        $connectService = $this->container->get('infrastructure.middleware.connect.service');
 
-        $providerId = $command->getField('params')['providerId'] ?? null;
+        // Without a signature this is the middleware reporting denied consent or a failed exchange.
+        if ($command->getField('signature') === null) {
+            $handoff = $connectService->cancelHandoff('google', $command->getField('handoff'));
 
-        $returnUrl = $command->getField('params')['returnUrl'] ?? null;
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Google Calendar was not connected');
+            $result->setUrl($this->getLandingUrl($handoff['providerId'], $handoff['returnUrl']));
 
-        $isBackend = $command->getField('params')['isBackend'] ?? null;
+            return $result;
+        }
 
-        if (!$accessToken) {
+        $handoff = $connectService->receiveToken(
+            'google',
+            $command->getField('access_token'),
+            $command->getField('handoff'),
+            $command->getField('signature')
+        );
+
+        $accessToken = $handoff['accessToken'];
+
+        $providerId = $handoff['providerId'];
+
+        $decodedToken = json_decode($accessToken, true);
+
+        if (!is_array($decodedToken) || empty($decodedToken['access_token'])) {
             $result->setResult(CommandResult::RESULT_ERROR);
             $result->setMessage('Access token is required');
+            $result->setUrl($this->getLandingUrl($providerId, $handoff['returnUrl']));
+
             return $result;
         }
 
@@ -160,17 +185,7 @@ class FetchGoogleMiddlewareAccessTokenCommandHandler extends CommandHandler
 
             $result->setResult(CommandResult::RESULT_SUCCESS);
             $result->setMessage('Successfully fetched access token');
-
-            if ($returnUrl) {
-                $result->setUrl($returnUrl);
-            } else {
-                $result->setUrl(
-                    rtrim(AMELIA_SITE_URL, '/')
-                    . '/wp-admin/admin.php?page=wpamelia-employees#/manage/'
-                    . $providerId
-                    . '/integrations/google-calendar'
-                );
-            }
+            $result->setUrl($this->getLandingUrl($providerId, $handoff['returnUrl']));
 
             return $result;
         }
@@ -194,35 +209,31 @@ class FetchGoogleMiddlewareAccessTokenCommandHandler extends CommandHandler
         $result->setResult(CommandResult::RESULT_SUCCESS);
         $result->setMessage('Successfully fetched access token');
         $result->setData($googleAccountData);
-
-        $result->setUrl(
-            AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-features-integrations#/integrations/google/general'
-        );
+        $result->setUrl($this->getLandingUrl(null, null));
 
         return $result;
     }
 
     /**
-     * Middleware can return the token JSON as a slashed query-string value.
-     *
-     * @param string|null $accessToken
-     *
-     * @return string|null
+     * Where the admin lands after the connect flow. The return URL was validated and stored on this site
+     * when the flow started.
      */
-    private function normalizeAccessToken(?string $accessToken): ?string
+    private function getLandingUrl(?int $providerId, ?string $returnUrl): string
     {
-        if (!$accessToken) {
-            return $accessToken;
+        if ($returnUrl) {
+            return $returnUrl;
         }
 
-        $decoded = json_decode($accessToken, true);
-
-        if (!is_array($decoded)) {
-            $decoded = json_decode(stripslashes($accessToken), true);
+        if ($providerId) {
+            return PageSlugService::url(
+                'wpamelia-employees',
+                '/manage/' . $providerId . '/integrations/google-calendar'
+            );
         }
 
-        $encoded = is_array($decoded) ? json_encode($decoded) : false;
-
-        return $encoded ?: $accessToken;
+        return PageSlugService::url(
+            'wpamelia-features-integrations',
+            '/integrations/google/general'
+        );
     }
 }

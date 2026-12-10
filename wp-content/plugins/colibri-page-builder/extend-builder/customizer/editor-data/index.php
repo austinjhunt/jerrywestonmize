@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\PageBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__ . '/page-list.php';
 
 add_filter('colibri_page_builder/customizer/preview_data', function ($value) {
@@ -173,8 +177,13 @@ add_filter('extendbuilder_wp_data', function ($value) {
 add_action('plugins_loaded', function () {
     add_filter('extendbuilder_wp_data', function ($value) {
 
+        $theme = PageBuilder::instance()->theme();
+        if (!$theme) {
+            return $value;
+        }
+
         $plugin_name = 'mailchimp-for-wp';
-        $manager = PageBuilder::instance()->theme()->getPluginsManager();
+        $manager = $theme->getPluginsManager();
         $value['newsletter_plugin_data'] = [
             "status" => $manager->getPluginState($plugin_name),
             "install_url" => $manager->getInstallLink($plugin_name),

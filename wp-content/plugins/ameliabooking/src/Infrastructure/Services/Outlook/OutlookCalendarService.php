@@ -5,7 +5,6 @@ namespace AmeliaBooking\Infrastructure\Services\Outlook;
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Services\Calendar\CalendarApplicationService;
 use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicationService;
-use AmeliaBooking\Application\Services\Placeholder\PlaceholderService;
 use AmeliaBooking\Application\Services\User\ProviderApplicationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Entity\Calendar\CalendarSync;
@@ -68,6 +67,7 @@ use Microsoft\Graph\Generated\Models\SingleValueLegacyExtendedProperty;
 use Microsoft\Graph\Generated\Models\Subscription;
 use Microsoft\Graph\Generated\Models\User;
 use WP_Error;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 
 /**
  * Class OutlookCalendarService
@@ -208,7 +208,12 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
                         'type'  => 'outlook'
                         ]
                     ),
-                    admin_url($id ? 'admin.php?page=wpamelia-employees#/manage/' . $id . '/integrations/outlook-calendar' : 'admin.php?page=wpamelia-settings')
+                    $id
+                        ? PageSlugService::url(
+                            'wpamelia-employees',
+                            '/manage/' . $id . '/integrations/outlook-calendar'
+                        )
+                        : PageSlugService::url('wpamelia-settings')
                 )
             );
         }
@@ -941,8 +946,9 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
                         }
                     }
                 }
-                $eventStart = DateTimeService::getCustomDateTimeObject($event->getStart()->getDateTime());
-                $eventEnd   = DateTimeService::getCustomDateTimeObject($event->getEnd()->getDateTime());
+                // No Prefer: outlook.timezone header on this request, so Graph returns the times in UTC.
+                $eventStart = DateTimeService::getCustomDateTimeObjectFromUtc($event->getStart()->getDateTime());
+                $eventEnd   = DateTimeService::getCustomDateTimeObjectFromUtc($event->getEnd()->getDateTime());
 
                 // calendarView already bounds by startDateTime/endDateTime; overlap with the requested range only.
                 if ($eventEnd <= $startDate || $eventStart >= $endDate) {
@@ -1331,9 +1337,49 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
      */
     private function insertEvent($appointment, $provider, $period = null, $newProviders = null, $removeProviders = null): bool
     {
-        $event = $this->getEventPreview($appointment, $provider, $period);
+        $calendarData = $this->getCalendarEventData(
+            $appointment,
+            $provider,
+            $period
+        );
 
-        if (!$event) {
+        $event = $this->createEvent($appointment, $provider, $period, $calendarData);
+
+        /** @var SettingsService $settingsService */
+        $settingsService = $this->container->get('domain.settings.service');
+
+        $enabledForEntity = $settingsService
+            ->getEntitySettings($period ? $appointment->getSettings() : $appointment->getService()->getSettings())
+            ->getMicrosoftTeamsSettings()
+            ->getEnabled();
+
+        $body = new ItemBody();
+        $body->setContentType(new BodyType(BodyType::HTML));
+
+        if ($enabledForEntity) {
+            $body->setContent('');
+            $event->setAttendees([]);
+            $event->setIsOnlineMeeting(true);
+            $event->setOnlineMeetingProvider(new OnlineMeetingProviderType('teamsForBusiness'));
+        } else {
+            $body->setContent($calendarData['description']);
+        }
+
+        $event->setBody($body);
+
+        $outlookCalendarId = $provider->getOutlookCalendar() ?
+            $provider->getOutlookCalendar()->getCalendarId()->getValue() :
+            $provider->getOutlookCalendarId()->getValue();
+
+        try {
+            $event = $this->graph->createRequest(
+                'POST',
+                sprintf(
+                    '/me/calendars/%s/events',
+                    $outlookCalendarId
+                )
+            )->attachBody($event)->setReturnType(get_class($event))->execute();
+        } catch (GraphException $e) {
             return false;
         }
 
@@ -1344,52 +1390,26 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
             $event->setLocation($newLocation);
         }
 
-        $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        /** @var PlaceholderService $placeholderService */
-        $placeholderService         = $this->container->get("application.placeholder.{$type}.service");
-        $appointmentArray           = $appointment->toArray();
-        $appointmentArray['sendCF'] = true;
-
-        $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
-
         $eventId = $event->getId();
 
         $event->setAttendees($this->createGraphAttendees($this->getAttendees($appointment, $provider, $newProviders, $removeProviders)));
-
-        $eventType = $period ? 'event' : 'appointment';
-
-        if ($provider->getOutlookCalendar()) {
-            $providerDescription = $provider->getOutlookCalendar()->getDescription();
-
-            if (
-                is_array($providerDescription) &&
-                array_key_exists($eventType, $providerDescription) &&
-                $providerDescription[$eventType] !== '' &&
-                $providerDescription[$eventType] !== null
-            ) {
-                $descriptionSettings = $providerDescription;
-            } else {
-                $descriptionSettings = $this->outlookCalendarSettings['description'];
-            }
-        } else {
-            $descriptionSettings = $this->outlookCalendarSettings['description'];
-        }
 
         $body = $event->getBody();
 
         $joinUrl = $event->getOnlineMeeting() ? $event->getOnlineMeeting()->getJoinUrl() : null;
 
         $body->setContentType(new BodyType(BodyType::HTML));
-        $body->setContent($this->getDescriptionForInsert($placeholderService, $placeholderData, $period, $joinUrl, $descriptionSettings));
+        // include the joinUrl in the body content to ensure the Join button remains visible
+        $body->setContent(
+            $joinUrl
+                ? '<a href="' . $joinUrl . '">Join Meeting</a><br><br>' . $calendarData['description'] . '<br><br>'
+                : $calendarData['description']
+        );
 
         $event = apply_filters('amelia_before_outlook_calendar_event_added_filter', $event, $appointment->toArray(), $provider->toArray());
         $event->setBody($body);
 
         do_action('amelia_before_outlook_calendar_event_added', $event, $appointment->toArray(), $provider->toArray());
-
-        $outlookCalendarId = $provider->getOutlookCalendar() ?
-            $provider->getOutlookCalendar()->getCalendarId()->getValue() :
-            $provider->getOutlookCalendarId()->getValue();
 
         try {
             $event = $this->graph->createRequest(
@@ -1448,7 +1468,13 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
                 ->getMicrosoftTeamsSettings()
                 ->getEnabled();
 
-            $event = $this->createEvent($appointment, $provider, $period);
+            $calendarData = $this->getCalendarEventData(
+                $appointment,
+                $provider,
+                $period
+            );
+
+            $event = $this->createEvent($appointment, $provider, $period, $calendarData);
 
             if ($enabledForEntity) {
                 $event->setIsOnlineMeeting(true);
@@ -1461,36 +1487,7 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
 
             $event->setAttendees($this->createGraphAttendees($this->getAttendees($appointment, $provider, $newProviders, $removeProviders)));
 
-            $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-            /** @var PlaceholderService $placeholderService */
-            $placeholderService         = $this->container->get("application.placeholder.{$type}.service");
-            $appointmentArray           = $appointment->toArray();
-            $appointmentArray['sendCF'] = true;
-
-            $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
-
-            $eventType = $period ? 'event' : 'appointment';
-
-            if ($provider->getOutlookCalendar()) {
-                $providerDescription = $provider->getOutlookCalendar()->getDescription();
-
-                if (
-                    is_array($providerDescription) &&
-                    array_key_exists($eventType, $providerDescription) &&
-                    $providerDescription[$eventType] !== '' &&
-                    $providerDescription[$eventType] !== null
-                ) {
-                    $descriptionSettings = $providerDescription;
-                } else {
-                    $descriptionSettings = $this->outlookCalendarSettings['description'];
-                }
-            } else {
-                $descriptionSettings = $this->outlookCalendarSettings['description'];
-            }
-
-            $description = $this->getDescription($placeholderService, $placeholderData, $type, $descriptionSettings);
-
-            $body = $this->getBodyForInsert($eventId, $description);
+            $body = $this->getBodyForInsert($eventId, $calendarData['description']);
 
             $event->setBody($body);
 
@@ -1651,69 +1648,12 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
     }
 
     /**
-     * @throws ContainerException
-     * @throws InvalidArgumentException
-     * @throws NotFoundException
-     * @throws QueryExecutionException
-     */
-    private function getEventPreview($appointment, $provider, $period = null)
-    {
-        $event = $this->createEvent($appointment, $provider, $period);
-
-        /** @var SettingsService $settingsService */
-        $settingsService = $this->container->get('domain.settings.service');
-
-        $enabledForEntity = $settingsService
-            ->getEntitySettings($period ? $appointment->getSettings() : $appointment->getService()->getSettings())
-            ->getMicrosoftTeamsSettings()
-            ->getEnabled();
-
-        $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        /** @var PlaceholderService $placeholderService */
-        $placeholderService         = $this->container->get("application.placeholder.{$type}.service");
-        $appointmentArray           = $appointment->toArray();
-        $appointmentArray['sendCF'] = true;
-
-        $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
-
-        $body = new ItemBody();
-        $body->setContentType(new BodyType(BodyType::HTML));
-
-        if ($enabledForEntity) {
-            $body->setContent('');
-            $event->setAttendees([]);
-            $event->setIsOnlineMeeting(true);
-            $event->setOnlineMeetingProvider(new OnlineMeetingProviderType('teamsForBusiness'));
-        }
-        if (!$enabledForEntity) {
-            $body->setContent($this->getDescriptionForInsert($placeholderService, $placeholderData, $period, null));
-        }
-        $event->setBody($body);
-
-        $outlookCalendarId = $provider->getOutlookCalendar() ?
-            $provider->getOutlookCalendar()->getCalendarId()->getValue() :
-            $provider->getOutlookCalendarId()->getValue();
-
-        try {
-            $event = $this->graph->createRequest(
-                'POST',
-                sprintf(
-                    '/me/calendars/%s/events',
-                    $outlookCalendarId
-                )
-            )->attachBody($event)->setReturnType(get_class($event))->execute();
-            return $event;
-        } catch (GraphException $e) {
-            return null;
-        }
-    }
-
-    /**
      * Create and return Outlook Calendar Event Object filled with appointments data.
      *
      * @param Appointment|\AmeliaBooking\Domain\Entity\Booking\Event\Event $appointment
      * @param Provider    $provider
-     * @param EventPeriod $period
+     * @param EventPeriod|null $period
+     * @param array            $calendarData
      *
      * @return Event
      *
@@ -1721,7 +1661,7 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
      * @throws ContainerException
      * @throws Exception
      */
-    private function createEvent($appointment, $provider, $period = null): Event
+    private function createEvent($appointment, $provider, $period, array $calendarData): Event
     {
         /** @var LocationRepository $locationRepository */
         $locationRepository = $this->container->get('domain.locations.repository');
@@ -1730,8 +1670,6 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
         $customFieldService = $this->container->get('application.customField.service');
 
         $type = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        /** @var PlaceholderService $placeholderService */
-        $placeholderService = $this->container->get("application.placeholder.{$type}.service");
 
         $appointmentLocationId = $appointment->getLocationId() ? $appointment->getLocationId()->getValue() : null;
         $providerLocationId    = $provider->getLocationId() ? $provider->getLocationId()->getValue() : null;
@@ -1742,11 +1680,6 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
         $location = $locationId ? $locationRepository->getById($locationId) : null;
 
         $address = $customFieldService->getCalendarEventLocation($appointment);
-
-        $appointmentArray           = $appointment->toArray();
-        $appointmentArray['sendCF'] = true;
-
-        $placeholderData = $placeholderService->getPlaceholdersData($appointmentArray);
 
         $start = $period ?  clone $period->getPeriodStart()->getValue() : clone $appointment->getBookingStart()->getValue();
 
@@ -1768,25 +1701,6 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
             $end->modify('+' . $timeAfter . ' second');
         }
 
-        $eventType = $period ? 'event' : 'appointment';
-
-        if ($provider->getOutlookCalendar()) {
-            $providerTitle = $provider->getOutlookCalendar()->getTitle();
-
-            if (
-                is_array($providerTitle) &&
-                array_key_exists($eventType, $providerTitle) &&
-                $providerTitle[$eventType] !== '' &&
-                $providerTitle[$eventType] !== null
-            ) {
-                $titleSettings = $providerTitle;
-            } else {
-                $titleSettings = $this->outlookCalendarSettings['title'];
-            }
-        } else {
-            $titleSettings = $this->outlookCalendarSettings['title'];
-        }
-
         $timeZone = DateTimeService::getTimeZone()->getName();
 
         $startDateTime = new DateTimeTimeZone();
@@ -1801,12 +1715,7 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
         $event->setStart($startDateTime);
         $event->setEnd($endDateTime);
 
-        $event->setSubject(
-            $placeholderService->applyPlaceholders(
-                $period ? $titleSettings['event'] : $titleSettings['appointment'],
-                $placeholderData
-            )
-        );
+        $event->setSubject($calendarData['title']);
 
         if ($location || $address) {
             $outlookLocation = new Location();
@@ -1853,33 +1762,59 @@ class OutlookCalendarService extends AbstractOutlookCalendarService
         return $event;
     }
 
-    private function getDescription($placeholderService, $placeholderData, $type, $descriptionSettings = null): string
+    /**
+     * Title and description for an Outlook event.
+     * A provider template is used when it is set, otherwise the global Outlook template is used.
+     *
+     * @param mixed            $entity
+     * @param Provider         $provider
+     * @param EventPeriod|null $period
+     *
+     * @return array
+     */
+    private function getCalendarEventData($entity, $provider, $period): array
     {
-        if ($descriptionSettings === null) {
-            $descriptionSettings = $this->outlookCalendarSettings['description'];
+        $eventType = $period ? 'event' : 'appointment';
+
+        $titleSettings       = $this->outlookCalendarSettings['title'];
+        $descriptionSettings = $this->outlookCalendarSettings['description'];
+
+        if ($provider->getOutlookCalendar()) {
+            $providerTitle       = $provider->getOutlookCalendar()->getTitle();
+            $providerDescription = $provider->getOutlookCalendar()->getDescription();
+
+            if (
+                is_array($providerTitle) &&
+                array_key_exists($eventType, $providerTitle) &&
+                $providerTitle[$eventType] !== '' &&
+                $providerTitle[$eventType] !== null
+            ) {
+                $titleSettings = $providerTitle;
+            }
+
+            if (
+                is_array($providerDescription) &&
+                array_key_exists($eventType, $providerDescription) &&
+                $providerDescription[$eventType] !== '' &&
+                $providerDescription[$eventType] !== null
+            ) {
+                $descriptionSettings = $providerDescription;
+            }
         }
 
-        $description = $placeholderService->applyPlaceholders(
-            $type === 'event' ? $descriptionSettings['event'] : $descriptionSettings['appointment'],
-            $placeholderData
+        /** @var CalendarApplicationService $calendarApplicationService */
+        $calendarApplicationService = $this->container->get('application.calendar.service');
+
+        $calendarContent = $calendarApplicationService->getCalendarEventData(
+            $entity,
+            $titleSettings[$eventType],
+            $descriptionSettings[$eventType]
         );
-        return str_replace("\n", '<br>', $description);
-    }
 
-    private function getDescriptionForInsert(
-        $placeholderService,
-        $placeholderData,
-        $period,
-        $joinUrl,
-        $descriptionSettings = null
-    ) {
-        $type        = $period ? Entities::EVENT : Entities::APPOINTMENT;
-        $description = $this->getDescription($placeholderService, $placeholderData, $type, $descriptionSettings);
-
-        // include the joinUrl in the body content to ensure the Join button remains visible
-        return $joinUrl
-            ? '<a href="' . $joinUrl . '">Join Meeting</a><br><br>' . $description . '<br><br>'
-            : $description;
+        return [
+            'title'       => $calendarContent['title'],
+            'description' => str_replace("\n", '<br>', $calendarContent['description']),
+        ];
     }
 
     private function getBodyForInsert($eventId, $description)

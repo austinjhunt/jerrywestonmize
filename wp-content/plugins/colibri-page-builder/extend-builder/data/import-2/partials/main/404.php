@@ -1,4 +1,4 @@
-<?php namespace ExtendBuilder; load_file_value('partial_data', array (
+<?php namespace ExtendBuilder; if ( ! defined( 'ABSPATH' ) ) { exit; } load_file_value('partial_data', array (
   'partial' => 
   array (
     'id' => 111,

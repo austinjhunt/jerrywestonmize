@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wp_colibri_v1_add_preset($req)
 {
     if(!isset($req['value']) || empty($req['value']) || !$req['value']) {

@@ -12,8 +12,10 @@ if (!defined('ABSPATH')) exit;
 		'wp-block-editor',
 		'wp-blocks',
 		'wp-components',
+		'wp-element',
 		'wp-i18n',
-		'wp-polyfill'
+		'wp-polyfill',
+		'wp-primitives'
 	),
-	'version' => '432f23d50c615281a936'
+	'version' => '5e745c4e0cdaa5315778'
 );

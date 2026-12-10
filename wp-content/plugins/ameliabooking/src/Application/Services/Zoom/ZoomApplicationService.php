@@ -240,7 +240,7 @@ class ZoomApplicationService extends AbstractZoomApplicationService
      * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException
      * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException
      */
-    private function handleEventMeetingAction($reservation, $periods, $commandSlug, $newZoomUser = null)
+    private function handleEventMeetingAction($reservation, $periods, $commandSlug, $newZoomUser = null): void
     {
 
         /** @var SettingsService $settingsService */
@@ -257,6 +257,22 @@ class ZoomApplicationService extends AbstractZoomApplicationService
         $eventPeriodsRepository = $this->container->get('domain.booking.event.period.repository');
 
         if (!$zoomEnabled || !$reservation->getZoomUserId()) {
+            // With Zoom off for the event, bookings and edits leave already created meetings alone;
+            // they are removed only when the event or its periods are deleted, canceled or rejected.
+            if (
+                $commandSlug !== EventEditedEventHandler::EVENT_DELETED &&
+                $commandSlug !== EventEditedEventHandler::EVENT_PERIOD_DELETED &&
+                !(
+                    $commandSlug === EventStatusUpdatedEventHandler::EVENT_STATUS_UPDATED &&
+                    (
+                        $reservation->getStatus()->getValue() === BookingStatus::CANCELED ||
+                        $reservation->getStatus()->getValue() === BookingStatus::REJECTED
+                    )
+                )
+            ) {
+                return;
+            }
+
             /** @var EventPeriod $period */
             foreach ($periods->getItems() as $period) {
                 if (

@@ -2,6 +2,9 @@
 
 use function ExtendBuilder\array_get_value;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function colibriwp_fix_wp58_sidebar()
 {

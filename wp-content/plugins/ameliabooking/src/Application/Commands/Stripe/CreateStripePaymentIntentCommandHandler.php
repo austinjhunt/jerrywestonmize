@@ -6,6 +6,8 @@ use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Services\CustomField\AbstractCustomFieldApplicationService;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
+use AmeliaBooking\Application\Services\Payment\StripeEmployeeConnectCheckoutBlockedException;
+use AmeliaBooking\Application\Services\Payment\StripeEmployeeConnectGate;
 use AmeliaBooking\Application\Services\Payment\StripeWebhookRegistrationService;
 use AmeliaBooking\Application\Services\Reservation\AbstractReservationService;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
@@ -95,6 +97,22 @@ class CreateStripePaymentIntentCommandHandler extends CommandHandler
         $appointmentData = apply_filters('amelia_before_stripe_redirect_filter', $appointmentData);
 
         do_action('amelia_before_stripe_redirect', $appointmentData);
+
+        // A failed redirect reloads the booking form, which only has the IvyForms form id, not the
+        // submission. The failed attempt's cache still has it; the retry has to keep it or the
+        // confirmed payment creates a booking with no intake entry. A request that already names a
+        // different form is left alone, so that form is not given the previous form's answers.
+        $currentIvy = isset($appointmentData['ivy']) ? $appointmentData['ivy'] : null;
+        $carriedIvy = $this->ivySubmissionFromFailedCache($command->getField('cacheName'));
+
+        if (
+            $carriedIvy !== null &&
+            !$this->isIvySubmission($currentIvy) &&
+            $this->carriedIvyMatchesForm($currentIvy, $carriedIvy)
+        ) {
+            $appointmentData['ivy'] = $carriedIvy;
+            $command->setField('ivy', $carriedIvy);
+        }
 
         $reservationKey = $this->getReservationKey($appointmentData);
 
@@ -189,13 +207,30 @@ class CreateStripePaymentIntentCommandHandler extends CommandHandler
 
         $transfers = [];
 
-        $paymentAS->setTransfers(
-            $appointmentData['payment'],
-            $reservation,
-            new BookingType($type),
-            $transfers,
-            false
-        );
+        try {
+            $paymentAS->setTransfers(
+                $appointmentData['payment'],
+                $reservation,
+                new BookingType($type),
+                $transfers,
+                true
+            );
+        } catch (StripeEmployeeConnectCheckoutBlockedException $e) {
+            $reservationService->rollbackReservation($reservation, true);
+
+            $cacheRepository->delete($cache->getId()->getValue());
+
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage($e->getMessage());
+            $result->setData(
+                [
+                    'paymentSuccessful' => false,
+                    'message'           => $e->getMessage(),
+                ]
+            );
+
+            return $result;
+        }
 
         $additionalInformation = $paymentAS->getBookingInformationForPaymentSettings(
             $reservation,
@@ -475,6 +510,108 @@ class CreateStripePaymentIntentCommandHandler extends CommandHandler
     }
 
     /**
+     * The IvyForms submission saved with a payment that failed on the provider's page, or null.
+     *
+     * Only an attempt that did not complete is carried forward. A pending one is still the reservation
+     * being reused, and a paid one already belongs to a finished booking.
+     *
+     * @param mixed $cacheName
+     *
+     * @return array|null
+     */
+    private function ivySubmissionFromFailedCache($cacheName): ?array
+    {
+        if (empty($cacheName)) {
+            return null;
+        }
+
+        $identifier = explode('_', (string)$cacheName);
+
+        if (!isset($identifier[0], $identifier[1])) {
+            return null;
+        }
+
+        /** @var CacheRepository $cacheRepository */
+        $cacheRepository = $this->container->get('domain.cache.repository');
+
+        /** @var Cache|null $cache */
+        $cache = $cacheRepository->getByIdAndName($identifier[0], $identifier[1]);
+
+        if (!$cache || !$cache->getData()) {
+            return null;
+        }
+
+        $cacheData = json_decode($cache->getData()->getValue(), true);
+
+        if (
+            !is_array($cacheData) ||
+            empty($cacheData['status']) ||
+            !in_array($cacheData['status'], ['failed', 'canceled'], true)
+        ) {
+            return null;
+        }
+
+        return $this->isIvySubmission(isset($cacheData['ivy']) ? $cacheData['ivy'] : null)
+            ? $cacheData['ivy']
+            : null;
+    }
+
+    /**
+     * @param mixed $ivy
+     *
+     * @return bool
+     */
+    private function isIvySubmission($ivy): bool
+    {
+        return is_array($ivy)
+            && !empty($ivy['formId'])
+            && isset($ivy['values'])
+            && is_array($ivy['values']);
+    }
+
+    /**
+     * A carried submission may fill a request that lost its values. It may not replace a request
+     * that names a different IvyForms form, even when that request has no values yet.
+     *
+     * @param mixed $currentIvy
+     * @param array $carriedIvy
+     *
+     * @return bool
+     */
+    private function carriedIvyMatchesForm($currentIvy, array $carriedIvy): bool
+    {
+        $currentFormId = $this->ivyFormId($currentIvy);
+
+        if ($currentFormId === null) {
+            return true;
+        }
+
+        return $currentFormId === (int)$carriedIvy['formId'];
+    }
+
+    /**
+     * The form a request is for, whether IvyForms sent a submission or only the shortcode form id.
+     *
+     * @param mixed $ivy
+     *
+     * @return int|null
+     */
+    private function ivyFormId($ivy): ?int
+    {
+        if (is_array($ivy)) {
+            $formId = !empty($ivy['formId']) && is_numeric($ivy['formId']) ? (int)$ivy['formId'] : 0;
+
+            return $formId > 0 ? $formId : null;
+        }
+
+        if ((is_int($ivy) || (is_string($ivy) && is_numeric($ivy))) && (int)$ivy > 0) {
+            return (int)$ivy;
+        }
+
+        return null;
+    }
+
+    /**
      * Fingerprints what the reservation is for, so a later request can tell whether it is the same
      * checkout coming back or a changed one.
      *
@@ -593,6 +730,16 @@ class CreateStripePaymentIntentCommandHandler extends CommandHandler
 
         $intentId = (string)$previous['cacheData']['stripePaymentIntentId'];
         $transfers = !empty($previous['cacheData']['stripeTransfers']) ? $previous['cacheData']['stripeTransfers'] : [];
+
+        $stripeSettings = $this->container->get('domain.settings.service')->getSetting('payments', 'stripe');
+
+        if (StripeEmployeeConnectGate::transfersHaveSplitTargets($transfers)) {
+            try {
+                StripeEmployeeConnectGate::assertCheckoutEmployeeSplitAllowed($stripeSettings, true);
+            } catch (StripeEmployeeConnectCheckoutBlockedException $e) {
+                return null;
+            }
+        }
 
         $intent = $stripeService->getConfirmablePaymentIntent($intentId, $transfers);
 

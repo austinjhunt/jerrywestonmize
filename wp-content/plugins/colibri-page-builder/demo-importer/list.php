@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__ . "/loop.php";
 require_once __DIR__ . "/demo-install-popup.php";
 

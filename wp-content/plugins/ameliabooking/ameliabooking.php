@@ -3,7 +3,7 @@
 Plugin Name: Amelia
 Plugin URI: https://wpamelia.com/
 Description: Amelia is a simple yet powerful automated booking specialist, working 24/7 to make sure your customers can make appointments and events even while you sleep!
-Version: 9.9.1
+Version: 9.11
 Author: Melograno Ventures
 Author URI: https://melograno.io/
 Text Domain: wpamelia
@@ -22,10 +22,14 @@ use AmeliaBooking\Infrastructure\Services\Google\AbstractGoogleCalendarService;
 use AmeliaBooking\Infrastructure\Services\Outlook\AbstractOutlookCalendarService;
 use AmeliaBooking\Infrastructure\Services\Payment\SquareService;
 use AmeliaBooking\Infrastructure\WP\ButtonService\ButtonService;
+use AmeliaBooking\Infrastructure\WP\ActionSubscribers\ActionSchedulerTables;
+use AmeliaBooking\Infrastructure\WP\ActionSubscribers\Booking\Appointment\AppointmentAddedActionSubscriber;
 use AmeliaBooking\Infrastructure\WP\config\Menu;
 use AmeliaBooking\Infrastructure\WP\Elementor\ElementorBlock;
 use AmeliaBooking\Infrastructure\WP\ErrorService\ErrorService;
+use AmeliaBooking\Infrastructure\WP\Notices\OAuthMigrationNotice;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaBookingGutenbergBlock;
+use AmeliaBooking\Infrastructure\WP\GutenbergBlock\LivePreview;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaStepBookingGutenbergBlock;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaStepBookingButtonGutenbergBlock;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaCatalogBookingGutenbergBlock;
@@ -37,13 +41,15 @@ use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaEventsListBookingButton
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaEventsListBookingGutenbergBlock;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaEventsCalendarBookingGutenbergBlock;
 use AmeliaBooking\Infrastructure\WP\GutenbergBlock\AmeliaSearchGutenbergBlock;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 use AmeliaBooking\Infrastructure\WP\SettingsService\SettingsStorage;
 use AmeliaBooking\Infrastructure\WP\ShortcodeService\ShortcodeAliasService;
 use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
+use AmeliaBooking\Infrastructure\WP\Upgrade\UpgradeUrlService;
 use AmeliaBooking\Infrastructure\WP\UserRoles\SuperAdminRoleService;
 use AmeliaBooking\Infrastructure\WP\UserRoles\UserRoles;
 use AmeliaBooking\Infrastructure\WP\WPMenu\Submenu;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 use AmeliaBooking\Infrastructure\WP\WPMenu\SubmenuPageHandler;
 use AmeliaBooking\Infrastructure\WP\Compatibility\LiteSpeedCacheCompatibility;
 use AmeliaBooking\Infrastructure\WP\CustomPostTypes\CustomPostTypesBootstrap;
@@ -55,7 +61,6 @@ use Slim\Psr7\Factory\ResponseFactory;
 use AmeliaBooking\Infrastructure\Licence;
 use AmeliaVendor\Melograno\UsageTracker\Collectors\Plugin\AmeliaCollector;
 use AmeliaVendor\Melograno\UsageTracker\Core\UsageTracker;
-use WP\MCP\Core\McpAdapter;
 
 // No direct access
 defined('ABSPATH') or die('No script kiddies please!');
@@ -127,7 +132,7 @@ if (!defined('AMELIA_LOGIN_URL')) {
 
 // Const for Amelia version
 if (!defined('AMELIA_VERSION')) {
-    define('AMELIA_VERSION', '9.9.1');
+    define('AMELIA_VERSION', '9.11');
 }
 
 // Const for site URL
@@ -188,10 +193,6 @@ if (!defined('AMELIA_MIDDLEWARE_URL')) {
     define('AMELIA_MIDDLEWARE_URL', 'https://middleware.wpamelia.com/');
 }
 
-if (!defined('AMELIA_MAILCHIMP_CLIENT_ID')) {
-    define('AMELIA_MAILCHIMP_CLIENT_ID', '459163389015');
-}
-
 $ameliaVendorAutoload = AMELIA_PATH . '/vendor/autoload.php';
 
 if (!is_readable($ameliaVendorAutoload)) {
@@ -222,6 +223,12 @@ if (!is_readable($ameliaVendorAutoload)) {
 
 require_once $ameliaVendorAutoload;
 
+$ameliaActionScheduler = AMELIA_PATH . '/vendor/woocommerce/action-scheduler/action-scheduler.php';
+
+if (is_readable($ameliaActionScheduler) && ActionSchedulerTables::repair()) {
+    require_once $ameliaActionScheduler;
+}
+
 /**
  * @noinspection AutoloadingIssuesInspection
  *
@@ -251,6 +258,7 @@ class Plugin
         'ameliaemployeepanel'         => 'AmeliaBooking\Infrastructure\WP\ShortcodeService\CabinetEmployeeShortcodeService',
         'ameliastepbooking'           => 'AmeliaBooking\Infrastructure\WP\ShortcodeService\StepBookingShortcodeService',
         'ameliacatalogbooking'        => 'AmeliaBooking\Infrastructure\WP\ShortcodeService\CatalogBookingShortcodeService',
+        'ameliareview'                => 'AmeliaBooking\Infrastructure\WP\ShortcodeService\ReviewFormShortcodeService',
     ];
 
     private const ALIAS_SHORTCODE_HANDLERS = [
@@ -322,7 +330,7 @@ class Plugin
     static function payment_reconciliation_schedule($schedules) {
         $schedules['amelia_fifteen_minutes'] = array(
             'interval' => 900,
-            'display' => __('Every 15 minutes (Amelia payment reconciliation)', AMELIA_DOMAIN)
+            'display' => __('Every 15 minutes (Amelia)', AMELIA_DOMAIN)
         );
         return $schedules;
     }
@@ -332,6 +340,8 @@ class Plugin
      */
     public static function init()
     {
+        AppointmentAddedActionSubscriber::register();
+
         $settingsService = new SettingsService(new SettingsStorage());
         $savedVersion = $settingsService->getSetting('activation', 'version');
 
@@ -346,21 +356,27 @@ class Plugin
 
         self::weglotConflict($settingsService, false);
 
-        if (WooCommerceService::isEnabled()) {
+        if (AbstractWooCommerceService::isEnabled()) {
+            /** @var Container $container */
+            $container = require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php';
+
+            /** @var AbstractWooCommerceService $wooCommerceService */
+            $wooCommerceService = $container->get('infrastructure.woocommerce.service');
+
             if (!empty($settingsService->getCategorySettings('payments')['wc']['dashboard'])) {
                 add_filter('woocommerce_prevent_admin_access', '__return_false');
             }
 
             if (!empty($settingsService->getCategorySettings('payments')['wc']['enabled'])) {
                 try {
-                    WooCommerceService::init($settingsService);
+                    $wooCommerceService::init($settingsService);
                 } catch (Exception $e) {
                 }
             } else {
-                WooCommerceService::setContainer(require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php');
-                WooCommerceService::$settingsService = $settingsService;
+                $wooCommerceService::setContainer($container);
+                AbstractWooCommerceService::$settingsService = $settingsService;
 
-                add_filter('woocommerce_after_order_itemmeta', [WooCommerceService::class, 'orderItemMeta'], 10, 3);
+                add_filter('woocommerce_after_order_itemmeta', [$wooCommerceService, 'orderItemMeta'], 10, 3);
             }
         }
 
@@ -413,10 +429,23 @@ class Plugin
             /** @var PaymentApplicationService $paymentApplicationService */
             $paymentApplicationService = $container->get('application.payment.service');
 
-            add_action(
-                'amelia_razorpay_reconcile_pending_payments',
-                [$paymentApplicationService, 'reconcilePendingRazorpayPayments']
-            );
+            // The scheduled-notifications endpoint is public, so both triggers share a once-a-minute
+            // throttle: every run asks Razorpay about each pending order.
+            $reconcileRazorpayPayments = static function () use ($paymentApplicationService) {
+                if (get_transient('amelia_razorpay_reconcile_ran')) {
+                    return;
+                }
+
+                set_transient('amelia_razorpay_reconcile_ran', 1, MINUTE_IN_SECONDS);
+
+                $paymentApplicationService->reconcilePendingRazorpayPayments();
+            };
+
+            add_action('amelia_razorpay_reconcile_pending_payments', $reconcileRazorpayPayments);
+
+            // Sites with WP-Cron disabled or idle still call the scheduled-notifications endpoint from a
+            // server cron, so reconcile there too or a paid booking whose callback was lost stays pending.
+            add_action('amelia_after_send_scheduled_notifications', $reconcileRazorpayPayments);
         }
 
         if ($settingsService->isFeatureEnabled('googleCalendar')) {
@@ -467,7 +496,15 @@ class Plugin
             $container->get('infrastructure.logger.retention')->cleanup();
         });
 
+        // Scheduled notifications are registered by the licence class, since Starter and Lite builds remove the
+        // command that sends them.
+        add_filter('cron_schedules', [self::class, 'payment_reconciliation_schedule']);
+
+        Licence\Licence::setScheduledNotificationsCron();
+
         $ameliaRole = UserRoles::getUserAmeliaRole(wp_get_current_user());
+
+        OAuthMigrationNotice::register();
 
         // Register Gutenberg blocks for rendering on frontend (works for all users, logged in or not)
         AmeliaStepBookingGutenbergBlock::init();
@@ -482,6 +519,7 @@ class Plugin
         AmeliaEventsCalendarBookingGutenbergBlock::init();
         AmeliaCustomerCabinetGutenbergBlock::init();
         AmeliaEmployeeCabinetGutenbergBlock::init();
+        LivePreview::init();
 
         // Init menu if user is logged in with amelia role
         if (in_array($ameliaRole, ['admin', 'manager', 'provider', 'customer'])) {
@@ -499,6 +537,7 @@ class Plugin
         if (!is_admin()) {
             add_filter('learn-press/frontend-default-scripts', array('AmeliaBooking\Plugin', 'learnPressConflict'));
             self::registerShortcodes();
+            \AmeliaBooking\Infrastructure\WP\ShortcodeService\ReviewFormShortcodeService::maybeEnqueueReviewForm();
         }
 
         if (defined('ELEMENTOR_VERSION')) {
@@ -629,6 +668,26 @@ class Plugin
     }
 
     /**
+     * Handler class Amelia registers for a shortcode tag (legacy tag or alias), null for any other tag.
+     *
+     * @param string $tag
+     *
+     * @return string|null
+     */
+    public static function getShortcodeHandler(string $tag): ?string
+    {
+        if (isset(self::LEGACY_SHORTCODE_HANDLERS[$tag])) {
+            return self::LEGACY_SHORTCODE_HANDLERS[$tag];
+        }
+
+        $view = array_search($tag, ShortcodeAliasService::getAliases(), true);
+
+        return $view !== false && isset(self::ALIAS_SHORTCODE_HANDLERS[$view])
+            ? self::ALIAS_SHORTCODE_HANDLERS[$view]
+            : null;
+    }
+
+    /**
      * @return void
      */
     private static function registerShortcodes()
@@ -718,25 +777,37 @@ class Plugin
      *
      * @param SettingsService $settingsService
      */
-    public static function handleWelcomePageRedirect($settingsService)
+    public static function handleWelcomePageRedirect($settingsService): void
     {
         $currentPage = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
 
+        // White Label may rename the visible slug; compare against the canonical one.
+        $currentPage = PageSlugService::normalize($currentPage);
+
         $showWelcomePage = $settingsService->getSetting('activation', 'showWelcomePage');
-        $isNewInstallation = $settingsService->getSetting('activation', 'isNewInstallation');
 
-        if (get_transient('amelia_activation_redirect') && $currentPage !== 'wpamelia-welcome') {
-            delete_transient('amelia_activation_redirect');
+        // One-shot flag set on a new installation. It does not expire, so the redirect also happens when the first
+        // admin visit comes long after activation (e.g. WordPress Playground activating the plugin from a blueprint).
+        // Only a page view consumes it, so a form submission or an admin-post.php action still reaches its handler.
+        if ($settingsService->getSetting('activation', 'redirectToWelcomePage') &&
+            isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'GET' &&
+            $GLOBALS['pagenow'] !== 'admin-post.php' &&
+            !wp_doing_ajax() &&
+            !is_network_admin() &&
+            !isset($_GET['activate-multi']) &&
+            current_user_can('amelia_read_menu')
+        ) {
+            $settingsService->setSetting('activation', 'redirectToWelcomePage', false);
 
-            if ($showWelcomePage && $isNewInstallation) {
-                wp_safe_redirect(admin_url('admin.php?page=wpamelia-welcome'));
+            if ($showWelcomePage && $currentPage !== 'wpamelia-welcome') {
+                wp_safe_redirect(PageSlugService::url('wpamelia-welcome'));
 
                 exit;
             }
         }
 
         if (!$showWelcomePage && $currentPage === 'wpamelia-welcome') {
-            wp_safe_redirect(admin_url('admin.php?page=wpamelia-dashboard'));
+            wp_safe_redirect(PageSlugService::url('wpamelia-dashboard'));
 
             exit;
         }
@@ -766,8 +837,6 @@ class Plugin
         Infrastructure\WP\InstallActions\ActivationDatabaseHook::init();
 
         CustomPostTypesBootstrap::onActivation();
-
-        set_transient('amelia_activation_redirect', true, 30);
     }
 
     /**
@@ -848,7 +917,9 @@ class Plugin
      **/
     public static function wpdt_dashboard_promo()
     {
-        $wpAmeliaPage = isset($_GET['page']) ? $_GET['page'] : '';
+        $wpAmeliaPage = PageSlugService::normalize(
+            isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : ''
+        );
 
         require_once AMELIA_PATH . '/extensions/wpdt/functions.php';
 
@@ -876,13 +947,17 @@ class Plugin
      **/
     public static function hide_notices_on_amelia_pages()
     {
-        $screen = get_current_screen();
-        if ($screen && strpos($screen->id, AMELIA_DOMAIN)) {
+        $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+
+        // Was strpos($screen->id, AMELIA_DOMAIN) - the screen id no longer carries the plugin
+        // slug once White Label renames the menu, so match on the page parameter instead.
+        if (PageSlugService::isPluginPage($page)) {
             remove_action('admin_notices', 'update_nag', 3);
             remove_action('network_admin_notices', 'update_nag', 3);
             remove_action('admin_notices', 'maintenance_nag');
             remove_all_actions('admin_notices');
             remove_all_actions('all_admin_notices');
+            add_action('admin_notices', array(OAuthMigrationNotice::class, 'render'));
         }
 
         add_action('admin_notices', array('AmeliaBooking\Plugin', 'wpdt_dashboard_promo'));
@@ -896,8 +971,8 @@ class Plugin
     public static function addPluginActionLinks($links)
     {
         $primaryLinks = [
-            '<a href="' . admin_url('admin.php?page=wpamelia-dashboard') . '">View</a>',
-            '<a href="' . admin_url('admin.php?page=wpamelia-settings') . '">Settings</a>'
+            '<a href="' . PageSlugService::url('wpamelia-dashboard') . '">View</a>',
+            '<a href="' . PageSlugService::url('wpamelia-settings') . '">Settings</a>'
         ];
 
         if (Licence\Licence::getLicence() === LicenceConstants::LITE) {
@@ -909,7 +984,10 @@ class Plugin
 
             $upgradeLinks = self::shouldHideExternalLinksOnPluginsPage()
                 ? []
-                : ['<a href="https://wpamelia.com/pricing/?utm_source=wp_org&utm_medium=wp_org&utm_content=plugin_row&utm_campaign=wp_org" style="color: #5951F6; font-weight: bold;" target="_blank">Get Amelia Pro</a>'];
+                : [
+                    '<a href="' . esc_url(UpgradeUrlService::get(UpgradeUrlService::CONTEXT_PLUGINS_PAGE)) .
+                    '" style="color: #5951F6; font-weight: bold;" target="_blank" rel="noopener">Get Amelia Pro</a>'
+                ];
 
             return array_merge(
                 $primaryLinks,
@@ -1377,6 +1455,10 @@ if (Licence\Licence::isPremium()) {
     add_filter('upgrader_pre_download', array('AmeliaBooking\Plugin', 'filterUpgraderPreDownload'), 10, 4);
 }
 
+// Opt-in: amelia_booking_v3_style_in_head_filter prints style.css in <head>.
+// Default stays the shortcode-time enqueue, which some themes never output.
+add_action('wp_enqueue_scripts', array('AmeliaBooking\Infrastructure\WP\ShortcodeService\AmeliaBookingShortcodeService', 'maybeEnqueueV3StyleInHead'));
+
 add_filter('script_loader_tag', array('AmeliaBooking\Infrastructure\WP\ShortcodeService\StepBookingShortcodeService', 'prepareScripts') , 10, 3);
 add_filter('style_loader_tag', array('AmeliaBooking\Infrastructure\WP\ShortcodeService\StepBookingShortcodeService', 'prepareStyles') , 10, 3);
 
@@ -1398,6 +1480,11 @@ add_action(
         'syncSmsAlphaSenderIdOnWhiteLabelChange',
     )
 );
+/** The menu prefix is memoized per request; drop it so the rest of this request sees the new one */
+add_action(
+    'amelia_after_settings_updated',
+    array('AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService', 'resetCache')
+);
 
 add_action( 'wp_logout',  array('AmeliaBooking\Infrastructure\WP\UserService\UserService', 'logoutAmeliaUser'));
 add_action( 'profile_update',  array('AmeliaBooking\Infrastructure\WP\UserService\UserService', 'updateAmeliaUser'), 10, 3);
@@ -1407,10 +1494,4 @@ if (function_exists('is_plugin_active') && is_plugin_active('angie/angie.php')) 
     add_action('admin_enqueue_scripts', array('AmeliaBooking\Plugin', 'enqueueAngieMcpServer'));
 }
 
-if (class_exists(McpAdapter::class)) {
-    McpAdapter::instance();
-
-    add_action('mcp_adapter_init', array('\AmeliaBooking\Infrastructure\WP\MCP\AmeliaMcpServerRegistrar', 'init'));
-    add_action('wp_abilities_api_categories_init', array('\AmeliaBooking\Infrastructure\WP\MCP\AmeliaAbilitiesRegistrar', 'registerCategories'));
-    add_action('wp_abilities_api_init', array('\AmeliaBooking\Infrastructure\WP\MCP\AmeliaAbilitiesRegistrar', 'registerAbilities'));
-}
+\AmeliaBooking\Infrastructure\WP\MCP\AmeliaMcpBootstrap::init();

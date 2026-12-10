@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once __DIR__.'/post-item.php';
 require_once __DIR__.'/loop.php';
 require_once __DIR__.'/navigation.php';

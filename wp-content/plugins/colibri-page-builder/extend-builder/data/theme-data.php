@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function get_colibri_option_name($name) {
     return "colibri_page_builder_".$name;
 }
@@ -213,6 +217,12 @@ function get_theme_data($key = false, $use_current_data = false, $default = null
     }
 
     $value = maybe_inflate($value);
+
+    // Missing or undecodable theme data ( e.g. the first request right after activation ): use the defaults.
+    // array_replace_recursive() throws a TypeError for null.
+    if (!is_array($value)) {
+        $value = array();
+    }
 
     $data  = array_replace_recursive($defaults, $value);
 

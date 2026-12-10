@@ -29,6 +29,17 @@ class XMLInvoiceService
     /** @var array */
     private $taxTypes = [];
 
+    /** @var InvoiceAmountService */
+    private $invoiceAmountService;
+
+    /**
+     * @param InvoiceAmountService $invoiceAmountService
+     */
+    public function __construct(InvoiceAmountService $invoiceAmountService)
+    {
+        $this->invoiceAmountService = $invoiceAmountService;
+    }
+
     /**
      * Adds header data to the XML invoice.
      *
@@ -165,62 +176,16 @@ class XMLInvoiceService
     }
 
     /**
-     * Calculate tax types from invoice items.
-     *
-     * @param array $data
-     * @return array
-     */
-    private function calculateTaxTypes($data)
-    {
-        $taxTypes = [];
-        foreach ($data['items'] as $item) {
-            $index = $item['invoice_tax_rate'] ?? '0';
-            if ($item['invoice_tax_type'] === 'fixed') {
-                $index = '0';
-            }
-            $itemBaseAmount = $item['invoice_unit_price'] * $item['invoice_qty'] -
-                ($data['includedTax'] ? $item['invoice_tax'] : 0);
-            $itemAmount = $itemBaseAmount;
-            $itemTax = $item['invoice_tax'];
-            $discount = 0;
-            if (isset($item['invoice_discount'])) {
-                $discount = $item['service_discount'] ?? $item['invoice_discount'];
-                $itemAmount = $itemBaseAmount - $discount;
-                $itemAmount = max($itemAmount, 0);
-                if ($item['invoice_tax_type'] === 'percentage') {
-                    $taxRateAmount = floatval(str_replace('%', '', $index));
-                    $itemTax = round($itemAmount / 100 *
-                        $taxRateAmount, 4);
-                }
-            }
-            if (!empty($taxTypes[$index])) {
-                $taxTypes[$index]['taxableAmount'] += $itemAmount + ($item['invoice_tax_type'] === 'fixed' ? $itemTax : 0);
-                $taxTypes[$index]['invoice_tax'] += $itemTax;
-                $taxTypes[$index]['amount'] += $itemBaseAmount;
-                $taxTypes[$index]['discount'] += $discount;
-            } else {
-                $taxTypes[$index] = [
-                    'taxableAmount' => $itemAmount + ($item['invoice_tax_type'] === 'fixed' ? $itemTax : 0),
-                    'invoice_tax' => $itemTax,
-                    'invoice_tax_type' => $item['invoice_tax_type'],
-                    'invoice_tax_rate' => $index,
-                    'amount' => $itemBaseAmount,
-                    'discount' => $discount
-                ];
-            }
-        }
-
-        return $taxTypes;
-    }
-
-
-    /**
      * Adds allowance data to the XML invoice.
      *
      */
-    private function addAllowanceData()
+    private function addAllowanceData(): void
     {
         foreach ($this->taxTypes as $taxType) {
+            if ($taxType['discount'] <= 0) {
+                continue;
+            }
+
             $allowanceCharge = $this->xml->addChild('AllowanceCharge', null, $this->cac);
             $allowanceCharge->addChild('ChargeIndicator', 'false', $this->cbc);
             $allowanceCharge->addChild('AllowanceChargeReasonCode', '95', $this->cbc);
@@ -301,134 +266,73 @@ class XMLInvoiceService
     /**
      * Adds legal monetary total data to the XML invoice.
      *
-     * @param array $data
+     * @param array $amounts   rounded totals (InvoiceAmountService::getXmlAmounts)
+     * @param float $paid
+     * @param float $leftToPay
      */
-    private function addLegalMonetaryTotalData($data)
+    private function addLegalMonetaryTotalData(array $amounts, float $paid, float $leftToPay): void
     {
-        // Legal monetary total
         $legalMonetaryTotal = $this->xml->addChild('LegalMonetaryTotal', null, $this->cac);
-        $legalMonetaryTotal->addChild(
-            'LineExtensionAmount',
-            number_format($data['lineExtensionTotalAmount'], 2, '.', ''),
-            $this->cbc
-        )->addAttribute('currencyID', $this->currency);
 
-        $taxExclusiveAmount = $data['lineExtensionTotalAmount'] - $data['discount'] + $data['totalFixedTax'];
-        $legalMonetaryTotal->addChild(
-            'TaxExclusiveAmount',
-            number_format($taxExclusiveAmount, 2, '.', ''),
-            $this->cbc
-        )->addAttribute('currencyID', $this->currency);
+        $totals = [
+            'LineExtensionAmount'   => $amounts['lineExtension'],
+            'TaxExclusiveAmount'    => $amounts['taxExclusive'],
+            'TaxInclusiveAmount'    => $amounts['taxInclusive'],
+            'AllowanceTotalAmount'  => $amounts['allowance'] > 0 ? $amounts['allowance'] : null,
+            'ChargeTotalAmount'     => $amounts['charge'] > 0 ? $amounts['charge'] : null,
+            'PrepaidAmount'         => $paid > 0 ? $paid : null,
+            'PayableRoundingAmount' => $amounts['rounding'] ? $amounts['rounding'] : null,
+            'PayableAmount'         => $leftToPay,
+        ];
 
-        $legalMonetaryTotal->addChild(
-            'TaxInclusiveAmount',
-            number_format(
-                round($taxExclusiveAmount, 2) + ($taxExclusiveAmount ? round($data['totalTax'], 2) : 0),
-                2,
-                '.',
-                ''
-            ),
-            $this->cbc
-        )->addAttribute('currencyID', $this->currency);
-
-        if ($data['discount'] > 0) {
-            $legalMonetaryTotal->addChild(
-                'AllowanceTotalAmount',
-                number_format(
-                    $data['discount'],
-                    2,
-                    '.',
-                    ''
-                ),
-                $this->cbc
-            )->addAttribute('currencyID', $this->currency);
+        foreach ($totals as $name => $amount) {
+            if ($amount !== null) {
+                $legalMonetaryTotal->addChild(
+                    $name,
+                    number_format($amount, 2, '.', ''),
+                    $this->cbc
+                )->addAttribute('currencyID', $this->currency);
+            }
         }
-
-        if ($data['totalFixedTax']) {
-            $legalMonetaryTotal->addChild(
-                'ChargeTotalAmount',
-                number_format(
-                    $data['totalFixedTax'],
-                    2,
-                    '.',
-                    ''
-                ),
-                $this->cbc
-            )->addAttribute('currencyID', $this->currency);
-        }
-
-        // Paid amount (if any)
-        if ($data['paid'] > 0) {
-            $prepaidAmount = $legalMonetaryTotal->addChild(
-                'PrepaidAmount',
-                number_format($data['paid'], 2, '.', ''),
-                $this->cbc
-            );
-            $prepaidAmount->addAttribute('currencyID', $this->currency);
-        }
-
-        if ($data['subtotal'] !== $data['lineExtensionTotalAmount']) {
-            $legalMonetaryTotal->addChild(
-                'PayableRoundingAmount',
-                number_format($data['subtotal'] - $data['lineExtensionTotalAmount'], 2, '.', ''),
-                $this->cbc
-            )->addAttribute('currencyID', $this->currency);
-        }
-
-        $leftToPay = $legalMonetaryTotal->addChild(
-            'PayableAmount',
-            number_format($data['leftToPay'], 2, '.', ''),
-            $this->cbc
-        );
-        $leftToPay->addAttribute('currencyID', $this->currency);
     }
 
     /**
      * Adds line items data to the XML invoice.
      *
      * @param array $items
-     * @param bool $includedTax
+     * @param array $lines rounded line amounts (InvoiceAmountService::getXmlAmounts)
      */
-    private function addLineItemsData($items, $includedTax)
+    private function addLineItemsData(array $items, array $lines): void
     {
         foreach ($items as $idx => $item) {
+            $line = $lines[$idx];
+
             $invoiceLine = $this->xml->addChild('InvoiceLine', null, $this->cac);
             $invoiceLine->addChild('ID', $idx + 1, $this->cbc);
             $invoiceLineQty = $invoiceLine->addChild('InvoicedQuantity', $item['invoice_qty'], $this->cbc);
             $invoiceLineQty->addAttribute('unitCode', 'C62'); // C62 = Service
-            $lineItemAmountWithoutTax = $item['invoice_unit_price'] *
-                $item['invoice_qty'] - ($includedTax ? $item['invoice_tax'] : 0);
             $invoiceLine->addChild(
                 'LineExtensionAmount',
-                number_format($lineItemAmountWithoutTax, 2, '.', ''),
+                number_format($line['net'], 2, '.', ''),
                 $this->cbc
             )->addAttribute('currencyID', $this->currency);
 
-            if (empty($item['invoice_tax'])) {
-                $item['invoice_tax'] = 0;
-            }
-
-            if ($item['invoice_tax'] && $item['invoice_tax_type'] === 'fixed') {
+            if ($line['charge'] > 0) {
                 $itemAllowanceCharge = $invoiceLine->addChild('AllowanceCharge', null, $this->cac);
                 $itemAllowanceCharge->addChild('ChargeIndicator', 'true', $this->cbc);
                 $itemAllowanceCharge->addChild('AllowanceChargeReason', 'Fixed tax', $this->cbc);
                 $itemAllowanceCharge->addChild(
                     'Amount',
-                    number_format($item['invoice_tax'], 2, '.', ''),
+                    number_format($line['charge'], 2, '.', ''),
                     $this->cbc
                 )->addAttribute('currencyID', $this->currency);
             }
 
-            $unitPriceWithoutTax = $item['invoice_unit_price'] -
-                ($includedTax ? $item['invoice_tax'] / $item['invoice_qty'] : 0);
             $itemNode = $invoiceLine->addChild('Item', null, $this->cac);
             $itemNode->addChild('Name', htmlspecialchars($item['item_name']), $this->cbc);
             $priceNode = $invoiceLine->addChild('Price', null, $this->cac);
-            $priceAmount = $priceNode->addChild(
-                'PriceAmount',
-                number_format($unitPriceWithoutTax, 2, '.', ''),
-                $this->cbc
-            );
+            // With as many decimals as the quantity needs to reconcile with the line amount (R120)
+            $priceAmount = $priceNode->addChild('PriceAmount', $line['price'], $this->cbc);
             $priceAmount->addAttribute('currencyID', $this->currency);
 
             // Tax per line
@@ -447,7 +351,7 @@ class XMLInvoiceService
      * @param string $currency
      * @return string
      */
-    public function generateXml($data, $currency)
+    public function generateXml(array $data, string $currency): string
     {
         $invoiceData = $data['placeholders'];
 
@@ -485,54 +389,33 @@ class XMLInvoiceService
             );
         }
 
-        $this->taxTypes = $this->calculateTaxTypes($data);
+        $items = array_values($data['items']);
+
+        // Rounded to cents so that the totals add up to the amount charged
+        $amounts = $this->invoiceAmountService->getXmlAmounts($items, !!$data['includedTax'], (float)$data['total']);
+
+        $this->taxTypes = $amounts['groups'];
 
         // Allowance charge (discounts)
-        if ($data['discount'] > 0) {
+        if ($amounts['allowance'] > 0) {
             $this->addAllowanceData();
         }
 
-        $totalTax = array_reduce(
-            $this->taxTypes,
-            function ($carry, $taxType) {
-                if ($taxType['invoice_tax_type'] !== 'fixed') {
-                    $carry += $taxType['invoice_tax'];
-                }
-                return $carry;
-            },
-            0
-        );
-
-        $totalFixedTax = round($data['tax']) - round($totalTax);
-
         // Charge (fixed tax)
-        if ($totalFixedTax) {
-            $this->addChargeData($totalFixedTax);
+        if ($amounts['charge'] > 0) {
+            $this->addChargeData($amounts['charge']);
         }
 
-        $lineExtensionTotalAmount = array_reduce($data['items'], function ($carry, $item) use ($data) {
-            return $carry +
-                (round($item['invoice_unit_price'], 2) * $item['invoice_qty'] -
-                    ($data['includedTax'] ? round($item['invoice_tax'], 2) : 0));
-        }, 0);
-
-        $taxableAmount = round($lineExtensionTotalAmount, 2) - round($data['discount'], 2);
-
         // Tax total (summary)
-        $this->addTaxTotalData($taxableAmount ? $totalTax : 0);
+        $this->addTaxTotalData($amounts['tax']);
 
         // Legal monetary total
-        $this->addLegalMonetaryTotalData(
-            array_merge(
-                $data,
-                ['lineExtensionTotalAmount' => $lineExtensionTotalAmount, 'totalFixedTax' => $totalFixedTax, 'totalTax' => $totalTax]
-            )
-        );
+        $this->addLegalMonetaryTotalData($amounts, (float)$data['paid'], (float)$data['leftToPay']);
 
         // Invoice lines (items)
-        $this->addLineItemsData($data['items'], !!$data['includedTax']);
+        $this->addLineItemsData($items, $amounts['lines']);
 
-        return $this->xml->asXML();
+        return (string)$this->xml->asXML();
     }
 
 

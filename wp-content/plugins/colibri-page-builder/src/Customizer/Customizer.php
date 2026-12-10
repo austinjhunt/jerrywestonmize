@@ -226,7 +226,7 @@ class Customizer {
 				'jquery',
 				'jquery-ui-sortable',
 				'customize-preview'
-			) );
+			), $this->_companion->getVersion(), false );
 		}
 
 	}

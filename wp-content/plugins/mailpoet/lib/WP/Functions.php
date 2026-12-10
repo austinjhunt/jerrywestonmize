@@ -5,8 +5,6 @@ namespace MailPoet\WP;
 if (!defined('ABSPATH')) exit;
 
 
-use Plugin_Upgrader;
-use WP_Ajax_Upgrader_Skin;
 use WP_Error;
 
 class Functions {
@@ -85,7 +83,7 @@ class Functions {
   }
 
   /**
-   * @param bool|array{string, string} $crop
+   * @param bool|array{'center'|'left'|'right', 'bottom'|'center'|'top'} $crop
    */
   public function addImageSize($name, $width = 0, $height = 0, $crop = false) {
     return add_image_size($name, $width, $height, $crop);
@@ -139,6 +137,10 @@ class Functions {
     return admin_url($path, $scheme);
   }
 
+  public function networkAdminUrl($path = '', $scheme = 'admin') {
+    return network_admin_url($path, $scheme);
+  }
+
   public function getAvatarUrl($idOrEmail, $args = null) {
     return get_avatar_url($idOrEmail, $args);
   }
@@ -174,8 +176,12 @@ class Functions {
     return wp_register_ability($name, $args);
   }
 
-  public function currentUserCan($capability) {
-    return current_user_can($capability);
+  public function getAbility(string $name): ?\WP_Ability {
+    return wp_get_ability($name);
+  }
+
+  public function currentUserCan($capability, ...$args) {
+    return current_user_can($capability, ...$args);
   }
 
   public function wpDoingCron(): bool {
@@ -328,11 +334,23 @@ class Functions {
   }
 
   public function getPlugins($pluginFolder = '') {
+    if (!function_exists('get_plugins')) {
+      require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
     return get_plugins($pluginFolder);
   }
 
   public function getPost($post = null, $output = OBJECT, $filter = 'raw') {
     return get_post($post, $output, $filter);
+  }
+
+  /**
+   * @param string $field
+   * @param int $postId
+   * @return mixed
+   */
+  public function getPostField(string $field, int $postId) {
+    return get_post_field($field, $postId, 'raw');
   }
 
   public function getTerm(int $termId, string $taxonomy = '') {
@@ -678,6 +696,10 @@ class Functions {
     return wp_enqueue_script($handle, $src, $deps, $ver, $inFooter);
   }
 
+  public function wpStyleIs($handle, $status = 'enqueued') {
+    return wp_style_is($handle, $status);
+  }
+
   public function wpEnqueueStyle($handle, $src = '', array $deps = [], $ver = false, $media = 'all') {
     return wp_enqueue_style($handle, $src, $deps, $ver, $media);
   }
@@ -701,6 +723,11 @@ class Functions {
 
   public function wpGetCurrentUser() {
     return wp_get_current_user();
+  }
+
+  public function wpSetCurrentUser(int $userId) {
+    // phpcs:ignore Generic.PHP.ForbiddenFunctions.Discouraged -- The JSON API uses it to drop to a logged-out visitor, as DynamicProducts does.
+    return wp_set_current_user($userId);
   }
 
   public function wpGetImageMime($file) {
@@ -733,6 +760,40 @@ class Functions {
 
   public function wpDeletePost(int $id, $force = false) {
     return wp_delete_post($id, $force);
+  }
+
+  /**
+   * @return \WP_Post|false|null
+   */
+  public function wpTrashPost(int $id) {
+    return wp_trash_post($id);
+  }
+
+  /**
+   * @return \WP_Post|false|null
+   */
+  public function wpUntrashPost(int $id) {
+    return wp_untrash_post($id);
+  }
+
+  public function wpCountPosts(string $type = 'post', string $perm = ''): \stdClass {
+    return wp_count_posts($type, $perm);
+  }
+
+  public function wpQuery(array $args): \WP_Query {
+    return new \WP_Query($args);
+  }
+
+  public function registerPostMeta(string $postType, string $metaKey, array $args = []): bool {
+    return register_post_meta($postType, $metaKey, $args);
+  }
+
+  public function registerBlockPattern(string $name, array $properties): bool {
+    return register_block_pattern($name, $properties);
+  }
+
+  public function registerBlockPatternCategory(string $name, array $properties): bool {
+    return register_block_pattern_category($name, $properties);
   }
 
   public function wpJsonEncode($data, $options = 0, $depth = 512) {
@@ -852,6 +913,10 @@ class Functions {
     return strip_shortcodes($content);
   }
 
+  public function shortcodeExists(string $tag): bool {
+    return shortcode_exists($tag);
+  }
+
   public function inTheLoop(): bool {
     return in_the_loop();
   }
@@ -937,31 +1002,6 @@ class Functions {
     return is_post_type_archive($postTypes);
   }
 
-  /**
-   * @param string $package
-   * @param array $args
-   * @return bool|WP_Error
-   */
-  public function installPlugin($package, $args = []) {
-    require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-    require_once ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php';
-    require_once ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
-    // nosemgrep: audit.php.wp.security.arbitrary-plugin-install
-    $upgrader = new Plugin_Upgrader(new WP_Ajax_Upgrader_Skin());
-    return $upgrader->install($package, $args);
-  }
-
-  /**
-   * @param string $plugin
-   * @param string $redirect
-   * @param bool $networkWide
-   * @param bool $silent
-   * @return WP_Error|null
-   */
-  public function activatePlugin($plugin, $redirect = '', $networkWide = false, $silent = false) {
-    return activate_plugin($plugin, $redirect, $networkWide, $silent);
-  }
-
   public function wpGetAttachmentImageSrcset(int $attachmentId, $size = 'medium', $imageMeta = null) {
     return wp_get_attachment_image_srcset($attachmentId, $size, $imageMeta);
   }
@@ -994,8 +1034,16 @@ class Functions {
     return wp_kses($string, $allowedHtml, $allowedProtocols);
   }
 
+  public function forceBalanceTags(string $text): string {
+    return force_balance_tags($text);
+  }
+
   public function wpKsesAllowedHtml($context = '') {
     return wp_kses_allowed_html($context);
+  }
+
+  public function wpAllowedProtocols(): array {
+    return wp_allowed_protocols();
   }
 
   public function wpKsesPost(string $string): string {
@@ -1025,6 +1073,10 @@ class Functions {
 
   public function wpIsWritable(string $path): bool {
     return wp_is_writable($path);
+  }
+
+  public function wpIsFileModAllowed(string $context): bool {
+    return wp_is_file_mod_allowed($context);
   }
 
   public function wpGetImageEditor(string $path, $args = []) {
@@ -1060,6 +1112,14 @@ class Functions {
     return sanitize_key($key);
   }
 
+  public function sanitizeHexColor(string $color): string {
+    return (string)sanitize_hex_color($color);
+  }
+
+  public function removeAccents(string $text): string {
+    return remove_accents($text);
+  }
+
   public function sanitizeTextField(string $text): string {
     return sanitize_text_field($text);
   }
@@ -1078,6 +1138,14 @@ class Functions {
    */
   public function wpUnslash($value) {
     return wp_unslash($value);
+  }
+
+  /**
+   * @param string|array $value
+   * @return ($value is array ? array : string)
+   */
+  public function wpSlash($value) {
+    return wp_slash($value);
   }
 
   public function restUrl(string $path = '', string $scheme = 'rest'): string {

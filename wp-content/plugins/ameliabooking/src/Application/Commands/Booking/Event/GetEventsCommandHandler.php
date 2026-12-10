@@ -8,6 +8,7 @@ use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Booking\EventApplicationService;
 use AmeliaBooking\Application\Services\User\ProviderApplicationService;
 use AmeliaBooking\Application\Services\User\UserApplicationService;
+use AmeliaBooking\Application\Services\Reservation\EventReservationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\AuthorizationException;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
@@ -17,6 +18,7 @@ use AmeliaBooking\Domain\Entity\Booking\Event\EventPeriod;
 use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Entity\User\AbstractUser;
 use AmeliaBooking\Domain\Factory\Booking\Event\EventPeriodFactory;
+use AmeliaBooking\Domain\Factory\Booking\Appointment\CustomerBookingFactory;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\WP\CustomPostTypes\Events\WpaEventsSync;
@@ -42,7 +44,7 @@ class GetEventsCommandHandler extends CommandHandler
      * @throws QueryExecutionException
      * @throws Exception
      */
-    public function handle(GetEventsCommand $command)
+    public function handle(GetEventsCommand $command): CommandResult
     {
         $result = new CommandResult();
 
@@ -56,6 +58,8 @@ class GetEventsCommandHandler extends CommandHandler
         $eventAS = $this->container->get('application.booking.event.service');
         /** @var ProviderApplicationService $providerAS */
         $providerAS = $this->container->get('application.user.provider.service');
+        /** @var EventReservationService $reservationService */
+        $reservationService = $this->container->get('application.reservation.event.service');
 
 
         $params = $command->getField('params');
@@ -63,11 +67,11 @@ class GetEventsCommandHandler extends CommandHandler
         /** @var AbstractUser|null $user */
         $user = null;
 
-        // Cabinet requests (source=cabinet-provider/customer) use page for *pagination*,
+        // Cabinet and mobile requests (cabinet-provider/customer, mobile-provider) use page for *pagination*,
         // not to signal a frontend booking-form context. Without this guard, sending
         // page=1 from a provider JWT makes $isFrontEnd=true, which skips the auth block,
         // clears provider scoping, and adds show=1 — exposing all published events.
-        $isCabinetPage = $command->getPage() === 'cabinet';
+        $isCabinetPage = $command->isCabinetOrMobilePage();
 
         $isFrontEnd = isset($params['page']) && empty($params['group']) && !$isCabinetPage;
 
@@ -306,7 +310,7 @@ class GetEventsCommandHandler extends CommandHandler
             ) {
                 $timeZone = !empty($params['timeZone'])
                     ? $params['timeZone']
-                    : ($user && $user->getType() === Entities::PROVIDER ? $providerAS->getTimeZone($user) : 'UTC');
+                    : ($user && $user->getType() === Entities::PROVIDER ? $providerAS->getUserTimeZone($user) : 'UTC');
 
                 /** @var EventPeriod $period */
                 foreach ($event->getPeriods()->getItems() as $period) {
@@ -397,6 +401,10 @@ class GetEventsCommandHandler extends CommandHandler
                     return $picture1['position'] <=> $picture2['position'];
                 }
             );
+
+            foreach ($eventArray['bookings'] as $key => $booking) {
+                $eventArray['bookings'][$key]['paymentSummary'] = $reservationService->getBookingPaymentSummary(CustomerBookingFactory::create($booking));
+            }
 
             $eventsArray[] = array_merge($eventArray, $eventsInfo);
         }

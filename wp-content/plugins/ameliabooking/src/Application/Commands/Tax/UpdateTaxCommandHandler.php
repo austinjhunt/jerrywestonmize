@@ -51,7 +51,7 @@ class UpdateTaxCommandHandler extends CommandHandler
      * @throws ContainerException
      * @throws NotFoundException
      */
-    public function handle(UpdateTaxCommand $command)
+    public function handle(UpdateTaxCommand $command): CommandResult
     {
         if (!$command->getPermissionService()->currentUserCanWrite(Entities::TAXES)) {
             throw new AccessDeniedException('You are not allowed to update tax.');
@@ -66,6 +66,11 @@ class UpdateTaxCommandHandler extends CommandHandler
         $result = new CommandResult();
 
         $this->checkMandatoryFields($command);
+
+        // Checked here, not in TaxFactory, so taxes and booking tax snapshots saved earlier still load.
+        if (!is_numeric($command->getField('amount')) || (float)$command->getField('amount') <= 0) {
+            throw new InvalidArgumentException('Tax amount must be greater than zero');
+        }
 
         /** @var Tax $tax */
         $tax = TaxFactory::create($command->getFields());

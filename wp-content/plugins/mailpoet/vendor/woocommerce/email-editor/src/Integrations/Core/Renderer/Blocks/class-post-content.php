@@ -32,12 +32,32 @@ $post_content = $email_post->post_content;
 if ( has_block( 'core/nextpage', $email_post ) ) {
 $post_content .= wp_link_pages( array( 'echo' => 0 ) );
 }
+$wpautop_priority = has_blocks( $post_content ) ? false : has_filter( 'the_content', 'wpautop' );
+if ( false !== $wpautop_priority ) {
+$post_content = wpautop( $post_content );
+remove_filter( 'the_content', 'wpautop', $wpautop_priority );
+}
+try {
 $post_content = apply_filters( 'the_content', str_replace( ']]>', ']]&gt;', $post_content ) );
+} finally {
+if ( false !== $wpautop_priority ) {
+add_filter( 'the_content', 'wpautop', $wpautop_priority );
+}
 $post = $backup_post;
 $wp_query = $backup_query;
+}
 if ( empty( $post_content ) ) {
 return '';
 }
-return $post_content;
+return $this->remove_web_only_image_attributes( $post_content );
+}
+private function remove_web_only_image_attributes( string $content ): string {
+$html = new \WP_HTML_Tag_Processor( $content );
+while ( $html->next_tag( array( 'tag_name' => 'img' ) ) ) {
+foreach ( array( 'loading', 'decoding', 'fetchpriority', 'srcset', 'sizes' ) as $attribute_name ) {
+$html->remove_attribute( $attribute_name );
+}
+}
+return $html->get_updated_html();
 }
 }

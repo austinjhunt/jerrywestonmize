@@ -144,7 +144,9 @@ class PackageCustomerAddedEventHandler
                 'email',
                 null,
                 null,
-                ''
+                '',
+                false,
+                !empty($packageReservation['customer']['id']) ? (int)$packageReservation['customer']['id'] : null
             );
 
             $webHookService->process(self::PACKAGE_PURCHASED, $packageReservation, null);

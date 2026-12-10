@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function shortcode_render_can_apply_wpforms_filters( $shortcode ) {
 	if ( ! class_exists( "WPForms" ) ) {
 		return false;

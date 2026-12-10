@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter('extendbuilder_wp_data', function ($value) {
     $pages = get_pages(array(
         'post_status' => array('publish', 'draft'),

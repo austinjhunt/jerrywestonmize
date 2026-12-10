@@ -224,12 +224,23 @@ class MolliePaymentCommandHandler extends CommandHandler
         $result->setMessage(FrontendStrings::getCommonStrings()['payment_error']);
         $result->setData(
             [
-                'message' => $response->getMessage() && json_decode($response->getMessage(), true) !== false ?
-                    json_decode($response->getMessage(), true)['detail'] : '',
+                'message' => self::clientErrorMessageFromFailedExecute($response->getMessage()),
                 'paymentSuccessful' => false,
             ]
         );
 
         return $result;
+    }
+
+    /**
+     * @param string|null $message Raw provider message from a failed Mollie execute() response.
+     */
+    private static function clientErrorMessageFromFailedExecute(?string $message): string
+    {
+        $decoded = json_decode($message ?? '', true);
+
+        return is_array($decoded)
+            ? ($decoded['detail'] ?? $message)
+            : ($message ?? '');
     }
 }

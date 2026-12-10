@@ -3,13 +3,19 @@
 namespace AmeliaBooking\Infrastructure\WP\SettingsService;
 
 use AmeliaBooking\Application\Services\Location\AbstractCurrentLocation;
+use AmeliaBooking\Application\Services\Review\ReviewNotificationSettingsService;
+use AmeliaBooking\Application\Services\User\ProviderApplicationService;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Domain\Services\Settings\SettingsStorageInterface;
+use AmeliaBooking\Application\Services\Payment\StripeEmployeeConnectGate;
 use AmeliaBooking\Infrastructure\Licence;
 use AmeliaBooking\Plugin;
 use AmeliaBooking\Infrastructure\WP\Integrations\PluginInstaller;
+use AmeliaBooking\Infrastructure\WP\Upgrade\UpgradeUrlService;
 use AmeliaBooking\Infrastructure\WP\UserRoles\SuperAdminRoleService;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
+use Throwable;
 
 /**
  * Class SettingsStorage
@@ -54,9 +60,11 @@ class SettingsStorage implements SettingsStorageInterface
     }
 
     /**
-     * @return array
+     * Saved settings as stored, without the constructor's side effects (AMELIA_LOCALE, timezone, licence modifiers)
+     *
+     * @return array|null
      */
-    private function getSavedSettings()
+    public static function getSavedSettings(): ?array
     {
         return json_decode(get_option('amelia_settings'), true);
     }
@@ -80,6 +88,25 @@ class SettingsStorage implements SettingsStorageInterface
     public function getCategorySettings($settingCategoryKey)
     {
         return $this->settingsCache[$settingCategoryKey] ?? null;
+    }
+
+    /**
+     * @param string $settingCategoryKey
+     * @param string $settingKey
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getPersistedCategorySetting(string $settingCategoryKey, string $settingKey): ?array
+    {
+        $saved = self::getSavedSettings();
+
+        if (!is_array($saved)) {
+            return null;
+        }
+
+        $value = $saved[$settingCategoryKey][$settingKey] ?? null;
+
+        return is_array($value) ? $value : null;
     }
 
     /**
@@ -115,9 +142,9 @@ class SettingsStorage implements SettingsStorageInterface
     /**
      * Return settings for frontend
      *
-     * @return array|mixed
+     * @return array
      */
-    public function getFrontendSettings()
+    public function getFrontendSettings(): array
     {
         $phoneCountryCode = $this->getSetting('general', 'phoneDefaultCountryCode');
         $ipLocateApyKey   = $this->getSetting('general', 'ipLocateApiKey');
@@ -125,8 +152,10 @@ class SettingsStorage implements SettingsStorageInterface
         $capabilities           = [];
         $additionalCapabilities = [];
         if (is_admin()) {
-            $currentScreenId = get_current_screen()->id;
-            $currentScreen   = substr($currentScreenId, strrpos($currentScreenId, '-') + 1);
+            // admin-ajax requests (e.g. the block editor live preview) have no current screen.
+            $screen          = function_exists('get_current_screen') ? get_current_screen() : null;
+            $currentScreenId = $screen ? (string)$screen->id : '';
+            $currentScreen   = (string)substr($currentScreenId, strrpos($currentScreenId, '-') + 1);
 
             $capabilities = [
                 'canRead'        => current_user_can('amelia_read_' . $currentScreen),
@@ -185,8 +214,6 @@ class SettingsStorage implements SettingsStorageInterface
                 'gMapApiKey'                                => !empty($this->getSetting('general', 'gMapApiKey')),
                 'googleClientId'                            => $this->getSetting('googleCalendar', 'clientID'),
                 'googleAccessToken'                         => !empty($this->getSetting('googleCalendar', 'accessToken')),
-                'googleAccountData'                         => $this->getSetting('googleCalendar', 'googleAccountData'),
-                'outlookAccountData'                        => $this->getSetting('outlookCalendar', 'outlookAccountData'),
                 'addToCalendar'                             => $this->getSetting('general', 'addToCalendar'),
                 'requiredPhoneNumberField'                  => $this->getSetting('general', 'requiredPhoneNumberField'),
                 'requiredEmailField'                        => $this->getSetting('general', 'requiredEmailField'),
@@ -417,10 +444,13 @@ class SettingsStorage implements SettingsStorageInterface
                 'stripe'                     => [
                     'enabled'            => $this->getSetting('payments', 'stripe')['enabled'],
                     'testMode'           => $this->getSetting('payments', 'stripe')['testMode'],
-                    'livePublishableKey' => $this->getSetting('payments', 'stripe')['livePublishableKey'],
-                    'testPublishableKey' => $this->getSetting('payments', 'stripe')['testPublishableKey'],
+                    'livePublishableKey' => $this->getStripeFrontendPublishableKey(false),
+                    'testPublishableKey' => $this->getStripeFrontendPublishableKey(true),
                     'connect'            => $this->getSetting('payments', 'stripe')['connect'],
                     'address'            => $this->getSetting('payments', 'stripe')['address'],
+                    'employeeConnectAvailable' => StripeEmployeeConnectGate::isEmployeeConnectAvailable(
+                        $this->getSetting('payments', 'stripe')
+                    ),
                 ],
                 'wc'                         => [
                     'enabled'      => $this->getSetting('payments', 'wc')['enabled'],
@@ -438,7 +468,7 @@ class SettingsStorage implements SettingsStorageInterface
                     'clientLiveId'   => $this->getSetting('payments', 'square')['clientLiveId'],
                     'clientTestId'   => $this->getSetting('payments', 'square')['clientTestId'],
                     'testMode'       => $this->getSetting('payments', 'square')['testMode'],
-                    'locationId'     => $this->getSetting('payments', 'square')['locationId']
+                    'locationId'     => $this->getSetting('payments', 'square')['locationId'],
                 ],
                 'razorpay'                   => [
                     'enabled' => $this->getSetting('payments', 'razorpay')['enabled'],
@@ -545,10 +575,14 @@ class SettingsStorage implements SettingsStorageInterface
             'featuresIntegrations'   => Licence\Licence::filterFeaturesByLicense(
                 $this->getCategorySettings('featuresIntegrations')
             ),
+            'reviews'                => Licence\Licence::isFeatureEnabledWithLicense(
+                'ratingsReviews',
+                $this->getSetting('featuresIntegrations', 'ratingsReviews')
+            ) ? $this->getCategorySettings('reviews') : ReviewNotificationSettingsService::DEFAULT_SETTINGS,
         ];
     }
 
-    public function getBackendSettings()
+    public function getBackendSettings(): array
     {
         $capabilities = [];
 
@@ -563,6 +597,7 @@ class SettingsStorage implements SettingsStorageInterface
                 'resources',
                 'finance',
                 'coupons',
+                'reviews',
                 'taxes',
                 'locations',
                 'custom_fields',
@@ -605,6 +640,10 @@ class SettingsStorage implements SettingsStorageInterface
             $userType = 'provider';
         }
 
+        if (is_admin() && $userType === 'provider' && $this->getSetting('roles', 'allowWriteCustomers')) {
+            $capabilities['canWriteCustomers'] = true;
+        }
+
         $isCurrentUserSuperAdmin = $superAdminService->isCurrentUserSuperAdmin();
         $canAccessActivation = $superAdminService->canAccessActivationSettings();
 
@@ -613,6 +652,9 @@ class SettingsStorage implements SettingsStorageInterface
             'isSuperAdmin'         => $isCurrentUserSuperAdmin,
             'isSuperAdminRoleAvailable' => SuperAdminRoleService::isAvailable(),
             'superAdminCount'      => $superAdminService->countSuperAdmins(),
+            'upgradeUrl'           => Licence\Licence::isPremium()
+                ? ''
+                : UpgradeUrlService::get(UpgradeUrlService::CONTEXT_DASHBOARD),
             'activation'           => [
                 'active'  => (bool)$this->getSetting('activation', 'active'),
                 'licence' => $canAccessActivation ? $this->getSetting('activation', 'licence') : null,
@@ -624,7 +666,15 @@ class SettingsStorage implements SettingsStorageInterface
             ],
             'whiteLabel'           => [
                 'pluginName'        => $this->getSetting('whiteLabel', 'pluginName'),
+                // Prefix the admin pages are actually registered under, so the app can build
+                // wp-admin URLs without leaking the plugin name.
+                'menuSlugPrefix'    => PageSlugService::getPrefix(),
+                'menuParentSlug'    => PageSlugService::getParentSlug(),
+                // Label the menu falls back to when no plugin name is configured, so the app
+                // re-renders the same neutral name PHP already painted.
+                'menuNameDefault'   => PageSlugService::getDefaultBrandedName(),
                 'hideExternalLinks' => $this->getSetting('whiteLabel', 'hideExternalLinks'),
+                'hideLogo'          => (bool)$this->getSetting('whiteLabel', 'hideLogo'),
                 'pictureFullPath'   => $this->getSetting('whiteLabel', 'pictureFullPath'),
                 'pictureThumbPath'  => $this->getSetting('whiteLabel', 'pictureThumbPath'),
             ],
@@ -722,7 +772,6 @@ class SettingsStorage implements SettingsStorageInterface
                     'general',
                     'redirectUrlAfterAppointment'
                 ),
-                'requiredPhoneNumberField'                  => $this->getSetting('general', 'requiredPhoneNumberField'),
                 'sortingPackages'                           => $this->getSetting('general', 'sortingPackages'),
                 'sortingServices'                           => $this->getSetting('general', 'sortingServices'),
                 'timeSlotLength'                            => $this->getSetting('general', 'timeSlotLength'),
@@ -829,14 +878,17 @@ class SettingsStorage implements SettingsStorageInterface
                         $this->getSetting('featuresIntegrations', 'mollie')
                     ) &&
                         $this->getSetting('payments', 'mollie')['enabled'] &&
-                        (($this->getSetting('payments', 'mollie')['testMode'] && $this->getSetting(
-                            'payments',
-                            'mollie'
-                        )['testApiKey']) ||
+                        (
+                            !empty($this->getSetting('payments', 'mollie')['accessToken']['access_token']) ||
+                            ($this->getSetting('payments', 'mollie')['testMode'] && $this->getSetting(
+                                'payments',
+                                'mollie'
+                            )['testApiKey']) ||
                             (! $this->getSetting('payments', 'mollie')['testMode'] && $this->getSetting(
                                 'payments',
                                 'mollie'
-                            )['liveApiKey']))
+                            )['liveApiKey'])
+                        )
                 ],
                 'onSite'                => $this->getSetting('payments', 'onSite'),
                 'taxes'                 => array_merge(
@@ -895,15 +947,11 @@ class SettingsStorage implements SettingsStorageInterface
                         $this->getSetting('featuresIntegrations', 'stripe')
                     ) &&
                         $this->getSetting('payments', 'stripe')['enabled'] &&
-                        (($this->getSetting('payments', 'stripe')['testMode'] && $this->getSetting(
-                            'payments',
-                            'stripe'
-                        )['testPublishableKey'] && $this->getSetting('payments', 'stripe')['testSecretKey']) ||
-                            (! $this->getSetting('payments', 'stripe')['testMode'] && $this->getSetting(
-                                'payments',
-                                'stripe'
-                            )['livePublishableKey'] && $this->getSetting('payments', 'stripe')['liveSecretKey'])),
+                        $this->isStripeConfigured(),
                     'connect' => $this->getSetting('payments', 'stripe')['connect'],
+                    'employeeConnectAvailable' => StripeEmployeeConnectGate::isEmployeeConnectAvailable(
+                        $this->getSetting('payments', 'stripe')
+                    ),
                 ],
                 'square'                => [
                     'active' =>
@@ -925,6 +973,11 @@ class SettingsStorage implements SettingsStorageInterface
                 ]
             ],
 
+            'reviews'      => Licence\Licence::isFeatureEnabledWithLicense(
+                'ratingsReviews',
+                $this->getSetting('featuresIntegrations', 'ratingsReviews')
+            ) ? $this->getCategorySettings('reviews') : ReviewNotificationSettingsService::DEFAULT_SETTINGS,
+
             'role'         => $userType,
             'roles'        => [
                 'providerBadges'          => Licence\Licence::isFeatureEnabledWithLicense(
@@ -940,12 +993,13 @@ class SettingsStorage implements SettingsStorageInterface
                 'allowWriteEvents'            => $this->getSetting('roles', 'allowWriteEvents'),
             ],
             'weekSchedule' => $this->getCategorySettings('weekSchedule'),
+            'wpUserId'     => $wpUser->ID,
             'wordpress'    => [
                 'dateFormat'  => $this->getSetting('wordpress', 'dateFormat'),
                 'locale'      => AMELIA_LOCALE,
                 'startOfWeek' => (int)$this->getSetting('wordpress', 'startOfWeek'),
                 'timeFormat'  => $this->getSetting('wordpress', 'timeFormat'),
-                'timezone'    => $this->getSetting('wordpress', 'timeZoneString'),
+                'timezone'    => $this->getUserTimeZone(),
                 'gmtOffset'   => $this->getSetting('wordpress', 'gmtOffset'),
             ],
             'zoom'         => [
@@ -964,6 +1018,26 @@ class SettingsStorage implements SettingsStorageInterface
                 'active'    => PluginInstaller::isPluginActive('ivyforms'),
             ],
         ];
+    }
+
+    private function getUserTimeZone(): string
+    {
+        try {
+            $container = require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php';
+
+            /** @var ProviderApplicationService $providerAS */
+            $providerAS = $container->get('application.user.provider.service');
+
+            $timeZone = $providerAS->getUserTimeZone($container->get('logged.in.user'));
+
+            if ($timeZone === DateTimeService::getTimeZone()->getName()) {
+                return $this->getSetting('wordpress', 'timeZoneString');
+            }
+
+            return $timeZone;
+        } catch (Throwable $e) {
+            return $this->getSetting('wordpress', 'timeZoneString');
+        }
     }
 
     /**
@@ -1000,9 +1074,9 @@ class SettingsStorage implements SettingsStorageInterface
     /**
      * @param array $settings
      *
-     * @return mixed|void
+     * @return bool
      */
-    public function setAllSettings($settings)
+    public function setAllSettings($settings): bool
     {
         foreach ($settings as $settingCategoryKey => $settingValues) {
             $this->settingsCache[$settingCategoryKey] = $settingValues;
@@ -1016,6 +1090,56 @@ class SettingsStorage implements SettingsStorageInterface
         }
 
         unset($settingsCopy['wordpress']);
-        update_option('amelia_settings', json_encode($settingsCopy));
+        $encoded = json_encode($settingsCopy);
+
+        if ($encoded === false) {
+            return false;
+        }
+
+        if (update_option('amelia_settings', $encoded)) {
+            return true;
+        }
+
+        // update_option() returns false when the value is unchanged or when the write fails.
+        return get_option('amelia_settings') === $encoded;
+    }
+
+    /**
+     * @return bool
+     */
+    private function isStripeConfigured(): bool
+    {
+        $stripeSettings = $this->getSetting('payments', 'stripe');
+
+        if (!empty($stripeSettings['accessToken']['access_token'])) {
+            return true;
+        }
+
+        if (!empty($stripeSettings['testMode'])) {
+            return !empty($stripeSettings['testPublishableKey']) && !empty($stripeSettings['testSecretKey']);
+        }
+
+        return !empty($stripeSettings['livePublishableKey']) && !empty($stripeSettings['liveSecretKey']);
+    }
+
+    /**
+     * @param bool $testMode
+     *
+     * @return string
+     */
+    private function getStripeFrontendPublishableKey(bool $testMode): string
+    {
+        $stripeSettings = $this->getSetting('payments', 'stripe');
+
+        if (
+            !empty($stripeSettings['accessToken']['stripe_publishable_key']) &&
+            (bool)$stripeSettings['testMode'] === $testMode
+        ) {
+            return (string) $stripeSettings['accessToken']['stripe_publishable_key'];
+        }
+
+        $publishableKey = $testMode ? $stripeSettings['testPublishableKey'] : $stripeSettings['livePublishableKey'];
+
+        return is_string($publishableKey) ? $publishableKey : '';
     }
 }

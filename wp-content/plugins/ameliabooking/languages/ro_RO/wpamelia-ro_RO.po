@@ -34,6 +34,30 @@ msgid "# of bookings"
 msgstr "# de rezervări"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr "%1$s, %2$s, a fost anulat."
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr "%1$s, %2$s, a fost respinsă."
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr "%1$s rezervat %2$s la %3$s."
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr "%1$s pe %2$s a suferit o modificare de stare."
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr "%1$s de pe %2$s a fost actualizat."
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Eveniment rezervat"
 
@@ -218,6 +242,9 @@ msgstr "15 min"
 msgid "1 day"
 msgstr "1 zi"
 
+msgid "1 hour after"
+msgstr "1 oră mai târziu"
+
 msgid "1 week"
 msgstr "O săptămână"
 
@@ -235,6 +262,9 @@ msgstr "1 min"
 
 msgid "20min"
 msgstr "20 min"
+
+msgid "24 hours after"
+msgstr "24 de ore mai târziu"
 
 msgid "2 days"
 msgstr "2 zile"
@@ -301,6 +331,14 @@ msgstr "8 ore"
 
 msgid "9h"
 msgstr "9 ore"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -441,13 +479,13 @@ msgid "Activate"
 msgstr "Activați"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Activează acum"
 
 msgid "Activate with Envato"
 msgstr "Activați cu Envato"
 
 msgid "Activate your license to unlock the features included in your plan."
-msgstr ""
+msgstr "Activează-ți licența pentru a debloca funcțiile incluse în planul tău."
 
 msgid "Activated with Envato"
 msgstr "Activat cu Envato"
@@ -567,6 +605,9 @@ msgstr "Adăugați ziua(ile)"
 msgid "Add day off"
 msgstr "Adaugă zi liberă"
 
+msgid "Add device"
+msgstr "Adăugare dispozitiv"
+
 msgid "Add duration"
 msgstr "Adăugați durata"
 
@@ -621,6 +662,11 @@ msgstr "Adăugați servicii"
 msgid "Add special day"
 msgstr "Adaugă zi specială"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Adaugă În Calendar"
 
@@ -654,6 +700,15 @@ msgstr "După"
 msgid ""
 "After account activation, subscribers will be created as customers in Amelia "
 msgstr "După activarea contului, abonații vor fi creați ca clienți în Amelia"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
+"După generarea unui cod, introduceți-l pe terminalul Square pentru a-l "
+"asocia cu {pluginName}. Odată conectat, starea se va actualiza automat la "
+"„Asociat”."
 
 msgid "After with space"
 msgstr "După cu spațiu"
@@ -864,7 +919,7 @@ msgid "Already have an account?"
 msgstr "Ai deja un cont?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Ai cumpărat deja Amelia?"
 
 msgid "Also cancel and delete future events"
 msgstr "Anulează și șterge și evenimentele viitoare"
@@ -889,6 +944,11 @@ msgstr "Setări profil Amelia"
 
 msgid "Amelia Users Settings"
 msgstr "Setările utilizatorilor Amelia"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Suma"
@@ -925,7 +985,7 @@ msgid "Apple Calendar setup"
 msgstr "Configurarea Calendarului Apple"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Evenimentele din calendarul Apple"
 
 msgid "Application (client) ID"
 msgstr "ID aplicație (client)."
@@ -999,6 +1059,9 @@ msgstr "Rezervarea nu poate fi reprogramată"
 msgid "Appointment canceled"
 msgstr "Programare anulată"
 
+msgid "Appointment completed"
+msgstr "Programare finalizată"
+
 msgid "Appointment date"
 msgstr "Data programării"
 
@@ -1071,6 +1134,9 @@ msgstr "Note pentru rezervare"
 msgid "Appointment price"
 msgstr "Preț rezervare"
 
+msgid "Appointment reminder"
+msgstr "Memento pentru programare"
+
 msgid "Appointment repeats"
 msgstr "Repetarea programărilor"
 
@@ -1083,6 +1149,9 @@ msgstr "Ora de începere a programării"
 msgid "Appointment status"
 msgstr "Starea de numire"
 
+msgid "Appointment status changed"
+msgstr "Starea programării s-a schimbat"
+
 msgid "Appointment status has been changed to "
 msgstr "Statutul programării a fost schimbat în "
 
@@ -1091,6 +1160,9 @@ msgstr "Starea programării a fost actualizată."
 
 msgid "Appointment title"
 msgstr "Titlul programării"
+
+msgid "Appointment updated"
+msgstr "Programare actualizată"
 
 msgid "Appointments"
 msgstr "Rezervări"
@@ -1101,11 +1173,17 @@ msgstr "Programări rezervate"
 msgid "Appointments from the first package expire on:"
 msgstr "Note pentru rezervare"
 
+msgid "Appointments have been created."
+msgstr "Au fost create programări."
+
 msgid "Appointments in this package"
 msgstr "Note pentru rezervare"
 
 msgid "Appointments in this service"
 msgstr "Programări în acest serviciu"
+
+msgid "Appointments only"
+msgstr "Numai cu programări"
 
 msgid "Appointments to book"
 msgstr "Programări de rezervat"
@@ -1118,6 +1196,9 @@ msgstr "Linkul de aprobare al programării"
 
 msgid "Approved"
 msgstr "Aprobat"
+
+msgid "Approved reviews"
+msgstr "Recenzii aprobate"
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Ești sigur? Această acțiune nu poate fi anulată."
@@ -1134,6 +1215,8 @@ msgstr "Sunteți sigur că doriți să anulați aceasta rezervare?"
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Sigur doriți să anulați această rezervare? Această acțiune nu poate fi "
+"anulată."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Sigur doriți să anulați acest eveniment?"
@@ -1171,6 +1254,13 @@ msgstr "Sigur doriți să ștergeți acest voucher?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "Sigur doriți să ștergeți acest client?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+"Sigur vrei să ștergi acest cod de dispozitiv? Această acțiune nu poate fi "
+"anulată."
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Sigur doriți să ștergeți acest membru staff?"
 
@@ -1194,6 +1284,11 @@ msgstr "Sigur doriți să ștergeți această rezervare de pachet?"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Sigur doriți să ștergeți acest serviciu?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
+"Sigur vrei să ștergi această recenzie? Această acțiune nu poate fi anulată."
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Sigur doriți să ștergeți acest serviciu?"
@@ -1363,6 +1458,9 @@ msgstr "Aprobare automată a rezervării după efectuarea plății"
 msgid "Auto-fill your details using:"
 msgstr "Completați automat datele folosind:"
 
+msgid "Auto-send rating link"
+msgstr "Trimitere automată a linkului de evaluare"
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1404,6 +1502,9 @@ msgstr "Creează automat o pagină de eveniment pentru evenimentele noi"
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Creează automat utilizatorul {pluginName} Client"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr "Trimiteți automat clienților un e-mail cu un link unic de evaluare."
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
@@ -1411,6 +1512,15 @@ msgstr ""
 "Generați automat facturi pentru fiecare rezervare, ceea ce face ca plățile "
 "să fie mai ușoare, mai transparente și complet optimizate atât pentru dvs., "
 "cât și pentru clienții dvs."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
+"Invitați automat clienții să evalueze programările lor. Verificați și "
+"aprobați feedback-ul înainte ca acesta să fie publicat și urmăriți cu "
+"ușurință performanța echipei și a serviciilor dvs."
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1445,6 +1555,12 @@ msgstr "Disponibil în licență Elite"
 
 msgid "Available in package"
 msgstr "Disponibil la pachet"
+
+msgid "Average rating"
+msgstr "Evaluare medie"
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr "Evaluările medii vor apărea aici odată ce vor fi trimise recenziile."
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1677,6 +1793,12 @@ msgstr "Închidere rezervare descrescător"
 
 msgid "Booking Confirmed"
 msgstr "Rezervare confirmată"
+
+msgid "Booking Date Asc"
+msgstr "Data rezervării (în ordine crescătoare)"
+
+msgid "Booking Date Desc"
+msgstr "Descrierea datei rezervării"
 
 msgid "Booking Details"
 msgstr "Detalii rezervare"
@@ -1973,6 +2095,9 @@ msgstr "Anulați următoarele"
 msgid "Cancel package"
 msgstr "Anulează pachetul"
 
+msgid "Cancel terminal payment"
+msgstr "Anulează plata prin terminal"
+
 msgid "Canceled"
 msgstr "Anulată"
 
@@ -2108,13 +2233,25 @@ msgstr "Schimbă starea grupului"
 msgid "Change password"
 msgstr "Schimbaţi parola"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr "Taxă la terminal"
+
 msgid "Charge type"
 msgstr "Tip de încărcare"
+
+msgid "Charge {amount}"
+msgstr "Taxă {amount}"
 
 msgid "Check customer's name for existing email/phone when booking"
 msgstr ""
 "Verificați numele clientului pentru e-mailul/telefonul existent în momentul "
 "rezervării"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2255,6 +2392,11 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Alegeți versiunea de aspect"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+"Alegeți setările pentru afișarea evaluărilor și recenziilor pe site-ul de "
+"rezervări."
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2271,8 +2413,13 @@ msgstr "Alegeți când se termină repetarea"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "Alegeți dacă doriți să gestionați servicii, evenimente sau ambele."
 
-msgid "Choose which tab users see first when they log in"
+msgid "Choose which Square POS terminal to process this {amount} payment."
 msgstr ""
+"Alegeți terminalul POS Square pe care doriți să procesați această plată "
+"{amount}."
+
+msgid "Choose which tab users see first when they log in"
+msgstr "Alegeți ce filă vor vedea utilizatorii mai întâi când se autentifică"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Alegerea aspectului primului pas în formularul pas cu pas"
@@ -2364,6 +2511,17 @@ msgstr ""
 "Colectați informații suplimentare de la clienți înainte ca aceștia să "
 "finalizeze o rezervare."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+"Colectați și moderați evaluările și recenziile clienților după programări."
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+"Colectați mai multe opinii prin solicitări de evaluare trimise automat după "
+"fiecare programare"
+
 msgid "Collect the information your business truly needs"
 msgstr "Colectează informațiile de care afacerea ta are cu adevărat nevoie"
 
@@ -2375,6 +2533,9 @@ msgstr "Culori"
 
 msgid "Colors & Fonts"
 msgstr "Culori și fonturi"
+
+msgid "Coming soon"
+msgstr "În curând"
 
 msgid "Comma-dot"
 msgstr "Virgulă-punct"
@@ -2461,7 +2622,7 @@ msgid "Confirm"
 msgstr "Confirmă"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Confirmați anularea"
 
 msgid "Confirm My Appointment"
 msgstr "Confirmă-mi programarea"
@@ -2988,6 +3149,13 @@ msgstr "Clientul a fost actualizat."
 
 msgid "Customer information"
 msgstr "Informații despre client"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
+"Clientul interacționează cu terminalul Square. Vă rugăm să așteptați "
+"confirmarea plății."
 
 msgid "Customer last name"
 msgstr "Nume client"
@@ -3942,6 +4110,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3952,6 +4130,17 @@ msgstr ""
 "<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Vă mulțumim că ați ales compania noastră,"
 "<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4136,7 +4325,7 @@ msgid "Default back end page"
 msgstr "Pagina implicită a back-end-ului"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Filă de destinație implicită"
 
 msgid "Default language"
 msgstr "Limba implicita"
@@ -4213,6 +4402,12 @@ msgstr ""
 "fost utilizată o limbă suportată într-o rezervare anterioară, aceasta va fi "
 "selectată automat; altfel, o poți seta manual."
 
+msgid "Delay amount"
+msgstr "Valoarea întârzierii"
+
+msgid "Delay unit"
+msgstr "Unitate de întârziere"
+
 msgid "Delete"
 msgstr "Ștergeți"
 
@@ -4269,6 +4464,9 @@ msgstr "Ștergere profil"
 
 msgid "Delete resource"
 msgstr "Șterge resursa"
+
+msgid "Delete review"
+msgstr "Ștergeți recenzia"
 
 msgid "Delete service"
 msgstr "Șterge serviciul"
@@ -4327,11 +4525,29 @@ msgstr "Descriere"
 msgid "Description:"
 msgstr "Descriere:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+"Proiectează pagini și configurează rezervările direct în WordPress cu "
+"ajutorul comenzilor personalizabile ale blocurilor."
+
 msgid "Details"
 msgstr "Detalii"
 
 msgid "Details changed"
 msgstr "Detalii modificate"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+"Stabilește momentul în care se trimite e-mailul de urmărire care conține "
+"linkul de evaluare."
+
+msgid "Device code generated successfully"
+msgstr "Codul dispozitivului a fost generat cu succes"
+
+msgid "Device deleted successfully"
+msgstr "Dispozitivul a fost șters cu succes"
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Nu ai primit emailul? Verificați filtrul de spam sau"
@@ -4383,6 +4599,9 @@ msgstr "Reducere Ascendentă descrescător"
 msgid "Discount (%)"
 msgstr "Reducere (%)"
 
+msgid "Discount code"
+msgstr "Cod de reducere"
+
 msgid "Discount type"
 msgstr "Tip reducere"
 
@@ -4403,6 +4622,9 @@ msgid ""
 msgstr ""
 "Afișează {pluginName} formularele de rezervare și panourile pe profilele "
 "membrilor BuddyBoss."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Nu închideți procesul de import până când acesta nu s-a finalizat."
@@ -4587,6 +4809,14 @@ msgstr "Fiecare:"
 msgid "Each spot counts as one attendee."
 msgstr "Fiecare loc este considerat un participant."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+"Adăugați cu ușurință formularul de rezervare „ {pluginName} ” pe site-ul "
+"dvs. folosind constructorul de pagini intuitiv de tip „drag-and-drop” al "
+"Elementor."
+
 msgid "Easily export your customer data in one click"
 msgstr "Exportați cu ușurință datele clienților dvs. cu un singur clic"
 
@@ -4648,6 +4878,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Editați programările/evenimentele atunci când evenimentele conectate din "
+"Google Calendar sunt reprogramate sau șterse"
 
 msgid "Edit block time"
 msgstr "Editează timpul blocului"
@@ -4681,6 +4913,9 @@ msgstr "Editează pagina evenimentului"
 
 msgid "Edit location"
 msgstr "Editează locația"
+
+msgid "Edit notification template"
+msgstr "Editați șablonul de notificare"
 
 msgid "Edit package"
 msgstr "Editează pachetul"
@@ -4725,6 +4960,9 @@ msgstr ""
 "Configurați și gestionați fără efort evenimentele care se repetă conform "
 "programului preferat, oferind flexibilitate, consecvență și o experiență "
 "plăcută atât pentru afacerea dvs., cât și pentru clienții dvs."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4778,6 +5016,14 @@ msgstr "Profilul angajatului"
 
 msgid "Employee Selection"
 msgstr "Selecția angajatului"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr "Avatarul angajatului"
 
 msgid "Employee badges"
 msgstr "Insigne pentru angajați"
@@ -4894,6 +5140,9 @@ msgstr "Configurare angajat"
 msgid "Employees"
 msgstr "Staff"
 
+msgid "Employees only"
+msgstr "Numai angajați"
+
 msgid "Empower your team with seamless integrations"
 msgstr "Îmbunătățește-ți echipa cu integrări ușoare"
 
@@ -4932,6 +5181,13 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Activează utilizarea datelor"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+"Activați integrarea fără efort a formularului de rezervare de pe "
+"{pluginName} folosind modulele Divi Builder."
+
 msgid "Enable guest booking"
 msgstr "Activați rezervarea oaspeților"
 
@@ -4950,6 +5206,13 @@ msgstr "Activați evenimentul recurent"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Activează utilizarea resurselor pentru o rezervare de grup"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
+"Activați această opțiune dacă doriți ca recenziile clienților să fie "
+"obligatorii la trimiterea evaluărilor."
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5586,6 +5849,9 @@ msgstr "Etichetele evenimentului au fost salvate."
 msgid "Event tags setup"
 msgstr "Configurarea etichetelor de evenimente"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Bilete la evenimente"
 
@@ -5636,6 +5902,9 @@ msgstr "Lista de evenimente"
 
 msgid "Events list view"
 msgstr "Vizualizare listă evenimente"
+
+msgid "Events only"
+msgstr "Doar evenimente"
 
 msgid "Events pagination"
 msgstr "Paginare evenimente"
@@ -6074,6 +6343,22 @@ msgid "Generate"
 msgstr "Genera"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+"Generați aici un cod de dispozitiv și introduceți-l pe terminalul Square. "
+"După confirmarea codului, terminalul dvs. va afișa automat starea „ASOCIAT”. "
+"Utilizați numai codurile generate aici — codurile din Tabloul de bord Square "
+"nu sunt compatibile."
+
+msgid "Generate code"
+msgstr "Generează cod"
+
+msgid "Generate device code"
+msgstr "Generați codul dispozitivului"
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6082,6 +6367,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Generați linkuri de plată"
+
+msgid "Generated Device Codes"
+msgstr "Coduri de dispozitiv generate"
 
 msgid "Get in Touch"
 msgstr "Intrați în legătură"
@@ -6117,6 +6405,9 @@ msgstr "Mergi la notificări"
 
 msgid "Go to Step-by-step form"
 msgstr "Mergi la formularul pas cu pas"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -6161,7 +6452,7 @@ msgid "Google Meet setup"
 msgstr "Configurare Google Meet"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Evenimentele din calendarul Google"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Cheie secretă pentru Google reCAPTCHA v2"
@@ -6198,6 +6489,9 @@ msgstr "Biletul de grup a fost deja scanat"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Dezvoltă-ți echipa cu gestionarea nelimitată a angajaților"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Săli de sport"
@@ -6595,6 +6889,45 @@ msgstr ""
 "<b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+"Bună, <strong>%customer_first_name%</strong>,<br><br>Vă mulțumim pentru "
+"programarea la <strong>%employee_full_name%</strong> pe "
+"<strong>%appointment_date%</strong>. Sperăm că ați avut o experiență plăcută!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">Cum ați evalua experiența dumneavoastră?</div><div "
+"style=\"margin: 0 0 24px; font-family: Arial, sans-serif; font-size: 24px; "
+"letter-spacing: 4px;\"><a href=\"%rating_link%\" style=\"color: #FFC107; "
+"text-decoration: none;\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" "
+"style=\"display: inline-block; padding: 12px 24px; background-color: "
+"#1a84ee; color: #ffffff; text-decoration: none; border-radius: 4px; font-"
+"family: Arial, sans-serif; font-size: 14px; font-weight: bold;\">Lăsați o "
+"recenzie →</a><br><br>Vă mulțumim,<br><strong>%company_name%</strong>"
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6864,6 +7197,9 @@ msgstr "Ascunde locația"
 msgid "Hide locked features"
 msgstr "Ascunde funcțiile blocate"
 
+msgid "Hide logo"
+msgstr "Ascunde logo-ul"
+
 msgid "Hide package"
 msgstr "Ascunde pachetul"
 
@@ -6875,6 +7211,13 @@ msgstr "Ascunde serviciul"
 
 msgid "Hide tax"
 msgstr "Ascunde taxa"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
+"Ascunde logo-ul de pe paginile pluginului, din meniul de administrare "
+"WordPress și din bara de instrumente de administrare."
 
 msgid "Hide tips & suggestions"
 msgstr "Ascunde sfaturile și sugestiile"
@@ -6888,6 +7231,9 @@ msgstr "Text cu preț mai mare"
 msgid "Highest price"
 msgstr "Cel mai mare preț"
 
+msgid "Highest rating"
+msgstr "Cea mai bună evaluare"
+
 msgid "Host link"
 msgstr "Link gazdă"
 
@@ -6899,6 +7245,9 @@ msgstr "Ora"
 
 msgid "Hours"
 msgstr "Ore"
+
+msgid "How device pairing works"
+msgstr "Cum funcționează asocierea dispozitivelor"
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Pentru câți participanți doriți să rezervați un eveniment?"
@@ -6912,8 +7261,14 @@ msgstr "Cum se procedează"
 msgid "How to get your"
 msgstr "Cum să obțineți"
 
+msgid "How was your appointment?"
+msgstr "Cum a fost programarea ta?"
+
 msgid "How will you use {pluginName}?"
 msgstr "Cum veți folosi {pluginName}?"
+
+msgid "How would you rate your experience?"
+msgstr "Cum ați evalua experiența dumneavoastră?"
 
 msgid "ID"
 msgstr ""
@@ -7130,7 +7485,7 @@ msgid "Import failed. Review the details below."
 msgstr "Importul a eșuat. Verificați detaliile de mai jos."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Importați sau exportați datele dvs. din Amelia."
 
 msgid "Import progress"
 msgstr "Progresul importului"
@@ -7532,6 +7887,9 @@ msgstr "Cheie publicabilă Stripe nevalidă."
 
 msgid "Invalid Stripe secret key."
 msgstr "Cheie secretă Stripe invalidă."
+
+msgid "Invalid written review."
+msgstr "Recenzie scrisă invalidă."
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Insigna reCAPTCHA invizibilă"
@@ -7996,6 +8354,9 @@ msgstr "Text cu preț mai mic"
 msgid "Lowest price"
 msgstr "Cel mai mic pret"
 
+msgid "Lowest rating"
+msgstr "Cea mai mică evaluare"
+
 msgid "Mail service"
 msgstr "Serviciu de mail"
 
@@ -8248,14 +8609,25 @@ msgstr "Minute"
 msgid "Missing required fields:"
 msgstr "Lipsesc câmpurile obligatorii:"
 
+msgid "Mobile App"
+msgstr "Aplicație mobilă"
+
 msgid "Mobile menu"
 msgstr "Meniul mobil"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Link de plată Mollie"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Lun"
@@ -8274,6 +8646,9 @@ msgstr "Luni"
 
 msgid "More Features Zero Limits"
 msgstr "Mai multe funcționalități, fără limite"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Mai multe opțiuni"
@@ -8354,6 +8729,10 @@ msgstr "Trebuie să actualizați zilele libere ale companiei?"
 msgid "New"
 msgstr "Nou"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Rezervare nouă"
 
@@ -8426,6 +8805,9 @@ msgstr "Serviciu nou"
 msgid "New tax"
 msgstr "Noua taxă"
 
+msgid "Newest first"
+msgstr "Cele mai noi primele"
+
 msgid "Next"
 msgstr "Următorul"
 
@@ -8437,6 +8819,9 @@ msgstr "Memento pentru ziua următoare"
 
 msgid "Next image"
 msgstr "Următoarea imagine"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Nu"
@@ -8487,6 +8872,9 @@ msgstr "Încă nu există programări"
 
 msgid "No attendees found"
 msgstr "Nu s-au găsit participanți"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Nu există programări rezervate"
@@ -8551,6 +8939,16 @@ msgstr "Nu s-au găsit pachete"
 msgid "No packages yet"
 msgstr "Încă nu există pachete"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+"Nu s-au găsit terminale Square asociate. Asociați mai întâi un terminal în "
+"setările Square POS."
+
+msgid "No ratings to display"
+msgstr "Nu există evaluări de afișat"
+
 msgid "No resources yet"
 msgstr "Încă nu există resurse"
 
@@ -8565,6 +8963,12 @@ msgstr "Nu au fost găsite rezultate..."
 
 msgid "No results found for"
 msgstr "Nu au fost găsite rezultate pentru"
+
+msgid "No reviews found"
+msgstr "Nu s-au găsit recenzii"
+
+msgid "No reviews yet"
+msgstr "Nicio recenzie încă"
 
 msgid "No services or employees available"
 msgstr "Nu există servicii sau angajați disponibili"
@@ -8589,6 +8993,9 @@ msgstr "Nu există evenimente viitoare"
 
 msgid "No usage limit"
 msgstr "Fără limită de utilizare"
+
+msgid "None"
+msgstr "Niciuna"
 
 msgid "Not available"
 msgstr "Indisponibil"
@@ -8652,6 +9059,9 @@ msgstr "Starea notificării nu a fost actualizată."
 
 msgid "Notification template"
 msgstr "Șablon de notificare"
+
+msgid "Notification trigger"
+msgstr "Declanșator de notificare"
 
 msgid "Notification type"
 msgstr "Tip de notificare"
@@ -8766,6 +9176,9 @@ msgstr ""
 "Oferiți vânzări suplimentare sau beneficii adiționale în cadrul unui "
 "serviciu folosind extraopțiuni."
 
+msgid "Oldest first"
+msgstr "Cele mai vechi primele"
+
 msgid "Oliver"
 msgstr ""
 
@@ -8804,6 +9217,10 @@ msgstr "În aceeași zi a fiecărei luni"
 
 msgid "Once Off"
 msgstr "O dată liberă"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
+"După ce clienții trimit recenzii, acestea vor apărea aici pentru moderare."
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8964,6 +9381,9 @@ msgstr "Se deschide la:"
 msgid "Option {number}"
 msgstr "Opțiune {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Opțiuni"
 
@@ -9026,7 +9446,7 @@ msgstr ""
 "configurarea contului în setările de integrare Outlook."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Evenimentele din calendarul Outlook"
 
 msgid "Outside of working hours"
 msgstr "În afara orelor de lucru"
@@ -9238,6 +9658,15 @@ msgstr "Depozit plătit"
 msgid "Paid remaining amount"
 msgstr "Suma rămasă plătită"
 
+msgid "Paired"
+msgstr "În pereche"
+
+msgid "Pairing..."
+msgstr "Se realizează asocierea..."
+
+msgid "Pairing code"
+msgstr "Cod de asociere"
+
 msgid "Panel & access permissions"
 msgstr "Panou și permisiuni de acces"
 
@@ -9366,6 +9795,18 @@ msgstr "Tipul de plată:"
 msgid "Payment amount"
 msgstr "Suma plății"
 
+msgid "Payment canceled"
+msgstr "Plată anulată"
+
+msgid "Payment canceled from {pluginName}."
+msgstr "Plată anulată de la {pluginName}."
+
+msgid "Payment canceled on terminal."
+msgstr "Plată anulată pe terminal."
+
+msgid "Payment completed successfully"
+msgstr "Plata a fost finalizată cu succes"
+
 msgid "Payment created"
 msgstr "Plata creată"
 
@@ -9383,6 +9824,9 @@ msgstr "Suma de plată datorată"
 
 msgid "Payment error"
 msgstr "eroare de plata"
+
+msgid "Payment failed"
+msgstr "Plata a eșuat"
 
 msgid "Payment history"
 msgstr "Istoricul plăților"
@@ -9402,14 +9846,23 @@ msgstr "Metode de plată"
 msgid "Payment protected by policy and powered by"
 msgstr "Plată protejată de politică și alimentată de"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Rezumatul plății"
 
 msgid "Payment status"
 msgstr "Stare plată"
 
+msgid "Payment status unknown"
+msgstr "Starea plății este necunoscută"
+
 msgid "Payment summary"
 msgstr "Istoric plăți"
+
+msgid "Payment timed out"
+msgstr "Plata a expirat"
 
 msgid "Payment type"
 msgstr "Tipul de plată"
@@ -9431,6 +9884,9 @@ msgstr "Programări în așteptare"
 
 msgid "Pending payment"
 msgstr "Plată în așteptare"
+
+msgid "Pending reviews"
+msgstr "Recenzii în așteptare"
 
 msgid "People"
 msgstr "oameni"
@@ -9464,6 +9920,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Grad de ocupare"
+
+msgid "Performed by"
+msgstr "Realizat de"
 
 msgid "Period"
 msgstr "Perioadă"
@@ -9791,8 +10250,14 @@ msgstr "Vă rugăm să introduceți capacitatea listei de așteptare"
 msgid "Please fill in your address."
 msgstr "Vă rugăm să completați adresa dvs."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Vă rugăm să vă conectați la Square"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Vă rugăm să mapați datele corespunzătoare la coloane:"
@@ -9859,6 +10324,9 @@ msgstr "Vă rugăm să selectați o oră."
 
 msgid "Please select a type."
 msgstr "Vă rugăm să selectați un tip."
+
+msgid "Please select a valid rating."
+msgstr "Vă rugăm să selectați o evaluare validă."
 
 msgid "Please select an action."
 msgstr "Vă rugăm să selectați o acțiune."
@@ -10113,6 +10581,9 @@ msgstr "Procesează plățile cu ușurință cu Square."
 msgid "Processing"
 msgstr "Prelucrare"
 
+msgid "Processing payment on terminal..."
+msgstr "Se procesează plata la terminal..."
+
 msgid "Profile"
 msgstr "Profil"
 
@@ -10163,6 +10634,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Achiziționarea nu actualizează automat acest plugin. Urmați ghidul nostru "
+"pas cu pas pentru a trece la versiunea completă."
 
 msgid "Purple"
 msgstr "Violet"
@@ -10217,6 +10690,27 @@ msgstr "Aleatoriu"
 
 msgid "Rate"
 msgstr "Rată"
+
+msgid "Rate what?"
+msgstr "Ce să evaluez?"
+
+msgid "Rating"
+msgstr "Evaluare"
+
+msgid "Rating & Review Details"
+msgstr "Detalii privind evaluările și recenziile"
+
+msgid "Rating link"
+msgstr "Link de evaluare"
+
+msgid "Rating request has been sent."
+msgstr "Cererea de evaluare a fost trimisă."
+
+msgid "Ratings & Reviews"
+msgstr "Evaluări și recenzii"
+
+msgid "Ratings are currently not available."
+msgstr "Evaluările nu sunt disponibile în prezent."
 
 msgid "Razorpay"
 msgstr ""
@@ -10373,6 +10867,10 @@ msgstr "Restul sumei totale va fi plătită la fața locului."
 msgid "Remind me when my SMS balance is low"
 msgstr "Amintește-mi când soldul meu SMS este scăzut"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr "Atenție: %1$s este programat pentru %2$s."
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Elimină intervalele de evenimente din Calendarul Apple"
 
@@ -10384,6 +10882,9 @@ msgstr "Elimină intervalele ocupate din Google Calendar"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Eliminați intervalele ocupate din Calendarul Outlook"
+
+msgid "Remove coupon"
+msgstr "Eliminare cupon"
 
 msgid "Reorder Packages"
 msgstr "Reordonare pachete"
@@ -10516,6 +11017,15 @@ msgstr "Revenire"
 
 msgid "Revenue"
 msgstr "Venituri"
+
+msgid "Review"
+msgstr "Recenzie"
+
+msgid "Review has been deleted."
+msgstr "Recenzia a fost ștearsă."
+
+msgid "Review request"
+msgstr "Cerere de revizuire"
 
 msgid "Ribbon"
 msgstr "Panglică"
@@ -10660,6 +11170,9 @@ msgstr "Programat înainte de eveniment"
 msgid "Scheduled notification"
 msgstr "Notificare programată"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Domeniu"
 
@@ -10735,6 +11248,9 @@ msgstr "Caută pachete"
 msgid "Search resources"
 msgstr "Caută resurse"
 
+msgid "Search reviews"
+msgstr "Căutați recenzii"
+
 msgid "Search services"
 msgstr "Caută servicii"
 
@@ -10772,7 +11288,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Procesează plățile în siguranță folosind Stripe."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Consultați ghidul de actualizare."
 
 msgid "Segment"
 msgstr ""
@@ -10878,6 +11394,9 @@ msgstr ""
 msgid "Select at least one option."
 msgstr "Selectați cel puțin o opțiune"
 
+msgid "Select at least one target for ratings."
+msgstr "Selectați cel puțin o țintă pentru evaluări."
+
 msgid "Select box"
 msgstr "Casetă de selecție"
 
@@ -10937,6 +11456,9 @@ msgstr "Selectați locația specifică pentru această perioadă."
 
 msgid "Select specific services for each period."
 msgstr "Selectați servicii specifice pentru fiecare perioadă."
+
+msgid "Select terminal"
+msgstr "Selectați terminalul"
 
 msgid "Select the Appointment Time"
 msgstr "Selectează ora programării"
@@ -11078,6 +11600,9 @@ msgid ""
 "Send personalized email and SMS notifications tailored to your business."
 msgstr ""
 "Trimite notificări personalizate prin email și SMS adaptate afacerii tale."
+
+msgid "Send rating request"
+msgstr "Trimiteți o cerere de evaluare"
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Trimiteți notificări inteligente și personalizate în modul dorit"
@@ -11469,6 +11994,9 @@ msgstr "Setări"
 msgid "Settings have been saved."
 msgstr "Setările au fost salvate."
 
+msgid "Share your experience..."
+msgstr "Împărtășește-ți experiența..."
+
 msgid "Shared"
 msgstr "Impartit"
 
@@ -11559,6 +12087,9 @@ msgstr "Afișează în {pluginName} pop-up"
 msgid "Show less"
 msgstr "Arata mai putin"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Afișează locația"
 
@@ -11579,6 +12110,9 @@ msgstr "Afișați evenimente recurente"
 
 msgid "Show resource"
 msgstr "Afișează resursa"
+
+msgid "Show review"
+msgstr "Afișează recenzia"
 
 msgid "Show service"
 msgstr "Afișează serviciul"
@@ -11624,6 +12158,13 @@ msgstr ""
 msgid "Showing"
 msgstr "Se afișează"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+"Afișarea evaluărilor și recenziilor pe formularele de rezervare va fi "
+"disponibilă într-o versiune viitoare."
+
 msgid "Sidebar"
 msgstr "Bara laterală"
 
@@ -11658,7 +12199,7 @@ msgid "Sign in with Outlook"
 msgstr "Conectați-vă cu Outlook"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Deconectați-vă și utilizați un cont de client"
 
 msgid "Sign out from Google"
 msgstr "Deconectați-vă de la Google"
@@ -11819,6 +12360,9 @@ msgstr "Capacitate"
 msgid "Square"
 msgstr "Pătrat"
 
+msgid "Square POS"
+msgstr "POS Square"
+
 msgid "Square account successfully disconnected"
 msgstr "Contul Square a fost deconectat cu succes"
 
@@ -11879,6 +12423,13 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Rămâneți conectat cu notificările WhatsApp"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
+"Păstrați controlul deplin prin aprobarea sau respingerea recenziilor înainte "
+"ca acestea să apară public"
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11982,8 +12533,19 @@ msgstr "Cont Stripe"
 msgid "Stripe Connect"
 msgstr ""
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Link de plată Stripe"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Studiouri"
@@ -11999,6 +12561,12 @@ msgstr "Subiect"
 
 msgid "Subject placeholders"
 msgstr "Substituenți pentru subiect"
+
+msgid "Submit"
+msgstr "Trimite"
+
+msgid "Submitted"
+msgstr "Trimis"
 
 msgid "Subscribe to our mailing list"
 msgstr "Abonați-vă la lista noastră de corespondență"
@@ -12071,8 +12639,18 @@ msgstr "Susține {pluginName} prin afișarea unui backlink"
 msgid "Switch Camera"
 msgstr "Comutare cameră"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Sincronizare evenimente Google"
 
 msgid "Sync with"
 msgstr "Sincronizează cu"
@@ -12191,6 +12769,12 @@ msgstr "Prezentare generală taxe"
 msgid "Template name"
 msgstr "Nume șablon"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr "Suma terminalului este expirată"
+
 msgid "Test API key"
 msgstr "Testează cheia API"
 
@@ -12251,6 +12835,9 @@ msgstr "Mulțumim! Rezervarea dvs. este finalizată."
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Mulțumim! Rezervarea dvs. este finalizată și așteaptă confirmarea."
 
+msgid "Thank you for your review!"
+msgstr "Vă mulțumim pentru recenzie!"
+
 msgid "The appointment can't be rescheduled."
 msgstr "Programarea nu poate fi reprogramată."
 
@@ -12302,6 +12889,13 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Pachetul este limitat în timp la"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+"Nu s-a putut verifica starea plății. Vă rugăm să verificați plata în Square "
+"înainte de a efectua din nou debitul."
+
 msgid "The payment will be done on-site."
 msgstr "Plata se va face la fața locului."
 
@@ -12331,6 +12925,13 @@ msgstr ""
 
 msgid "The purchase code is invalid or it has expired"
 msgstr "Codul de achiziție nu este valabil sau a expirat"
+
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
+"Linkul de evaluare este creat în momentul trimiterii cererii de recenzie. "
+"Acesta funcționează numai în notificările trimise ulterior."
 
 msgid "The refund amount will be"
 msgstr "Suma rambursului va fi"
@@ -12366,6 +12967,26 @@ msgstr ""
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "Restul programărilor pot fi rezervate ulterior pe panoul Clienți."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+"Terminalul selectat va afișa o solicitare de plată. Clientul dvs. va "
+"interacționa cu terminalul pentru a finaliza plata."
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+"Terminalul nu a răspuns. Este posibil să fie offline sau ocupat. Vă rugăm să "
+"încercați din nou."
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+"Plata prin terminal nu a putut fi finalizată. Vă rugăm să încercați din nou."
+
+msgid "The terminal payment was canceled."
+msgstr "Plata prin terminal a fost anulată."
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12597,17 +13218,14 @@ msgstr ""
 "că răspunsurile prin WhatsApp nu sunt suportate."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Această notificare necesită un cron job. Adăugați linia de mai jos în "
-"configurația cronului dumneavoastră."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Această opțiune se aplică numai persoanelor adăugate prin opțiunea „Aduceți "
+"pe cine doriți cu dvs.”. Dacă este dezactivată, prețul Service-ului se "
+"percepe o singură dată pentru întreaga rezervare, indiferent de numărul de "
+"persoane suplimentare incluse."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12636,6 +13254,14 @@ msgstr ""
 "Acest pachet are {count} programare în trecut. | Acest pachet are {count} "
 "programări în trecut."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12648,6 +13274,12 @@ msgstr "Conținutul acestui substituent va fi aplicat oriunde este utilizat."
 
 msgid "This range"
 msgstr "Acest interval"
+
+msgid "This review has already been submitted."
+msgstr "Această revizuire a fost deja trimisă."
+
+msgid "This review link is invalid or has expired."
+msgstr "Acest link de revizuire este invalid sau a expirat."
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Acest serviciu nu poate fi șters deoarece este inclus într-un pachet."
@@ -12719,6 +13351,9 @@ msgstr "Bilet"
 
 msgid "Ticket ID"
 msgstr "ID-ul biletului"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Numele biletului"
@@ -12835,6 +13470,12 @@ msgstr "Textul titlului"
 
 msgid "To"
 msgstr "La"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Către client"
@@ -12955,11 +13596,21 @@ msgstr "Total oameni"
 msgid "Total price"
 msgstr "Preț total"
 
+msgid "Total reviews"
+msgstr "Total recenzii"
+
 msgid "Total services booked"
 msgstr "Total servicii rezervate"
 
 msgid "Total tickets"
 msgstr "Total bilete"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
+"Urmăriți evaluările medii pentru fiecare angajat, serviciu și categorie, "
+"pentru a vedea ce funcționează cel mai bine"
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -13011,11 +13662,17 @@ msgstr "Încearcă să ajustezi căutarea sau filtrele."
 msgid "Try adjusting your search to find what you are looking for."
 msgstr "Încercați să ajustați căutarea pentru a găsi ceea ce căutați."
 
+msgid "Try again"
+msgstr "Încearcă din nou"
+
 msgid "Tue"
 msgstr "Mar"
 
 msgid "Tuesday"
 msgstr "Marți"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr "Transformați fiecare programare într-un feedback valoros"
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -13049,15 +13706,32 @@ msgid "Unable to complete plugin activation. Please try again."
 msgstr ""
 "Nu s-a putut finaliza activarea pluginului. Vă rugăm să încercați din nou."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+"Nu se poate stabili conexiunea cu Square. Vă rugăm să vă deconectați de la "
+"Square și să vă conectați din nou."
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr ""
 "Imposibil de dezactivat plugin-ul. Vă rugăm să încercați din nou mai târziu."
+
+msgid "Unable to load this review."
+msgstr "Nu se poate încărca această recenzie."
+
+msgid "Unable to load this review. Please try again."
+msgstr "Nu se poate încărca această recenzie. Vă rugăm să încercați din nou."
 
 msgid "Unable to retrieve payments results"
 msgstr "Nu se pot prelua rezultatele plăților"
 
 msgid "Unable to save custom fields positions"
 msgstr "Imposibil de salvat pozițiile câmpurilor personalizate"
+
+msgid "Unable to send rating request."
+msgstr "Nu se poate trimite solicitarea de evaluare."
+
+msgid "Unable to submit your review. Please try again."
+msgstr "Nu se poate trimite recenzia. Vă rugăm să încercați din nou."
 
 msgid "Unavailable Time Slots"
 msgstr "Intervaluri de timp indisponibile"
@@ -13095,6 +13769,9 @@ msgstr "Preț unitar"
 
 msgid "Unlimited"
 msgstr "Nelimitat"
+
+msgid "Unpaired"
+msgstr "Fără pereche"
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "URL de redirecționare pentru anulare nereușită"
@@ -13363,12 +14040,33 @@ msgid "We'll notify you if a spot opens up and your booking is approved."
 msgstr ""
 "Vă vom anunța dacă se deschide un loc și rezervarea dvs. este aprobată."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Am pregătit un fișier .csv cu clienții care nu au fost importați. După ce "
 "rezolvi problemele, poți încerca din nou."
+
+msgid "We couldn't find what you are looking for."
+msgstr "Nu am găsit ceea ce căutați."
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13570,6 +14268,15 @@ msgstr "Ore de lucru"
 msgid "Working hours"
 msgstr "Program de lucru"
 
+msgid "Written review is required"
+msgstr "Este necesară o recenzie scrisă"
+
+msgid "Written review is required."
+msgstr "Este necesară o recenzie scrisă."
+
+msgid "Written review is too long."
+msgstr "Recenzia scrisă este prea lungă."
+
 msgid "Wrong address?"
 msgstr "Adresă greșită?"
 
@@ -13597,6 +14304,10 @@ msgid ""
 msgstr ""
 "Schimbați setările care au fost configurate individual pentru angajați. "
 "Doriți să aplicați aceste modificări tuturor angajaților?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13739,6 +14450,11 @@ msgstr "ID-ul dvs. trebuie să includă cel puțin o literă"
 msgid "Your Information"
 msgstr "Informatia ta"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Numele dumneavoastră"
 
@@ -13777,6 +14493,12 @@ msgstr ""
 "Rezervarea dvs. a fost procesată cu succes, dar nu a putut fi aprobată. Vă "
 "rugăm să contactați administratorul dacă aveți nevoie de asistență."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+"Afacerea ta, oriunde te-ai afla. Descoperă noua aplicație mobilă "
+"„ {pluginName} ”."
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Data de expirare a cardului dvs. este incompletă"
 
@@ -13807,6 +14529,11 @@ msgid "Your name"
 msgstr "Numele tău"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr ""
 "Parola dvs. a fost schimbată cu succes. Utilizați noua parolă pentru a vă "
@@ -13819,6 +14546,8 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Plata dvs. este încă în curs de procesare. Veți primi o confirmare imediat "
+"ce va fi finalizată."
 
 msgid "Your postal code is incomplete"
 msgstr "Codul dvs. poștal este incomplet"
@@ -13973,6 +14702,9 @@ msgstr "pe"
 msgid "opens in new tab"
 msgstr "Se deschide într-o filă nouă"
 
+msgid "optional"
+msgstr "opțional"
+
 msgid "out of"
 msgstr "din"
 
@@ -14083,6 +14815,9 @@ msgstr "săptămână"
 
 msgid "weeks"
 msgstr "săptămâni"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr "{amount} încasată prin intermediul terminalului POS Square."
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} Rezervat"
@@ -14369,3 +15104,6 @@ msgstr ""
 "rezervarea, indiferent de data și ora evenimentului.<br>„Data și ora de "
 "începere a evenimentului” o va seta pe baza datei și orei de începere a "
 "evenimentului. ."
+
+msgid "← Book another appointment"
+msgstr "← Programează o altă întâlnire"

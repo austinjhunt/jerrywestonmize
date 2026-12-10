@@ -5,6 +5,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\ThemeHooks;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function get_templates_parts($type ) {
 	$posts      = get_custom_posts( $type );
 	$result     = array();

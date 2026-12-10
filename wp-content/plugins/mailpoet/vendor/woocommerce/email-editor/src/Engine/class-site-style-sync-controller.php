@@ -7,6 +7,7 @@ use WP_Theme_JSON_Resolver;
 use Automattic\WooCommerce\EmailEditor\Integrations\Utils\Styles_Helper;
 class Site_Style_Sync_Controller {
 private ?WP_Theme_JSON $site_theme = null;
+private ?int $site_theme_blog_id = null;
 private ?array $base_theme_data = null;
 private $email_safe_fonts = array();
 public function __construct() {
@@ -48,7 +49,18 @@ return;
 $this->site_theme = null;
 }
 private function get_site_theme(): WP_Theme_JSON {
-if ( null === $this->site_theme ) {
+$blog_id = get_current_blog_id();
+if ( null === $this->site_theme || $blog_id !== $this->site_theme_blog_id ) {
+$site_changed = null !== $this->site_theme_blog_id && $blog_id !== $this->site_theme_blog_id;
+if ( is_multisite() ) {
+if ( $site_changed || ms_is_switched() ) {
+Theme_Json_Cache::clean();
+}
+if ( ms_is_switched() ) {
+Theme_Json_Cache::clean_on_next_blog_switch();
+}
+}
+$this->site_theme_blog_id = $blog_id;
 $this->site_theme = new WP_Theme_JSON();
 $this->site_theme->merge( WP_Theme_JSON_Resolver::get_theme_data() );
 $this->site_theme->merge( WP_Theme_JSON_Resolver::get_user_data() );
@@ -62,7 +74,14 @@ return $this->site_theme;
 private function sync_settings_data( array $site_settings ): array {
 $email_settings = array();
 if ( isset( $site_settings['color']['palette'] ) ) {
-$email_settings['color']['palette'] = $site_settings['color']['palette'];
+$email_settings['color']['palette'] = array_values(
+array_filter(
+$site_settings['color']['palette'],
+function ( $preset ) {
+return $this->is_usable_color( $preset['color'] ?? null );
+}
+)
+);
 }
 return $email_settings;
 }
@@ -98,7 +117,18 @@ private function convert_color_styles( array $color_styles ): array {
 $email_colors = array();
 $this->resolve_and_assign( $color_styles, 'background', $email_colors );
 $this->resolve_and_assign( $color_styles, 'text', $email_colors );
+foreach ( $email_colors as $color ) {
+if ( ! $this->is_usable_color( $color ) ) {
+return array();
+}
+}
 return $email_colors;
+}
+private function is_usable_color( $color ): bool {
+if ( is_string( $color ) && 1 === preg_match( '/^var\(--wp--preset--color--[\w-]+\)$/', trim( $color ) ) ) {
+return true;
+}
+return Styles_Helper::is_email_safe_color( $color );
 }
 private function convert_typography_styles( array $typography_styles, string $element = '' ): array {
 $email_typography = array();
@@ -197,28 +227,44 @@ $font_map = array(
 'times' => $email_safe_fonts['georgia'],
 'courier' => $email_safe_fonts['courier-new'],
 'trebuchet' => $email_safe_fonts['trebuchet-ms'],
+'serif' => $email_safe_fonts['georgia'],
+'ui-serif' => $email_safe_fonts['georgia'],
+'monospace' => $email_safe_fonts['courier-new'],
+'ui-monospace' => $email_safe_fonts['courier-new'],
+'cursive' => $email_safe_fonts['comic-sans-ms'],
+'sans-serif' => $email_safe_fonts['arial'],
+'ui-sans-serif' => $email_safe_fonts['arial'],
+'system-ui' => $email_safe_fonts['arial'],
 );
 $email_safe_fonts = array_merge( $email_safe_fonts, $font_map );
 $get_font_family = function ( $font_name ) use ( $email_safe_fonts ) {
-$font_name_lower = strtolower( $font_name );
-if ( isset( $email_safe_fonts[ $font_name_lower ] ) ) {
-return $email_safe_fonts[ $font_name_lower ];
+if ( isset( $email_safe_fonts[ $font_name ] ) ) {
+return $email_safe_fonts[ $font_name ];
 }
-foreach ( $email_safe_fonts as $safe_font_slug => $safe_font ) {
-if ( stripos( $safe_font, $font_name_lower ) !== false ) {
+foreach ( $email_safe_fonts as $safe_font ) {
+if ( in_array( $font_name, $this->get_font_names( $safe_font ), true ) ) {
 return $safe_font;
 }
 }
 return null;
 };
-$font_family_array = explode( ',', $font_family );
-$first_font = trim( $font_family_array[0] );
-$first_font = trim( $first_font, "\"'" );
-$safe_font_family = $get_font_family( $first_font );
+foreach ( $this->get_font_names( $font_family ) as $font_name ) {
+$safe_font_family = $get_font_family( $font_name );
 if ( $safe_font_family ) {
 return $safe_font_family;
 }
+}
 return $email_safe_fonts['arial'];
+}
+private function get_font_names( string $font_family ): array {
+$names = array();
+foreach ( explode( ',', $font_family ) as $name ) {
+$name = strtolower( trim( trim( $name ), "\"'" ) );
+if ( '' !== $name ) {
+$names[] = $name;
+}
+}
+return $names;
 }
 private function convert_to_px_size( string $size, ?string $fallback = null ): string {
 $converted = null;

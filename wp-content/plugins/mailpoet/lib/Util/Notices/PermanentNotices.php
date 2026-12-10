@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) exit;
 use MailPoet\Captcha\CaptchaDisabledNotice;
 use MailPoet\Config\AccessControl;
 use MailPoet\Config\Menu;
+use MailPoet\Config\PremiumInstallState;
 use MailPoet\Config\ServicesChecker;
 use MailPoet\Cron\CronHelper;
 use MailPoet\Mailer\MailerFactory;
@@ -80,6 +81,9 @@ class PermanentNotices {
   /** @var DatabaseEngineNotice */
   private $databaseEngineNotice;
 
+  /** @var IISServerNotice */
+  private $iisServerNotice;
+
   /** @var SendingQueueBodyCleanupNotice */
   private $sendingQueueBodyCleanupNotice;
 
@@ -110,7 +114,8 @@ class PermanentNotices {
     NewslettersRepository $newslettersRepository,
     CaptchaDisabledNotice $captchaDisabledNotice,
     SenderDomainPausedCampaignsNotice $senderDomainPausedCampaignsNotice,
-    NonProductionSendingNotice $nonProductionSendingNotice
+    NonProductionSendingNotice $nonProductionSendingNotice,
+    PremiumInstallState $premiumInstallState
   ) {
     $this->wp = $wp;
     $this->phpVersionWarnings = new PHPVersionWarnings($wp);
@@ -125,10 +130,11 @@ class PermanentNotices {
     $this->deprecatedFilterNotice = new DeprecatedFilterNotice($wp);
     $this->disabledMailFunctionNotice = new DisabledMailFunctionNotice($wp, $settings, $subscribersFeature, $mailerFactory);
     $this->disabledWPCronNotice = new DisabledWPCronNotice($wp, $cronHelper, $settings);
-    $this->pendingApprovalNotice = new PendingApprovalNotice($settings);
+    $this->pendingApprovalNotice = new PendingApprovalNotice($settings, $wp);
     $this->woocommerceVersionWarning = new WooCommerceVersionWarning($wp);
-    $this->premiumFeaturesAvailableNotice = new PremiumFeaturesAvailableNotice($subscribersFeature, $serviceChecker, $wp);
+    $this->premiumFeaturesAvailableNotice = new PremiumFeaturesAvailableNotice($subscribersFeature, $serviceChecker, $wp, $premiumInstallState);
     $this->databaseEngineNotice = new DatabaseEngineNotice($wp, $entityManager);
+    $this->iisServerNotice = new IISServerNotice($wp);
     $this->wordPressPlaygroundNotice = new WordPressPlaygroundNotice();
     $this->sendingQueueBodyCleanupNotice = new SendingQueueBodyCleanupNotice($settings, $wp);
     $this->stuckPostNotificationNotice = new StuckPostNotificationNotice($wp, $newslettersRepository);
@@ -196,6 +202,9 @@ class PermanentNotices {
       Menu::isOnMailPoetAdminPage($excludeSetupWizard)
     );
     $this->databaseEngineNotice->init(
+      Menu::isOnMailPoetAdminPage($excludeSetupWizard)
+    );
+    $this->iisServerNotice->init(
       Menu::isOnMailPoetAdminPage($excludeSetupWizard)
     );
     $this->wordPressPlaygroundNotice->init(
@@ -292,6 +301,9 @@ class PermanentNotices {
         break;
       case (DatabaseEngineNotice::OPTION_NAME):
         $this->databaseEngineNotice->disable();
+        break;
+      case (IISServerNotice::OPTION_NAME):
+        $this->iisServerNotice->disable();
         break;
       case (PremiumFeaturesAvailableNotice::OPTION_NAME):
         $this->premiumFeaturesAvailableNotice->disable();

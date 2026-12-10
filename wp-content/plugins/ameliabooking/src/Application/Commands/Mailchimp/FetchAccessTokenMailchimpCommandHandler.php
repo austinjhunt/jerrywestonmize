@@ -6,11 +6,11 @@ use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
-use AmeliaBooking\Application\Services\Validation\ValidationService;
-use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Services\Mailchimp\AbstractMailchimpService;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
+use AmeliaBooking\Infrastructure\WP\WPMenu\PageSlugService;
 
 class FetchAccessTokenMailchimpCommandHandler extends CommandHandler
 {
@@ -21,19 +21,28 @@ class FetchAccessTokenMailchimpCommandHandler extends CommandHandler
      */
     public function handle(FetchAccessTokenMailchimpCommand $command): CommandResult
     {
-        if (!$this->getContainer()->getPermissionsService()->currentUserCanWrite(Entities::SETTINGS)) {
-            throw new AccessDeniedException('You are not allowed to write settings.');
-        }
-
-        $params = $command->getFields();
-
-        $stringToVerify = "/mailchimp/authorization/token&access_token=" . $params['access_token'];
-
-        if (!ValidationService::verifySignature($stringToVerify, 'middleware', !empty($params['signature']) ? $params['signature'] : null)) {
-            throw new AccessDeniedException('Signature mismatch.');
-        }
-
         $result = new CommandResult();
+
+        /** @var MiddlewareConnectService $connectService */
+        $connectService = $this->container->get('infrastructure.middleware.connect.service');
+
+        // Without a signature this is the middleware reporting denied consent or a failed exchange.
+        if ($command->getField('signature') === null) {
+            $connectService->cancelHandoff('mailchimp', $command->getField('handoff'));
+
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Failed to fetch access token');
+            $result->setUrl($this->getLandingUrl());
+
+            return $result;
+        }
+
+        $accessToken = $connectService->receiveToken(
+            'mailchimp',
+            $command->getField('access_token'),
+            $command->getField('handoff'),
+            $command->getField('signature')
+        )['accessToken'];
 
         $this->checkMandatoryFields($command);
 
@@ -42,22 +51,6 @@ class FetchAccessTokenMailchimpCommandHandler extends CommandHandler
 
         /** @var SettingsService $settingsService */
         $settingsService = $this->container->get('domain.settings.service');
-
-        $accessToken = $command->getFields()['access_token'];
-
-        if (empty($accessToken)) {
-            $result->setResult(CommandResult::RESULT_ERROR);
-            $result->setMessage('Failed to fetch access token');
-            $result->setData(
-                [
-                    'error' => $command->getFields()['error'],
-                ]
-            );
-
-            $result->setUrl(AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-settings&mailchimp=1&mailchimp_error=1');
-
-            return $result;
-        }
 
         $mailchimpSettings = $settingsService->getCategorySettings('mailchimp');
         $mailchimpSettings['accessToken'] = $accessToken;
@@ -74,8 +67,19 @@ class FetchAccessTokenMailchimpCommandHandler extends CommandHandler
             ]
         );
 
-        $result->setUrl(AMELIA_SITE_URL . '/wp-admin/admin.php?page=wpamelia-features-integrations#/integrations/mailchimp');
+        $result->setUrl($this->getLandingUrl());
 
         return $result;
+    }
+
+    /**
+     * Where the admin lands after the connect flow.
+     */
+    private function getLandingUrl(): string
+    {
+        return PageSlugService::url(
+            'wpamelia-features-integrations',
+            '/integrations/mailchimp'
+        );
     }
 }

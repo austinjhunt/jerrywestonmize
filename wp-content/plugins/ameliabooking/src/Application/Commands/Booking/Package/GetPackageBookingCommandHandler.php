@@ -6,7 +6,7 @@ use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
-use AmeliaBooking\Application\Services\Reservation\PackageReservationService;
+use AmeliaBooking\Application\Services\Reservation\AbstractPackageReservationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Bookable\Service\Package;
@@ -43,7 +43,7 @@ class GetPackageBookingCommandHandler extends CommandHandler
      * @throws \DateInvalidTimeZoneException
      * @throws \DateMalformedStringException
      */
-    public function handle(GetPackageBookingCommand $command)
+    public function handle(GetPackageBookingCommand $command): CommandResult
     {
         /** @var AbstractUser $user */
         $user = $command->authorize();
@@ -90,6 +90,7 @@ class GetPackageBookingCommandHandler extends CommandHandler
         $noShowTagEnabled = $settingsDS->isFeatureEnabled('noShowTag');
 
         $packagePurchase = $packageCustomers->toArray()[0];
+        $couponCode = !empty($packagePurchase['coupon']['code']) ? $packagePurchase['coupon']['code'] : null;
 
         if ($user && $user->getType() === Entities::CUSTOMER && $packagePurchase['customerId'] !== $user->getId()->getValue()) {
             throw new AccessDeniedException('You are not allowed to read this package booking.');
@@ -127,7 +128,7 @@ class GetPackageBookingCommandHandler extends CommandHandler
             $appointments = $appointmentRepo->getFiltered(['ids' => $appointmentIds]);
         }
 
-        /** @var PackageReservationService $reservationService */
+        /** @var AbstractPackageReservationService $reservationService */
         $reservationService = $this->container->get('application.reservation.service')->get(Entities::PACKAGE);
 
         /** @var PackageCustomer $packageCustomer */
@@ -223,6 +224,7 @@ class GetPackageBookingCommandHandler extends CommandHandler
                 'tax' => $bookingPaymentAmount['total_tax'],
                 'wcTax' => $wcTax,
                 'discount' => $bookingPaymentAmount['discount'] + $bookingPaymentAmount['deduction'],
+                'couponCode' => $couponCode,
                 'wcDiscount' => $wcDiscount,
                 'price' => $bookingPaymentAmount['subtotal'],
                 'subtotal' => $bookingPaymentAmount['subtotal'],
@@ -231,6 +233,12 @@ class GetPackageBookingCommandHandler extends CommandHandler
                 'id' => !empty($reservationEntity['packageCustomer']['payments'])
                     ? $reservationEntity['packageCustomer']['payments'][0]['id']
                     : null,
+                'squarePosCheckoutId' => $paymentAS->getPendingSquarePosCheckoutId(
+                    $reservationEntity['packageCustomer']['payments']
+                ),
+                'squarePosAmount' => $paymentAS->getPendingSquarePosAmount(
+                    $reservationEntity['packageCustomer']['payments']
+                ),
             ],
             'ivyEntryId'     => $packagePurchase['ivyEntryId'],
             'ivyEntryFields' => $packagePurchase['ivyEntryId'] ? IvyFormsService::getEntryFields($packagePurchase['ivyEntryId']) : [],

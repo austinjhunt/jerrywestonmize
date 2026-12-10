@@ -1,7 +1,9 @@
 <?php
 namespace ExtendBuilder;
 
-
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function colibri_already_ran_contact_form_sections_spacing_fix() {
     $addedContactFormSectionsSpacingFlag = get_option('colibri_contact_form_sections_spacing_activation_logic_ran_flag',  false);

@@ -3,6 +3,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\ThemeHooks;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter( 'colibri_page_builder/customizer/preview_data/currentPageType', function ( $value ) {
     if(colibri_woocommerce_is_active()) {
         $is_product = \is_product();

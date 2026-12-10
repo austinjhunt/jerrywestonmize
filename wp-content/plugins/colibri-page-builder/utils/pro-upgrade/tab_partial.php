@@ -1,83 +1,101 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$colibri_page_builder_upgrade_url = colibri_upgrade_url();
+$colibri_page_builder_upload_url  = admin_url( 'plugin-install.php?tab=upload' );
+?>
 <style>
-    <?php
-	  \ColibriWP\PageBuilder\License\License::getInstance()->getActivationForm()->getInlineCSS();
-	  ?>
-    .colibri-page-builder-upgade-view {
-        text-align: left;
-        color: #72777C;
-    }
-    .colibri-page-builder-upgade-view h2 {
-        text-align: left;
-        margin: 0;
-        margin-bottom: 15px;
-        font-size: 1.31em;
-        font-weight: 500;
-        line-height: 1.23;
-        color: #23282D;
-    }
-    .colibri-page-builder-upgade-view h3 {
-        margin:0;
-        font-size: 16px;
-        font-weight: 500;
-        line-height: 19px;
-        color: #72777C;
-    }
-    .colibri-page-builder-upgade-view .description {
-        font-size: 16px;
-        font-style: italic;
-        font-weight: 500;
-        line-height: 19px;
-        margin: 0;
-    }
-    form#colibri-page-builder-activate-license-form {
-        display: inline-block;
-    }
-    #colibri-page-builder-activate-license-form td:first-child{
-        padding-left: 0px;
-    }
-    #colibri-page-builder-activate-license-form td:first-child input {
-        margin-left: 0px;
-    }
-    #colibri-page-builder-activate-license-form table {
-        margin-top: 0;
-    }
-    #colibri-page-builder-activate-license-form table td{
-        padding: 15px 5px;
-    }
-    .colibri-page-builder-upgade-view .spinner-holder .spinner {
-        display: block !important;
-        visibility: visible !important;
-        margin: 0;
-    }
+	.colibri-page-builder-upgrade-view {
+		text-align: left;
+		font-size: 15px;
+		line-height: 1.6;
+		color: #3c434a;
+	}
 
-    .spinner-holder.plugin-installer-spinner {
-        display: inline-block;
-        line-height: 20px;
-        padding: 8px 20px;
-        border: 1px solid #cccccc;
-        border-radius: 4px;
-        background-color: whitesmoke;
-    }
+	.colibri-page-builder-upgrade-view .intro strong {
+		color: #2271b1;
+	}
 
-    .spinner-holder.plugin-installer-spinner .spinner {
-        float: none;
-        display: inline-block !important;
-    }
+	.colibri-admin-panel .colibri-page-builder-upgrade-view h2 {
+		text-align: left;
+		margin: 30px 0 15px;
+		font-size: 20px;
+		font-weight: 600;
+		color: #1d2327;
+	}
 
-    .spinner-holder.plugin-installer-spinner span {
-        float: none;
-        display: inline-block !important;
-        vertical-align: bottom;
-    }
+	.colibri-page-builder-upgrade-view ol {
+		margin: 0 0 40px;
+		padding: 0;
+		list-style: none;
+		counter-reset: colibri-upgrade-step;
+	}
 
+	.colibri-page-builder-upgrade-view ol li {
+		position: relative;
+		margin: 0 0 15px;
+		padding-left: 36px;
+		counter-increment: colibri-upgrade-step;
+	}
+
+	.colibri-page-builder-upgrade-view ol li::before {
+		content: counter(colibri-upgrade-step);
+		position: absolute;
+		top: 1px;
+		left: 0;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: #2271b1;
+		color: #fff;
+		font-size: 13px;
+		line-height: 24px;
+		text-align: center;
+	}
+
+	.colibri-page-builder-upgrade-view ol li a,
+	.colibri-page-builder-upgrade-view ol li strong {
+		font-weight: 600;
+		color: #1d2327;
+	}
+
+	.colibri-page-builder-upgrade-view ol li a {
+		color: #2271b1;
+	}
+
+	.colibri-page-builder-upgrade-view .button-hero {
+		padding: 6px 36px;
+	}
 </style>
 
-<div class="test">
-	<?php
-	\ColibriWP\PageBuilder\License\License::getInstance()->getActivationForm()->makeUpgradeView();
-	?>
+<div class="colibri-admin-panel">
+	<div class="colibri-page-builder-upgrade-view">
+		<p class="intro">
+			<strong><?php esc_html_e( 'Thank you for your interest in Colibri!', 'colibri-page-builder' ); ?></strong>
+			<?php esc_html_e( 'Upgrading to Colibri Page Builder PRO gives you access to advanced features and tools to create a truly professional website, effortlessly.', 'colibri-page-builder' ); ?>
+		</p>
+
+		<h2><?php esc_html_e( 'How to Upgrade in 3 Simple Steps', 'colibri-page-builder' ); ?></h2>
+
+		<ol>
+			<li>
+				<a href="<?php echo esc_url( $colibri_page_builder_upgrade_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Purchase a Colibri Page Builder PRO License', 'colibri-page-builder' ); ?></a>
+				- <?php esc_html_e( 'Select the plan that fits your needs.', 'colibri-page-builder' ); ?>
+			</li>
+			<li>
+				<strong><?php esc_html_e( 'Download the Colibri Page Builder PRO Plugin Installer', 'colibri-page-builder' ); ?></strong>
+				- <?php esc_html_e( 'A download link will be provided after purchase.', 'colibri-page-builder' ); ?>
+			</li>
+			<li>
+				<strong><?php esc_html_e( 'Install & Activate', 'colibri-page-builder' ); ?></strong>
+				- <?php esc_html_e( 'Upload the ZIP file via WordPress > Plugins >', 'colibri-page-builder' ); ?>
+				<a href="<?php echo esc_url( $colibri_page_builder_upload_url ); ?>"><?php esc_html_e( 'Add New', 'colibri-page-builder' ); ?></a>,
+				<?php esc_html_e( 'then enter your license key to activate PRO features instantly.', 'colibri-page-builder' ); ?>
+			</li>
+		</ol>
+
+		<a class="button button-primary button-hero" href="<?php echo esc_url( $colibri_page_builder_upgrade_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Colibri Page Builder PRO', 'colibri-page-builder' ); ?></a>
+	</div>
 </div>
-<?php wp_enqueue_script( 'wp-util' ); ?>
-<script type="text/javascript">
-	<?php echo \ColibriWP\PageBuilder\License\License::getInstance()->getActivationForm()->getUpgradeInlineJS();//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-</script>

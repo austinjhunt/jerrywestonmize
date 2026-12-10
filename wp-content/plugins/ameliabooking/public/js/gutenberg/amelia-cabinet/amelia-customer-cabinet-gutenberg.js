@@ -5,6 +5,7 @@
   var blockControls = wp.blockEditor.BlockControls
   var inspectorControls = wp.blockEditor.InspectorControls
   var useBlockProps = wp.blockEditor.useBlockProps
+  var useEffect = wp.element.useEffect
 
   // Registering the Block for customer cabinet shortcode
   wp.blocks.registerBlockType('amelia/customer-cabinet-gutenberg-block', {
@@ -21,6 +22,7 @@
       customClassName: false,
       html: false
     },
+    example: window.ameliaGutenbergShared.getBlockExample(),
     attributes: {
       short_code: {
         type: 'string',
@@ -37,13 +39,21 @@
       eventsPanel: {
         type: 'boolean',
         default: true
+      },
+      ameliaInserterPreview: {
+        type: 'boolean',
+        default: false
       }
     },
     edit: function (props) {
+      if (window.ameliaGutenbergShared.isInserterPreview(props.attributes)) {
+        return window.ameliaGutenbergShared.getBlockPreview(window.wpAmeliaCustomerPanelPreview)
+      }
+
       var inspectorElements = []
       var attributes = props.attributes
 
-      function getShortCode (props, attributes) {
+      function getShortCode (attributes) {
         var shortCode = '[' + window.ameliaShortcodeTag('customer_panel', 'ameliacustomerpanel')
 
         if (!attributes.appointmentsPanel && !attributes.eventsPanel) {
@@ -63,8 +73,6 @@
 
           shortCode += ']'
         }
-
-        props.setAttributes({short_code: shortCode})
 
         return shortCode
       }
@@ -106,6 +114,11 @@
       }))
 
       var blockProps = useBlockProps()
+
+      useEffect(function () {
+        window.ameliaGutenbergShared.syncShortCode(props, getShortCode(props.attributes))
+      })
+
       return el('div', blockProps,
         el(blockControls, {key: 'controls'}),
         el(inspectorControls, {key: 'inspector'},
@@ -119,9 +132,13 @@
             el('div', {className: 'amelia-gutenberg-placeholder__title'}, window.ameliaGutenbergLabel('{pluginName} - Customer Panel'))
           ),
           el('div', {className: 'amelia-gutenberg-placeholder__shortcode'},
-            getShortCode(props, props.attributes)
+            getShortCode(props.attributes)
           )
-        )
+        ),
+        // The panel as a visitor who is not signed in sees it (its login form).
+        window.ameliaGutenbergLivePreview.render(props.attributes.short_code, function () {
+          return window.ameliaGutenbergShared.getBlockPreview(window.wpAmeliaCustomerPanelPreview)
+        })
       )
     },
 

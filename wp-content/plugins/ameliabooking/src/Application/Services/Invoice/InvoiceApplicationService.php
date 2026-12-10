@@ -34,7 +34,7 @@ class InvoiceApplicationService extends AbstractInvoiceApplicationService
      * @throws ContainerException
      * @throws AccessDeniedException
      */
-    public function generateInvoice($paymentId, $customerId = null, $format = null)
+    public function generateInvoice($paymentId, $customerId = null, $format = null): array
     {
         /** @var SettingsService $settingsDS */
         $settingsDS = $this->container->get('domain.settings.service');
@@ -127,7 +127,8 @@ class InvoiceApplicationService extends AbstractInvoiceApplicationService
 
             $invoiceData['placeholders']['company_address_components'] = $companyData['addressComponents'];
 
-            $xmlService = new XMLInvoiceService();
+            /** @var XMLInvoiceService $xmlService */
+            $xmlService = $this->container->get('application.invoice.xml.service');
 
             $xml = $xmlService->generateXml($invoiceData, $currency);
 
@@ -149,7 +150,7 @@ class InvoiceApplicationService extends AbstractInvoiceApplicationService
      *
      * @return array
      */
-    private function getInvoiceData($data)
+    private function getInvoiceData(array $data): array
     {
         $itemsWithTax = array_filter(
             $data['items'],
@@ -160,20 +161,30 @@ class InvoiceApplicationService extends AbstractInvoiceApplicationService
         $taxEnabled   = !empty($itemsWithTax) && !empty(array_values($itemsWithTax)[0]['invoice_tax']);
         $includedTax  = !empty($itemsWithTax) && !array_values($itemsWithTax)[0]['invoice_tax_excluded'];
 
-        $invoiceSubtotal = array_sum(array_column($data['items'], 'invoice_subtotal'));
-        $invoiceDiscount = array_sum(array_map(function ($item) {
-            return !empty($item['service_discount']) ? $item['service_discount'] : $item['invoice_discount'];
-        }, $data['items']));
-        $invoiceTax      = $data['invoice_tax'];
+        /** @var InvoiceAmountService $invoiceAmountService */
+        $invoiceAmountService = $this->container->get('application.invoice.amount.service');
 
-        $invoiceTotal = $invoiceSubtotal - $invoiceDiscount;
-        $invoiceTotal += $invoiceTotal ? $invoiceTax : 0;
+        // Rounded to cents so that the printed rows add up to the amount charged
+        $summary = $invoiceAmountService->getSummary(
+            (float)array_sum(array_column($data['items'], 'invoice_subtotal')),
+            (float)array_sum(array_map(function ($item) {
+                return !empty($item['service_discount'])
+                    ? $item['service_discount']
+                    : (!empty($item['invoice_discount']) ? $item['invoice_discount'] : 0);
+            }, $data['items'])),
+            (float)$data['invoice_tax']
+        );
 
-        $invoicePaid = array_sum(array_column($data['items'], 'invoice_paid_amount'));
+        $invoiceSubtotal = $summary['subtotal'];
+        $invoiceDiscount = $summary['discount'];
+        $invoiceTax      = $summary['tax'];
+        $invoiceTotal    = $summary['total'];
+
+        $invoicePaid = round(array_sum(array_column($data['items'], 'invoice_paid_amount')), 2);
 
         $invoicePaid = ($invoicePaid < $invoiceTotal) ? $invoicePaid : 0;
 
-        $invoiceLeftToPay = $invoiceTotal - $invoicePaid;
+        $invoiceLeftToPay = round($invoiceTotal - $invoicePaid, 2);
 
         $filename = !empty($data['company_logo']) ? $data['company_logo'] : null;
         $mime = null;

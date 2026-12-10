@@ -133,7 +133,7 @@ class Licence
                 new Commands\Square\DisconnectFromSquareAccountDirectlyCommandHandler($c),
             Commands\Square\FetchAccessTokenSquareCommand::class                          => new Commands\Square\FetchAccessTokenSquareCommandHandler($c),
             Commands\Square\GetSquareAuthURLCommand::class                                => new Commands\Square\GetSquareAuthURLCommandHandler($c),
-            Commands\Square\SquareRefundWebhookCommand::class                             => new Commands\Square\SquareRefundWebhookCommandHandler($c),
+            Commands\Square\SquareRefundWebhookCommand::class                            => new Commands\Square\SquareRefundWebhookCommandHandler($c),
             // Settings
             Commands\Settings\GetSettingsCommand::class                                   => new Commands\Settings\GetSettingsCommandHandler($c),
             Commands\Settings\ExportDataTransferCommand::class                            => new Commands\Settings\ExportDataTransferCommandHandler($c),
@@ -229,5 +229,16 @@ class Licence
     public static function getPaddleUrl()
     {
         return AMELIA_URL . 'public/js/paddle/paddle.js';
+    }
+
+    /**
+     * Scheduled notifications are not part of this licence, so remove the WP-Cron event a higher licence may
+     * have left behind (e.g. after a downgrade).
+     */
+    public static function setScheduledNotificationsCron(): void
+    {
+        if (wp_next_scheduled('amelia_send_scheduled_notifications')) {
+            wp_clear_scheduled_hook('amelia_send_scheduled_notifications');
+        }
     }
 }

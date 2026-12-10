@@ -46,7 +46,7 @@ class GetValidCouponCommandHandler extends CommandHandler
      * @throws ContainerException
      * @throws QueryExecutionException
      */
-    public function handle(GetValidCouponCommand $command)
+    public function handle(GetValidCouponCommand $command): CommandResult
     {
         $result = new CommandResult();
 
@@ -62,7 +62,7 @@ class GetValidCouponCommandHandler extends CommandHandler
 
         /** @var Customer $user */
         $user = ($userData['firstName'] && $userData['lastName']) ?
-            $customerAS->getNewOrExistingCustomer($command->getField('user'), $result, false) : null;
+            $customerAS->getNewOrExistingCustomer($command->getField('user'), $result, false, false) : null;
 
         if ($result->getResult() === CommandResult::RESULT_ERROR) {
             return $result;

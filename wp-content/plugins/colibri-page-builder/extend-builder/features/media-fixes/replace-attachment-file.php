@@ -17,6 +17,9 @@ class MediaFileReplace
         // with this filename - e.g. a "cropped-<filename>" derivative from
         // this plugin's own image cropper. Requiring a real path boundary
         // (the whole value, or right after a "/") excludes that.
+        // No WP API looks an attachment up by file path with a path boundary
+        // (attachment_url_to_postid() runs the same kind of direct query).
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $attachment_id = $wpdb->get_var($wpdb->prepare(
             "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND (meta_value = %s OR meta_value LIKE %s) ORDER BY post_id ASC LIMIT 1",
             $filename,
@@ -68,19 +71,26 @@ class MediaFileReplace
             try {
                 wp_delete_attachment_files($attachment_id, (array) $old_metadata, (array) $backup_sizes, $target_path);
             } catch (\Throwable $e) {
-                error_log('WritingHandImageFix: wp_delete_attachment_files failed for attachment ' . $attachment_id . ': ' . $e->getMessage());
+                if (defined('WP_DEBUG') && WP_DEBUG) {
+                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                    error_log('WritingHandImageFix: wp_delete_attachment_files failed for attachment ' . $attachment_id . ': ' . $e->getMessage());
+                }
             }
         }
 
         // rename() is atomic on a POSIX filesystem - no window where a
         // reader sees a missing file, unlike overwriting via copy(). The
         // fallback only matters if the delete above didn't fully succeed.
-        if (!@rename($staged_path, $target_path)) {
+        // WP_Filesystem::move() would need WP_Filesystem() set up (it can ask
+        // for FTP credentials, and this runs from admin_init / cron), and in
+        // direct mode it calls rename() anyway.
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+        if (!rename($staged_path, $target_path)) {
             if (!copy($staged_path, $target_path)) {
-                @unlink($staged_path);
+                wp_delete_file($staged_path);
                 return false;
             }
-            @unlink($staged_path);
+            wp_delete_file($staged_path);
         }
 
         require_once ABSPATH . 'wp-admin/includes/image.php';

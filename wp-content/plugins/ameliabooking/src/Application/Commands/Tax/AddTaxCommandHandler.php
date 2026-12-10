@@ -48,7 +48,7 @@ class AddTaxCommandHandler extends CommandHandler
      * @throws AccessDeniedException
      * @throws NotFoundException
      */
-    public function handle(AddTaxCommand $command)
+    public function handle(AddTaxCommand $command): CommandResult
     {
         if (!$command->getPermissionService()->currentUserCanWrite(Entities::TAXES)) {
             throw new AccessDeniedException('You are not allowed to add new tax.');
@@ -57,6 +57,11 @@ class AddTaxCommandHandler extends CommandHandler
         $result = new CommandResult();
 
         $this->checkMandatoryFields($command);
+
+        // Checked here, not in TaxFactory, so taxes and booking tax snapshots saved earlier still load.
+        if (!is_numeric($command->getField('amount')) || (float)$command->getField('amount') <= 0) {
+            throw new InvalidArgumentException('Tax amount must be greater than zero');
+        }
 
         /** @var TaxRepository $taxRepository */
         $taxRepository = $this->container->get('domain.tax.repository');

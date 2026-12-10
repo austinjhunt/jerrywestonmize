@@ -91,8 +91,17 @@ class AmeliaEmployeePanelElementorWidget extends Widget_Base
         $this->end_controls_section();
     }
 
-    protected function render()
+    protected function render(): void
     {
+        if (Plugin::$instance->editor->is_edit_mode()) {
+            echo AmeliaElementorPreviewHelper::render(
+                'ep-preview.svg',
+                'ep-mobile-preview.svg',
+                BackendStrings::get('employee_cabinet_gutenberg_block')['title']
+            );
+            return;
+        }
+
         $settings     = $this->get_settings_for_display();
         $trigger      = $settings['load_manually'] !== '' ? ' trigger=' . $settings['load_manually'] : '';
         $appointments = $settings['appointments'] ? ' appointments=1' : '';

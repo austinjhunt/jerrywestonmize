@@ -20,6 +20,7 @@ use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Entity\User\Provider;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
 use AmeliaBooking\Domain\ValueObjects\String\NotificationStatus;
 use AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
@@ -107,15 +108,17 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
 
     /** @noinspection MoreThanThreeArgumentsInspection */
     /**
-     * @param array $appointmentArray
+     * @param array        $appointmentArray
      * @param Notification $notification
-     * @param bool $logNotification
-     * @param int|null $bookingKey
+     * @param bool         $logNotification
+     * @param int|null     $bookingKey
+     * @param null         $allBookings
+     * @param array        $invoice
+     * @param array        $icsFiles
      *
      * @throws NotFoundException
      * @throws QueryExecutionException
      * @throws Exception
-     * @throws ContainerExceptionInterface
      */
     public function sendNotification(
         $appointmentArray,
@@ -123,8 +126,9 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
         $logNotification,
         $bookingKey = null,
         $allBookings = null,
-        $invoice = []
-    ) {
+        $invoice = [],
+        $icsFiles = []
+    ): void {
         /** @var \AmeliaBooking\Application\Services\Settings\SettingsService $settingsAS */
         $settingsAS = $this->container->get('application.settings.service');
         /** @var PlaceholderService $placeholderService */
@@ -145,7 +149,8 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
             null,
             null,
             false,
-            $notification->getName()->getValue()
+            $notification->getName()->getValue(),
+            $notification->getContent() ? $notification->getContent()->getValue() : null
         );
 
         $isCustomerPackage = isset($appointmentArray['isForCustomer']) && $appointmentArray['isForCustomer'];
@@ -570,6 +575,10 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
         /** @var HelperService $helperService */
         $helperService = $this->container->get('application.helper.service');
 
+        /** @var Id|null $userId */
+        $userId = $customer->getId();
+        $resolvedUserId = $userId ? $userId->getValue() : null;
+
         $sendTo = $cabinetType === 'customer' ? 'customer' : 'employee';
         foreach ($notifications->getItems() as $notification) {
             if ($notification->getStatus()->getValue() === NotificationStatus::ENABLED && !empty($notification->getWhatsAppTemplate())) {
@@ -586,12 +595,16 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
                         'email',
                         null,
                         null,
-                        $locale
+                        $locale,
+                        false,
+                        $resolvedUserId
                     ) : $helperService->getProviderCabinetUrl(
                         $customer->getEmail()->getValue(),
                         'email',
                         null,
-                        null
+                        null,
+                        false,
+                        $resolvedUserId
                     )
                 ];
 
@@ -732,7 +745,9 @@ class WhatsAppNotificationService extends AbstractWhatsAppNotificationService
                 'whatsapp',
                 null,
                 null,
-                null
+                null,
+                false,
+                !empty($customers[0]['id']) ? (int)$customers[0]['id'] : null
             )
         ];
 

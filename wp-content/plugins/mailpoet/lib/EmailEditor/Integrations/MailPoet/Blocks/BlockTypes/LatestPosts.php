@@ -19,6 +19,7 @@ use MailPoet\Newsletter\AutomatedLatestContent;
 use MailPoet\Newsletter\BlockPostQuery;
 use MailPoet\Newsletter\NewsletterPostsRepository;
 use MailPoet\Newsletter\NewslettersRepository;
+use MailPoet\Newsletter\Shortcodes\ShortcodesDisabler;
 use MailPoet\WP\Functions as WPFunctions;
 
 /**
@@ -53,6 +54,12 @@ class LatestPosts extends AbstractBlock {
    * block in its email markup, so an emptied block leaves no wrapper behind.
    */
   private const PASSWORD_FILTER_PRIORITY = PHP_INT_MAX;
+
+  /** Before core formats the text, trims the excerpt (10) and runs registered shortcodes (11). */
+  private const REMOVE_SHORTCODES_PRIORITY = 9;
+
+  /** After the filters that build the excerpt and the title. */
+  private const DISABLE_SHORTCODES_PRIORITY = PHP_INT_MAX;
 
   /** Template blocks. Not email-enabled by default, so we opt them in. */
   private const TEMPLATE_CORE_BLOCKS = [
@@ -139,20 +146,26 @@ class LatestPosts extends AbstractBlock {
 
   private bool $isRenderingPostContent = false;
 
+  /** Nested Latest Posts blocks share the shortcode filters, so only the outermost render adds and removes them. */
+  private int $innerRenderDepth = 0;
+
   private AutomatedLatestContent $automatedLatestContent;
   private NewsletterPostsRepository $newsletterPostsRepository;
   private NewslettersRepository $newslettersRepository;
+  private ShortcodesDisabler $shortcodesDisabler;
   private WPFunctions $wp;
 
   public function __construct(
     AutomatedLatestContent $automatedLatestContent,
     NewsletterPostsRepository $newsletterPostsRepository,
     NewslettersRepository $newslettersRepository,
+    ShortcodesDisabler $shortcodesDisabler,
     WPFunctions $wp
   ) {
     $this->automatedLatestContent = $automatedLatestContent;
     $this->newsletterPostsRepository = $newsletterPostsRepository;
     $this->newslettersRepository = $newslettersRepository;
+    $this->shortcodesDisabler = $shortcodesDisabler;
     $this->wp = $wp;
   }
 
@@ -449,10 +462,10 @@ class LatestPosts extends AbstractBlock {
 
     $this->isRenderingPostContent = true;
     try {
-      if ($this->wp->hasBlocks($post->post_content)) { // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
-        return $this->renderPostContentBlocks($post, $block);
-      }
-      return $this->renderClassicPostContent($post);
+      $content = $this->wp->hasBlocks($post->post_content) // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
+        ? $this->renderPostContentBlocks($post, $block)
+        : $this->renderClassicPostContent($post);
+      return $this->shortcodesDisabler->disable($content);
     } finally {
       $this->isRenderingPostContent = false;
     }
@@ -482,6 +495,7 @@ class LatestPosts extends AbstractBlock {
 
   private function renderClassicPostContent(\WP_Post $post): string {
     $content = $this->wp->stripShortcodes($post->post_content); // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
+    $content = $this->removeUnregisteredShortcodes($content);
     $content = $this->wp->wpautop($content);
     $content = trim($this->wp->wpKses($content, self::CLASSIC_CONTENT_ALLOWED_HTML));
     if ($content === '') {
@@ -1063,6 +1077,12 @@ class LatestPosts extends AbstractBlock {
     $content = '';
     $this->wp->addFilter('render_block_context', $injectContext, 1);
     $this->wp->addFilter('render_block_core/read-more', $removeReadMoreScreenReaderText);
+    if ($this->innerRenderDepth++ === 0) {
+      $this->wp->addFilter('the_content', [$this, 'removeUnregisteredShortcodes'], self::REMOVE_SHORTCODES_PRIORITY);
+      $this->wp->addFilter('get_the_excerpt', [$this, 'removeUnregisteredShortcodes'], self::REMOVE_SHORTCODES_PRIORITY);
+      $this->wp->addFilter('get_the_excerpt', [$this, 'disableShortcodes'], self::DISABLE_SHORTCODES_PRIORITY);
+      $this->wp->addFilter('the_title', [$this, 'disableShortcodes'], self::DISABLE_SHORTCODES_PRIORITY);
+    }
     try {
       foreach ($innerBlocks as $innerBlock) {
         if (!is_array($innerBlock)) {
@@ -1072,12 +1092,50 @@ class LatestPosts extends AbstractBlock {
       }
     } finally {
       $this->wp->removeFilter('render_block_core/read-more', $removeReadMoreScreenReaderText);
+      if (--$this->innerRenderDepth === 0) {
+        $this->wp->removeFilter('the_content', [$this, 'removeUnregisteredShortcodes'], self::REMOVE_SHORTCODES_PRIORITY);
+        $this->wp->removeFilter('get_the_excerpt', [$this, 'removeUnregisteredShortcodes'], self::REMOVE_SHORTCODES_PRIORITY);
+        $this->wp->removeFilter('get_the_excerpt', [$this, 'disableShortcodes'], self::DISABLE_SHORTCODES_PRIORITY);
+        $this->wp->removeFilter('the_title', [$this, 'disableShortcodes'], self::DISABLE_SHORTCODES_PRIORITY);
+      }
       $this->wp->removeFilter('render_block_context', $injectContext, 1);
       $post = $previousPost; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
       $wp_query = $previousQuery; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
     }
 
     return $this->withPostId($content, $postId);
+  }
+
+  /**
+   * Some plugins and themes register their shortcodes only on some requests.
+   * When they are not registered, WordPress keeps them in the post text.
+   * Only tags with attributes, a closing tag or a closing slash are removed, so plain text in
+   * square brackets stays. Escaped tags like [[tag]] stay too, as in WordPress.
+   */
+  public function removeUnregisteredShortcodes(string $content): string {
+    preg_match_all('#(?<!\[)\[/([a-zA-Z0-9][\w-]*)\](?!\])#', $content, $closingTags);
+    $pairedTags = array_flip($closingTags[1]);
+    return (string)preg_replace_callback(
+      // [tag attrs] or [/tag], not wrapped in a second pair of brackets.
+      '#(?<!\[)\[/?([a-zA-Z0-9][\w-]*)(\s[^\[\]]*)?\](?!\])#',
+      function (array $tag) use ($pairedTags): string {
+        $attributes = $tag[2] ?? '';
+        // name=value with no spaces around "=", so prose like [Score 3 = good] stays.
+        $hasAttributes = preg_match('#\s[\w-]+=\S#', $attributes) === 1;
+        $isSelfClosing = substr(rtrim($attributes), -1) === '/';
+        $isShortcode = $hasAttributes || $isSelfClosing || isset($pairedTags[$tag[1]]);
+        return $isShortcode && !$this->wp->shortcodeExists($tag[1]) ? '' : $tag[0];
+      },
+      $content
+    );
+  }
+
+  /**
+   * @param mixed $content
+   * @return mixed
+   */
+  public function disableShortcodes($content) {
+    return is_string($content) ? $this->shortcodesDisabler->disable($content) : $content;
   }
 
   /**

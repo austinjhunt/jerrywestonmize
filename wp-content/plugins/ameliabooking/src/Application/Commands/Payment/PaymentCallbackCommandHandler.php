@@ -15,6 +15,7 @@ use AmeliaBooking\Domain\Factory\Booking\Event\EventFactory;
 use AmeliaBooking\Domain\Factory\Payment\PaymentFactory;
 use AmeliaBooking\Domain\Factory\Stripe\StripeFactory;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
+use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Domain\Services\Reservation\ReservationServiceInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
@@ -127,6 +128,7 @@ class PaymentCallbackCommandHandler extends CommandHandler
 
             try {
                 $status = PaymentStatus::PAID;
+                $chargedAmount = $command->getField('chargedAmount');
                 if ($gateway) {
                     /** @var RazorpayService|MollieService|StripeService|PayPalService|SquareService|BarionService $paymentService */
                     $paymentService = $this->container->get('infrastructure.payment.' . $gateway . '.service');
@@ -165,17 +167,37 @@ class PaymentCallbackCommandHandler extends CommandHandler
                             break;
 
                         case ('payPal'):
-                            $payPalOrderId = $command->getField('paymentId') ?: $command->getField('token');
+                            $payPalOrderId = (string)($command->getField('paymentId') ?: $command->getField('token'));
 
-                            $response = $paymentService->complete(
-                                [
-                                    'transactionReference' => $payPalOrderId,
-                                    'PayerID'              => $command->getField('PayerID'),
-                                    'amount'               => $command->getField('chargedAmount'),
-                                ]
-                            );
+                            // Only an order created for this payment link is accepted, for the amount it was created for.
+                            $payPalAmount = $paymentAS->getStoredPayPalOrderAmount($payment, $payPalOrderId);
 
-                            if (!$response->isSuccessful() || $command->getField('payPalStatus') === 'canceled') {
+                            if ($payPalAmount === null && $command->getField('payPalStatus') !== 'canceled') {
+                                // Orders from links opened before order binding are expired, not captured: the customer
+                                // is not charged and pays again through the payment link, which creates a bound order.
+                                $this->container->getLoggerService()->channel(LoggerInterface::CHANNEL_PAYMENT)->warning(
+                                    $paymentAS->hasStoredPayPalOrders($payment)
+                                        ? 'PayPal payment link order rejected: order was not created for this payment'
+                                        : 'PayPal payment link order expired: created before order binding, customer must reopen the payment link',
+                                    [
+                                        'gateway'   => 'paypal',
+                                        'paymentId' => $paymentId,
+                                        'orderId'   => $payPalOrderId,
+                                    ]
+                                );
+                            }
+
+                            $response = $payPalAmount !== null && $command->getField('payPalStatus') !== 'canceled'
+                                ? $paymentService->complete(
+                                    [
+                                        'transactionReference' => $payPalOrderId,
+                                        'PayerID'              => $command->getField('PayerID'),
+                                        'amount'               => $payPalAmount,
+                                    ]
+                                )
+                                : null;
+
+                            if (!$response || !$response->isSuccessful()) {
                                 $result->setResult(CommandResult::RESULT_SUCCESS);
                                 $result->setMessage('');
                                 $result->setData([]);
@@ -188,6 +210,7 @@ class PaymentCallbackCommandHandler extends CommandHandler
                                 return $result;
                             }
                             $transactionId = $response->getData()['id'];
+                            $chargedAmount = $payPalAmount;
                             break;
 
                         case 'mollie':
@@ -296,7 +319,7 @@ class PaymentCallbackCommandHandler extends CommandHandler
                     }
 
                     if ($status === 'paid') {
-                        $amount = $command->getField('chargedAmount');
+                        $amount = $chargedAmount;
                         $idempotencyKey = $transactionId ?: $this->getPaymentCallbackIdempotencyKey($payment, $gateway);
 
                         if (

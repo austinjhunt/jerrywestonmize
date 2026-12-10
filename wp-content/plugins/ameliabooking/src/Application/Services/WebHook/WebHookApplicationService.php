@@ -111,12 +111,18 @@ class WebHookApplicationService extends AbstractWebHookApplicationService
             $info = !empty($booking['info']) ?
                 json_decode($booking['info'], true) : null;
 
+            $resolvedCustomerId = !empty($booking['customer']['id'])
+                ? (int)$booking['customer']['id']
+                : (!empty($booking['customerId']) ? (int)$booking['customerId'] : null);
+
             $affectedBookingEntitiesArray[$key]['customerPanelUrl'] = $helperService->getCustomerCabinetUrl(
                 $booking['customer']['email'],
                 'email',
                 null,
                 null,
-                isset($info['locale']) ? $info['locale'] : ''
+                isset($info['locale']) ? $info['locale'] : '',
+                false,
+                $resolvedCustomerId
             );
 
             $affectedBookingEntitiesArray[$key]['infoArray'] = $info;
@@ -139,12 +145,18 @@ class WebHookApplicationService extends AbstractWebHookApplicationService
             $info = !empty($booking['info']) ?
                 json_decode($booking['info'], true) : null;
 
+            $resolvedCustomerId = !empty($booking['customer']['id'])
+                ? (int)$booking['customer']['id']
+                : (!empty($booking['customerId']) ? (int)$booking['customerId'] : null);
+
             $reservationEntityArray['bookings'][$key]['customerPanelUrl'] = $helperService->getCustomerCabinetUrl(
                 $booking['customer']['email'],
                 'email',
                 null,
                 null,
-                isset($info['locale']) ? $info['locale'] : ''
+                isset($info['locale']) ? $info['locale'] : '',
+                false,
+                $resolvedCustomerId
             );
 
             $reservationEntityArray['bookings'][$key]['infoArray'] = $info;

@@ -9,6 +9,8 @@ namespace AmeliaBooking\Application\Commands\Report;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Commands\Payment\GetPaymentsCommandHandler as GetPaymentsListCommandHandler;
+use AmeliaBooking\Application\Commands\SortParamsTrait;
 use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
 use AmeliaBooking\Domain\Entity\Entities;
@@ -24,6 +26,8 @@ use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
  */
 class GetPaymentsCommandHandler extends CommandHandler
 {
+    use SortParamsTrait;
+
     /**
      * @param GetPaymentsCommand $command
      *
@@ -33,7 +37,7 @@ class GetPaymentsCommandHandler extends CommandHandler
      * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
      * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException
      */
-    public function handle(GetPaymentsCommand $command)
+    public function handle(GetPaymentsCommand $command): CommandResult
     {
         if (!$command->getPermissionService()->currentUserCanRead(Entities::FINANCE)) {
             throw new AccessDeniedException('You are not allowed to read payments.');
@@ -56,6 +60,8 @@ class GetPaymentsCommandHandler extends CommandHandler
             $params['dates'][0] .= ' 00:00:00';
             $params['dates'][1] .= ' 23:59:59';
         }
+
+        $params = $this->parseSortParams($params, GetPaymentsListCommandHandler::SORT_FIELDS);
 
         $paymentsData = $paymentAS->getPaymentsData($params, 0);
 

@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function catch_action_output($name, $validator){
     add_action("colibri_layout_wrapper_output_$name", function($content) use ($validator){
         if ($validator($content)) {

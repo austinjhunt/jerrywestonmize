@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "預訂數量"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr ""
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr ""
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr ""
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% 活動已報名"
 
@@ -216,6 +240,9 @@ msgstr "15分鐘"
 msgid "1 day"
 msgstr "1天"
 
+msgid "1 hour after"
+msgstr ""
+
 msgid "1 week"
 msgstr "1週"
 
@@ -233,6 +260,9 @@ msgstr "1分鐘"
 
 msgid "20min"
 msgstr "20分鐘"
+
+msgid "24 hours after"
+msgstr ""
 
 msgid "2 days"
 msgstr "2天"
@@ -299,6 +329,14 @@ msgstr "8小時"
 
 msgid "9h"
 msgstr "9小時"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -434,13 +472,13 @@ msgid "Activate"
 msgstr "啟用設定"
 
 msgid "Activate now"
-msgstr ""
+msgstr "立即啟用"
 
 msgid "Activate with Envato"
 msgstr "用Envato激活"
 
 msgid "Activate your license to unlock the features included in your plan."
-msgstr ""
+msgstr "啟用您的授權，即可使用您方案中包含的功能。"
 
 msgid "Activated with Envato"
 msgstr "已用Envato激活"
@@ -552,6 +590,9 @@ msgstr "添加天數"
 msgid "Add day off"
 msgstr "新增休假日"
 
+msgid "Add device"
+msgstr ""
+
 msgid "Add duration"
 msgstr "添加持續時間"
 
@@ -603,6 +644,11 @@ msgstr "添加服務"
 msgid "Add special day"
 msgstr "新增特殊日子"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "添加到日曆"
 
@@ -636,6 +682,12 @@ msgstr "之後"
 msgid ""
 "After account activation, subscribers will be created as customers in Amelia "
 msgstr "帳戶激活後，訂閱者將在Amelia中建立爲客戶"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
 
 msgid "After with space"
 msgstr "有空間後"
@@ -834,7 +886,7 @@ msgid "Already have an account?"
 msgstr "已經有賬戶了嗎?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "已經購買 Amelia 了嗎？"
 
 msgid "Also cancel and delete future events"
 msgstr "同時取消並刪除未來事件"
@@ -859,6 +911,11 @@ msgstr "Amelia - 配置設定"
 
 msgid "Amelia Users Settings"
 msgstr "Amelia - 使用者設定"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "數量"
@@ -894,7 +951,7 @@ msgid "Apple Calendar setup"
 msgstr "Apple 日曆設定"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Apple 行事曆的行程"
 
 msgid "Application (client) ID"
 msgstr "應用程式(客戶端)識別"
@@ -964,6 +1021,9 @@ msgstr "預約不能重新安排"
 
 msgid "Appointment canceled"
 msgstr "預約已取消"
+
+msgid "Appointment completed"
+msgstr ""
 
 msgid "Appointment date"
 msgstr "預約日期"
@@ -1037,6 +1097,9 @@ msgstr "任命筆記"
 msgid "Appointment price"
 msgstr "約定的價格"
 
+msgid "Appointment reminder"
+msgstr ""
+
 msgid "Appointment repeats"
 msgstr "預約重複"
 
@@ -1049,6 +1112,9 @@ msgstr "預約開始時間"
 msgid "Appointment status"
 msgstr "預約狀態"
 
+msgid "Appointment status changed"
+msgstr ""
+
 msgid "Appointment status has been changed to "
 msgstr "預約狀態已更改爲"
 
@@ -1057,6 +1123,9 @@ msgstr "預約狀態已更新。"
 
 msgid "Appointment title"
 msgstr "預約標題"
+
+msgid "Appointment updated"
+msgstr ""
 
 msgid "Appointments"
 msgstr "預約"
@@ -1067,11 +1136,17 @@ msgstr "預約"
 msgid "Appointments from the first package expire on:"
 msgstr "第一個套裝中的預約將於以下日期到期:"
 
+msgid "Appointments have been created."
+msgstr ""
+
 msgid "Appointments in this package"
 msgstr "此套裝中的預約"
 
 msgid "Appointments in this service"
 msgstr "此服務中的預約"
+
+msgid "Appointments only"
+msgstr ""
 
 msgid "Appointments to book"
 msgstr "預約"
@@ -1084,6 +1159,9 @@ msgstr "核准預約連結"
 
 msgid "Approved"
 msgstr "批轉"
+
+msgid "Approved reviews"
+msgstr ""
 
 msgid "Are you sure? This action can't be undone."
 msgstr "確定嗎？此操作無法撤銷。"
@@ -1099,7 +1177,7 @@ msgstr "您確定要取消這次預約嗎?"
 
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
-msgstr ""
+msgstr "確定要取消這筆預約嗎？此操作無法復原。"
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "您確定要取消此活動嗎?"
@@ -1137,6 +1215,11 @@ msgstr "您確定要刪除此優惠券嗎?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "您確定要刪除該客戶嗎?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "您確定要刪除該員工嗎?"
 
@@ -1160,6 +1243,10 @@ msgstr "您確定要刪除此套裝行程預訂嗎？"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "您確定要刪除此資源嗎?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
 
 msgid "Are you sure you want to delete this service?"
 msgstr "您確定要刪除此服務嗎?"
@@ -1326,6 +1413,9 @@ msgstr "付款後自動核准預訂"
 msgid "Auto-fill your details using:"
 msgstr "使用以下方式自動填寫您的資料："
 
+msgid "Auto-send rating link"
+msgstr ""
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1360,12 +1450,21 @@ msgstr "自動為新活動建立活動頁面"
 msgid "Automatically create {pluginName} Customer user"
 msgstr "自動建立 {pluginName} 客戶使用者帳號"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
 msgstr ""
 "為每筆預訂自動生成發票，讓付款流程更輕鬆、更透明，並為您與客戶提供完全流暢的"
 "體驗。"
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1398,6 +1497,12 @@ msgstr "捆綁銷售"
 
 msgid "Available in package"
 msgstr "捆綁銷售"
+
+msgid "Average rating"
+msgstr ""
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1621,6 +1726,12 @@ msgstr "預訂截止說明"
 
 msgid "Booking Confirmed"
 msgstr "預訂已確認"
+
+msgid "Booking Date Asc"
+msgstr ""
+
+msgid "Booking Date Desc"
+msgstr ""
 
 msgid "Booking Details"
 msgstr "預訂詳情"
@@ -1898,6 +2009,9 @@ msgstr "取消追蹤"
 msgid "Cancel package"
 msgstr "取消套件"
 
+msgid "Cancel terminal payment"
+msgstr ""
+
 msgid "Canceled"
 msgstr "已取消"
 
@@ -2031,11 +2145,23 @@ msgstr "更改組狀態"
 msgid "Change password"
 msgstr "變更密碼"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr ""
+
 msgid "Charge type"
 msgstr "觸發類型"
 
+msgid "Charge {amount}"
+msgstr ""
+
 msgid "Check customer's name for existing email/phone when booking"
 msgstr "預約時請檢查客戶的姓名以查找現有的電子郵件"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2159,6 +2285,9 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "選擇占位符"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2173,8 +2302,11 @@ msgstr "選擇重複結束的時間"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "選擇您要管理服務、活動，或兩者皆管理。"
 
-msgid "Choose which tab users see first when they log in"
+msgid "Choose which Square POS terminal to process this {amount} payment."
 msgstr ""
+
+msgid "Choose which tab users see first when they log in"
+msgstr "選擇使用者登入後預設顯示的頁籤"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "選擇逐步表單中第一步驟的佈局"
@@ -2260,6 +2392,14 @@ msgid ""
 "booking."
 msgstr "在客戶確認預訂前，收集額外資訊。"
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+
 msgid "Collect the information your business truly needs"
 msgstr "收集您的企業真正需要的資訊"
 
@@ -2271,6 +2411,9 @@ msgstr "顔色"
 
 msgid "Colors & Fonts"
 msgstr "顏色和字體"
+
+msgid "Coming soon"
+msgstr ""
 
 msgid "Comma-dot"
 msgstr "逗號-點"
@@ -2357,7 +2500,7 @@ msgid "Confirm"
 msgstr "確認"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "確認取消"
 
 msgid "Confirm My Appointment"
 msgstr "確認我的預約"
@@ -2838,6 +2981,11 @@ msgstr "客戶資料已更新。"
 
 msgid "Customer information"
 msgstr "客戶資訊"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
 
 msgid "Customer last name"
 msgstr "客戶姓氏"
@@ -3744,6 +3892,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3753,6 +3911,17 @@ msgstr ""
 "<strong>%event_start_date_time%</strong> 與您見面。\n"
 "                     <br><br>感謝您選擇本公司，<br><strong>%company_name%</"
 "strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -3929,7 +4098,7 @@ msgid "Default back end page"
 msgstr "預設後台頁面"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "預設顯示分頁"
 
 msgid "Default language"
 msgstr "默認的語言"
@@ -3995,6 +4164,12 @@ msgstr ""
 "定義從管理員或員工面板建立預訂時，發送給此客戶的通知所使用的語言。若先前預訂"
 "曾使用過支援的語言，系統將自動選用該語言；否則，您可手動設定語言。"
 
+msgid "Delay amount"
+msgstr ""
+
+msgid "Delay unit"
+msgstr ""
+
 msgid "Delete"
 msgstr "刪除"
 
@@ -4052,6 +4227,9 @@ msgstr "刪除資料"
 msgid "Delete resource"
 msgstr "刪除資源"
 
+msgid "Delete review"
+msgstr ""
+
 msgid "Delete service"
 msgstr "刪除服務"
 
@@ -4105,11 +4283,25 @@ msgstr "描述"
 msgid "Description:"
 msgstr "描述:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+
 msgid "Details"
 msgstr "細節"
 
 msgid "Details changed"
 msgstr "詳細資訊已變更"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+
+msgid "Device code generated successfully"
+msgstr ""
+
+msgid "Device deleted successfully"
+msgstr ""
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "未收到電子郵件？請檢查您的垃圾郵件過濾器，或"
@@ -4158,6 +4350,9 @@ msgstr "折扣說明"
 msgid "Discount (%)"
 msgstr "折扣 (%)"
 
+msgid "Discount code"
+msgstr ""
+
 msgid "Discount type"
 msgstr "折扣類型"
 
@@ -4176,6 +4371,9 @@ msgid ""
 "Display {pluginName} booking forms and panels on BuddyBoss member profiles."
 msgstr ""
 "在 BuddyBoss 的 member profiles 上顯示 {pluginName} 預約表單與面板區塊。"
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "匯入完成前請勿離開此頁面。"
@@ -4356,6 +4554,11 @@ msgstr "每一個:"
 msgid "Each spot counts as one attendee."
 msgstr "每個名額均計為一名與會者。"
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+
 msgid "Easily export your customer data in one click"
 msgstr "輕鬆一鍵匯出您的客戶資料"
 
@@ -4415,7 +4618,7 @@ msgstr "編輯預約"
 msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
-msgstr ""
+msgstr "當連結的 Google 日曆活動變更日期或時間，或遭刪除時，編輯預約/活動"
 
 msgid "Edit block time"
 msgstr "編輯封鎖時段"
@@ -4449,6 +4652,9 @@ msgstr "編輯活動頁面"
 
 msgid "Edit location"
 msgstr "編輯位置"
+
+msgid "Edit notification template"
+msgstr ""
 
 msgid "Edit package"
 msgstr "編輯套件"
@@ -4489,6 +4695,9 @@ msgid ""
 msgstr ""
 "輕鬆設定並管理依您偏好的時程表重複舉辦的活動——為您的企業與客戶提供彈性、一致"
 "性與流暢的體驗。"
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr "透過智慧自動化稅務應用，免除手動計算"
@@ -4540,6 +4749,14 @@ msgstr "員工檔案"
 
 msgid "Employee Selection"
 msgstr "員工選擇邏輯"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr ""
 
 msgid "Employee badges"
 msgstr "員工證"
@@ -4654,6 +4871,9 @@ msgstr "員工設定"
 msgid "Employees"
 msgstr "僱員"
 
+msgid "Employees only"
+msgstr ""
+
 msgid "Empower your team with seamless integrations"
 msgstr "透過無縫整合賦予團隊更強大的能力"
 
@@ -4690,6 +4910,11 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "啟用資料使用"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+
 msgid "Enable guest booking"
 msgstr "啓用客人預約功能"
 
@@ -4706,6 +4931,11 @@ msgstr "顯示定期的活動"
 
 msgid "Enable resource usage for a group booking"
 msgstr "啟用團體預訂的資源使用功能"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5274,6 +5504,9 @@ msgstr "活動標籤已成功儲存"
 msgid "Event tags setup"
 msgstr "活動標籤設定"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "活動票務"
 
@@ -5324,6 +5557,9 @@ msgstr "活動清單"
 
 msgid "Events list view"
 msgstr "事件列表檢視"
+
+msgid "Events only"
+msgstr ""
 
 msgid "Events pagination"
 msgstr "活動分頁導覽"
@@ -5736,12 +5972,27 @@ msgid "Generate"
 msgstr "一般"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+
+msgid "Generate code"
+msgstr ""
+
+msgid "Generate device code"
+msgstr ""
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr "為預訂自動生成發票，以簡化付款流程並提升客戶體驗。"
 
 msgid "Generate payment links"
 msgstr "產生付款連結"
+
+msgid "Generated Device Codes"
+msgstr ""
 
 msgid "Get in Touch"
 msgstr "保持聯系"
@@ -5776,6 +6027,9 @@ msgstr "前往通知"
 
 msgid "Go to Step-by-step form"
 msgstr "前往逐步操作表單"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -5820,7 +6074,7 @@ msgid "Google Meet setup"
 msgstr "Google Meet 設定"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Google 日曆活動"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Google reCAPTCHA v2 密鑰"
@@ -5857,6 +6111,9 @@ msgstr "服務已保存"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "透過無限員工管理功能擴充團隊規模"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "健身房"
@@ -6240,6 +6497,27 @@ msgstr ""
 "< / b >"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6498,6 +6776,9 @@ msgstr "隱藏位置"
 msgid "Hide locked features"
 msgstr "隱藏已鎖定功能"
 
+msgid "Hide logo"
+msgstr ""
+
 msgid "Hide package"
 msgstr "隱藏套件"
 
@@ -6509,6 +6790,11 @@ msgstr "隱藏服務"
 
 msgid "Hide tax"
 msgstr "隱藏稅金"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
 
 msgid "Hide tips & suggestions"
 msgstr "隱藏提示與建議"
@@ -6522,6 +6808,9 @@ msgstr "較高價格文字"
 msgid "Highest price"
 msgstr "最高價格"
 
+msgid "Highest rating"
+msgstr ""
+
 msgid "Host link"
 msgstr "主機連結"
 
@@ -6533,6 +6822,9 @@ msgstr "小時"
 
 msgid "Hours"
 msgstr "小時"
+
+msgid "How device pairing works"
+msgstr ""
 
 msgid "How many attendees do you want to book event for?"
 msgstr "您想爲多少人預約活動?"
@@ -6546,8 +6838,14 @@ msgstr "如何"
 msgid "How to get your"
 msgstr "如何取得您的"
 
+msgid "How was your appointment?"
+msgstr ""
+
 msgid "How will you use {pluginName}?"
 msgstr "您要如何使用 {pluginName}？"
+
+msgid "How would you rate your experience?"
+msgstr ""
 
 msgid "ID"
 msgstr "用户"
@@ -6698,7 +6996,7 @@ msgid "Import"
 msgstr "輸入"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "匯入/匯出"
 
 msgid "Import Failed"
 msgstr "匯入失敗"
@@ -6731,7 +7029,7 @@ msgid "Import failed. Review the details below."
 msgstr "匯入失敗。請檢視下方詳細資訊。"
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "匯入或匯出您的 Amelia 資料。"
 
 msgid "Import progress"
 msgstr "匯入進度"
@@ -7102,6 +7400,9 @@ msgstr "Stripe 可發布金鑰無效。"
 
 msgid "Invalid Stripe secret key."
 msgstr "無效的 Stripe 密鑰。"
+
+msgid "Invalid written review."
+msgstr ""
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "隱形 reCAPTCHA 徽章"
@@ -7547,6 +7848,9 @@ msgstr "較低價格文字"
 msgid "Lowest price"
 msgstr "最低價格"
 
+msgid "Lowest rating"
+msgstr ""
+
 msgid "Mail service"
 msgstr "郵件服務"
 
@@ -7792,14 +8096,25 @@ msgstr "分鐘"
 msgid "Missing required fields:"
 msgstr "缺少必填欄位："
 
+msgid "Mobile App"
+msgstr ""
+
 msgid "Mobile menu"
 msgstr "崩潰的菜單"
 
 msgid "Mollie"
 msgstr "莫莉"
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Mollie 支付連結"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "週一"
@@ -7818,6 +8133,9 @@ msgstr "月"
 
 msgid "More Features Zero Limits"
 msgstr "更多功能 無限可能"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "更多選項"
@@ -7896,6 +8214,10 @@ msgstr "需要更新貴公司的休假日嗎？"
 msgid "New"
 msgstr "新"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "新的預約"
 
@@ -7968,6 +8290,9 @@ msgstr "新服務"
 msgid "New tax"
 msgstr "新稅"
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
 msgstr "下一個"
 
@@ -7979,6 +8304,9 @@ msgstr "隔日提醒"
 
 msgid "Next image"
 msgstr "下一張圖"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "無"
@@ -8027,6 +8355,9 @@ msgstr "尚未安排任何預約"
 
 msgid "No attendees found"
 msgstr "未找到與會者"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "無預約行程"
@@ -8091,6 +8422,14 @@ msgstr "未找到任何套件"
 msgid "No packages yet"
 msgstr "尚未有任何套件"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+
+msgid "No ratings to display"
+msgstr ""
+
 msgid "No resources yet"
 msgstr "尚未有任何資源"
 
@@ -8105,6 +8444,12 @@ msgstr "沒有發現結果……"
 
 msgid "No results found for"
 msgstr "未找到符合"
+
+msgid "No reviews found"
+msgstr ""
+
+msgid "No reviews yet"
+msgstr ""
 
 msgid "No services or employees available"
 msgstr "目前沒有可用的服務或員工"
@@ -8129,6 +8474,9 @@ msgstr "沒有即將舉行的活動"
 
 msgid "No usage limit"
 msgstr "無使用限制"
+
+msgid "None"
+msgstr ""
 
 msgid "Not available"
 msgstr "不可用"
@@ -8192,6 +8540,9 @@ msgstr "通知狀態尚未更新。"
 
 msgid "Notification template"
 msgstr "通知範本"
+
+msgid "Notification trigger"
+msgstr ""
 
 msgid "Notification type"
 msgstr "通知類型"
@@ -8299,6 +8650,9 @@ msgstr "提供多種服務時長選項供客戶選擇。"
 msgid "Offer upsells or additional benefits within a service using extras."
 msgstr "透過附加服務在現有服務中提供升級選項或額外優惠。"
 
+msgid "Oldest first"
+msgstr ""
+
 msgid "Oliver"
 msgstr "奧利弗"
 
@@ -8337,6 +8691,9 @@ msgstr "每月同一天"
 
 msgid "Once Off"
 msgstr "一次性"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8477,6 +8834,9 @@ msgstr "打開於："
 msgid "Option {number}"
 msgstr "選項{number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "選項"
 
@@ -8537,7 +8897,7 @@ msgid ""
 msgstr "Outlook Mailer 尚未完成設定。請至 Outlook 整合設定中完成帳戶設定。"
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Outlook 行事曆事件"
 
 msgid "Outside of working hours"
 msgstr "非營業時間"
@@ -8749,6 +9109,15 @@ msgstr "支付定金"
 msgid "Paid remaining amount"
 msgstr "已付余款"
 
+msgid "Paired"
+msgstr ""
+
+msgid "Pairing..."
+msgstr ""
+
+msgid "Pairing code"
+msgstr ""
+
 msgid "Panel & access permissions"
 msgstr "面板與存取權限"
 
@@ -8873,6 +9242,18 @@ msgstr "支付類型:"
 msgid "Payment amount"
 msgstr "付款金額"
 
+msgid "Payment canceled"
+msgstr ""
+
+msgid "Payment canceled from {pluginName}."
+msgstr ""
+
+msgid "Payment canceled on terminal."
+msgstr ""
+
+msgid "Payment completed successfully"
+msgstr ""
+
 msgid "Payment created"
 msgstr "付款日期"
 
@@ -8890,6 +9271,9 @@ msgstr "應付金額"
 
 msgid "Payment error"
 msgstr "支付錯誤"
+
+msgid "Payment failed"
+msgstr ""
 
 msgid "Payment history"
 msgstr "付款紀錄"
@@ -8909,14 +9293,23 @@ msgstr "付款方式"
 msgid "Payment protected by policy and powered by"
 msgstr "支付受政策保護，並由"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "付款區段"
 
 msgid "Payment status"
 msgstr "付款狀態"
 
+msgid "Payment status unknown"
+msgstr ""
+
 msgid "Payment summary"
 msgstr "付款摘要"
+
+msgid "Payment timed out"
+msgstr ""
 
 msgid "Payment type"
 msgstr "付款類型"
@@ -8938,6 +9331,9 @@ msgstr "待處理的預約"
 
 msgid "Pending payment"
 msgstr "待付款項"
+
+msgid "Pending reviews"
+msgstr ""
 
 msgid "People"
 msgstr "大家"
@@ -8969,6 +9365,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "負載百分比"
+
+msgid "Performed by"
+msgstr ""
 
 msgid "Period"
 msgstr "期"
@@ -9290,8 +9689,14 @@ msgstr "請輸入候補名單容量"
 msgid "Please fill in your address."
 msgstr "請填寫您的地址。"
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "請登入 Square"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "請將對應資料映射至欄位："
@@ -9354,6 +9759,9 @@ msgstr "請選擇時間。"
 
 msgid "Please select a type."
 msgstr "請選擇類型。"
+
+msgid "Please select a valid rating."
+msgstr ""
 
 msgid "Please select an action."
 msgstr "請選擇操作項目。"
@@ -9600,6 +10008,9 @@ msgstr "輕鬆透過 Square 處理付款。"
 msgid "Processing"
 msgstr "處理"
 
+msgid "Processing payment on terminal..."
+msgstr ""
+
 msgid "Profile"
 msgstr "我的資料"
 
@@ -9648,6 +10059,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"購買後，目前安裝的外掛不會自動升級為完整版。請依照我們提供的逐步操作指南，切"
+"換至完整版。"
 
 msgid "Purple"
 msgstr "紫色"
@@ -9700,6 +10113,27 @@ msgstr "隨機"
 
 msgid "Rate"
 msgstr "評分"
+
+msgid "Rate what?"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Rating & Review Details"
+msgstr ""
+
+msgid "Rating link"
+msgstr ""
+
+msgid "Rating request has been sent."
+msgstr ""
+
+msgid "Ratings & Reviews"
+msgstr ""
+
+msgid "Ratings are currently not available."
+msgstr ""
 
 msgid "Razorpay"
 msgstr ""
@@ -9854,6 +10288,10 @@ msgstr "剩余金額將在現場支付。"
 msgid "Remind me when my SMS balance is low"
 msgstr "提醒我當我的簡訊余額低"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr ""
+
 msgid "Remove Apple Calendar event slots"
 msgstr "移除 Apple 行事曆事件的時段"
 
@@ -9865,6 +10303,9 @@ msgstr "移除 Google 日曆的忙碌時段"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "移除 Outlook 日曆的忙碌時段"
+
+msgid "Remove coupon"
+msgstr ""
 
 msgid "Reorder Packages"
 msgstr "重新排序套件"
@@ -9997,6 +10438,15 @@ msgstr "返回"
 
 msgid "Revenue"
 msgstr "收入"
+
+msgid "Review"
+msgstr ""
+
+msgid "Review has been deleted."
+msgstr ""
+
+msgid "Review request"
+msgstr ""
 
 msgid "Ribbon"
 msgstr "功能區"
@@ -10131,6 +10581,9 @@ msgstr "預定於事件之前"
 msgid "Scheduled notification"
 msgstr "安排的通知"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "範圍"
 
@@ -10206,6 +10659,9 @@ msgstr "搜尋套件"
 msgid "Search resources"
 msgstr "搜尋資源"
 
+msgid "Search reviews"
+msgstr ""
+
 msgid "Search services"
 msgstr "搜尋服務"
 
@@ -10243,7 +10699,7 @@ msgid "Securely process payments using Stripe."
 msgstr "使用 Stripe 安全處理付款。"
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "請參閱升級指南。"
 
 msgid "Segment"
 msgstr "分段"
@@ -10346,6 +10802,9 @@ msgstr "選取一個占位符，即可將其插入游標所在位置。"
 msgid "Select at least one option."
 msgstr "請至少選擇一個選項。"
 
+msgid "Select at least one target for ratings."
+msgstr ""
+
 msgid "Select box"
 msgstr "下拉式選單"
 
@@ -10404,6 +10863,9 @@ msgstr "請選擇此時間段的具體地址。"
 
 msgid "Select specific services for each period."
 msgstr "選擇每個時間段的具體服務。"
+
+msgid "Select terminal"
+msgstr ""
 
 msgid "Select the Appointment Time"
 msgstr "選擇預約時間"
@@ -10535,6 +10997,9 @@ msgstr "只發送此通知"
 msgid ""
 "Send personalized email and SMS notifications tailored to your business."
 msgstr "發送針對您的業務量身打造的個人化電子郵件與簡訊通知。"
+
+msgid "Send rating request"
+msgstr ""
 
 msgid "Send smart, personalized notifications your way"
 msgstr "為您發送智能、個人化的通知"
@@ -10896,6 +11361,9 @@ msgstr "設置"
 msgid "Settings have been saved."
 msgstr "設定已儲存。"
 
+msgid "Share your experience..."
+msgstr ""
+
 msgid "Shared"
 msgstr "共享"
 
@@ -10986,6 +11454,9 @@ msgstr "在{pluginName}彈出視窗中顯示"
 msgid "Show less"
 msgstr "顯示更少"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "顯示位置"
 
@@ -11006,6 +11477,9 @@ msgstr "顯示定期的活動"
 
 msgid "Show resource"
 msgstr "顯示資源"
+
+msgid "Show review"
+msgstr ""
 
 msgid "Show service"
 msgstr "顯示服務"
@@ -11050,6 +11524,11 @@ msgstr ""
 msgid "Showing"
 msgstr "顯示"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+
 msgid "Sidebar"
 msgstr "側邊欄"
 
@@ -11084,7 +11563,7 @@ msgid "Sign in with Outlook"
 msgstr "使用Outlook登錄"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "登出後改用客戶帳號"
 
 msgid "Sign out from Google"
 msgstr "從Google退出"
@@ -11228,6 +11707,9 @@ msgstr "點容量"
 msgid "Square"
 msgstr "方形"
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Square 帳戶已成功斷開連結"
 
@@ -11286,6 +11768,11 @@ msgstr "透過企業內一致且可靠的稅務處理，輕鬆保持合規狀態
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "透過 WhatsApp 通知保持聯繫"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr "保持井然有序，備妥可供分析或外部工具使用的匯出檔案"
@@ -11379,8 +11866,19 @@ msgstr "條紋"
 msgid "Stripe Connect"
 msgstr "步驟內容"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Stripe 付款連結"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "工作室"
@@ -11396,6 +11894,12 @@ msgstr "主題"
 
 msgid "Subject placeholders"
 msgstr "主題位置標記"
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
 
 msgid "Subscribe to our mailing list"
 msgstr "訂閱我們的郵件列表"
@@ -11462,8 +11966,18 @@ msgstr "顯示反向連結以支持 {pluginName}"
 msgid "Switch Camera"
 msgstr "切換相機"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "同步 Google 日曆活動"
 
 msgid "Sync with"
 msgstr "與"
@@ -11570,6 +12084,12 @@ msgstr "稅務概覽"
 msgid "Template name"
 msgstr "模板名稱"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr ""
+
 msgid "Test API key"
 msgstr "測試 API 金鑰"
 
@@ -11630,6 +12150,9 @@ msgstr "謝謝您！您的預約已完成。"
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "謝謝您！您的預約已完成，正在等待確認。"
 
+msgid "Thank you for your review!"
+msgstr ""
+
 msgid "The appointment can't be rescheduled."
 msgstr "該預約無法重新安排。"
 
@@ -11677,6 +12200,11 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "這個套裝有時間限制"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+
 msgid "The payment will be done on-site."
 msgstr "付款將在現場完成。"
 
@@ -11701,6 +12229,11 @@ msgstr "建議的時間與您選擇的模式不同，因為在預期時間內沒
 
 msgid "The purchase code is invalid or it has expired"
 msgstr "購買代碼無效或過期"
+
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
 
 msgid "The refund amount will be"
 msgstr "退款金額將為"
@@ -11727,6 +12260,21 @@ msgstr "資源數量將共享於所有選取的服務、員工及地點。 "
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "其余的預約可以稍後在客護面板上預約。"
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+
+msgid "The terminal payment was canceled."
+msgstr ""
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -11933,15 +12481,12 @@ msgstr ""
 "WhatsApp 進行回覆。"
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr "此通知需要設定 cron 排程任務。請將以下內容加入您的 cron 設定檔："
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"此選項僅適用於透過「是否攜伴同行」欄位新增的同行者。關閉此選項時，無論新增多"
+"少位同行者，整筆預約皆只收取一次服務費用。"
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -11964,6 +12509,14 @@ msgid ""
 "appointments in the past."
 msgstr "此套件過去曾有{count} 次預約。 | 此套件過去曾有{count} 次預約。"
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -11974,6 +12527,12 @@ msgstr "此佔位符的內容將應用於所有使用處。"
 
 msgid "This range"
 msgstr "此範圍"
+
+msgid "This review has already been submitted."
+msgstr ""
+
+msgid "This review link is invalid or has expired."
+msgstr ""
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "此服務無法刪除，因為它包含在套件中。"
@@ -12032,6 +12591,9 @@ msgstr "票"
 
 msgid "Ticket ID"
 msgstr "票"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "票名"
@@ -12146,6 +12708,12 @@ msgstr "標題文字"
 msgid "To"
 msgstr "到"
 
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
+
 msgid "To customer"
 msgstr "致客戶"
 
@@ -12256,11 +12824,19 @@ msgstr "總人數"
 msgid "Total price"
 msgstr "總價"
 
+msgid "Total reviews"
+msgstr ""
+
 msgid "Total services booked"
 msgstr "總預約服務數"
 
 msgid "Total tickets"
 msgstr "總票數"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12308,11 +12884,17 @@ msgstr "請嘗試調整您的搜尋或篩選條件。"
 msgid "Try adjusting your search to find what you are looking for."
 msgstr "請嘗試調整您的搜尋條件，以找到您想要的內容。"
 
+msgid "Try again"
+msgstr ""
+
 msgid "Tue"
 msgstr "週二"
 
 msgid "Tuesday"
 msgstr "週二"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr ""
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12343,14 +12925,29 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "無法完成外掛啟用。請再試一次。"
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "無法停用插件。請稍後再試。"
+
+msgid "Unable to load this review."
+msgstr ""
+
+msgid "Unable to load this review. Please try again."
+msgstr ""
 
 msgid "Unable to retrieve payments results"
 msgstr "無法檢索付款結果"
 
 msgid "Unable to save custom fields positions"
 msgstr "自定義字段地址無法保存"
+
+msgid "Unable to send rating request."
+msgstr ""
+
+msgid "Unable to submit your review. Please try again."
+msgstr ""
 
 msgid "Unavailable Time Slots"
 msgstr "不可用時間段"
@@ -12387,6 +12984,9 @@ msgstr "單價"
 
 msgid "Unlimited"
 msgstr "無限制"
+
+msgid "Unpaired"
+msgstr ""
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "取消操作失敗的重定向網址"
@@ -12651,12 +13251,33 @@ msgstr "若有空缺名額，我們將通知您。"
 msgid "We'll notify you if a spot opens up and your booking is approved."
 msgstr "若有空位且您的預約獲得批准，我們將通知您。"
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "我們已準備好一個包含未成功匯入客戶資料的 .csv 檔案。請先解決問題後再嘗試匯"
 "入。"
+
+msgid "We couldn't find what you are looking for."
+msgstr ""
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -12845,6 +13466,15 @@ msgstr "工作時間"
 msgid "Working hours"
 msgstr "工作時間"
 
+msgid "Written review is required"
+msgstr ""
+
+msgid "Written review is required."
+msgstr ""
+
+msgid "Written review is too long."
+msgstr ""
+
 msgid "Wrong address?"
 msgstr "地址有誤？"
 
@@ -12870,6 +13500,10 @@ msgid ""
 "You're changing settings that have been individually configured for "
 "employees. Do you want to apply these changes to all employees?"
 msgstr "您正在修改已為員工個別設定的設定項目。是否要將這些變更套用至所有員工？"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -12995,6 +13629,11 @@ msgstr "您的身份證明必須包含至少一個字母"
 msgid "Your Information"
 msgstr "您的信息"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "您的名字"
 
@@ -13025,6 +13664,10 @@ msgid ""
 "Please contact admin if you need assistance."
 msgstr "您的預訂已成功處理，但未能獲得核准。如需協助，請聯繫管理員。"
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+
 msgid "Your card's expiration date is incomplete"
 msgstr "您的卡片的有效期不完整"
 
@@ -13053,6 +13696,11 @@ msgid "Your name"
 msgstr "您的姓名"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr "您的密碼重置成功"
 
@@ -13062,7 +13710,7 @@ msgstr "您的密碼已成功重設。"
 msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
-msgstr ""
+msgstr "您的付款仍在處理中。付款處理完成後，您將立即收到確認通知。"
 
 msgid "Your postal code is incomplete"
 msgstr "您的郵政編碼不完整"
@@ -13217,6 +13865,9 @@ msgstr "在.......上"
 msgid "opens in new tab"
 msgstr "在新分頁中開啟"
 
+msgid "optional"
+msgstr ""
+
 msgid "out of"
 msgstr "離開"
 
@@ -13325,6 +13976,9 @@ msgstr "週"
 
 msgid "weeks"
 msgstr "週"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr ""
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} 已預訂"
@@ -13591,3 +14245,6 @@ msgid ""
 msgstr ""
 "無論活動的日期和時間如何，「預約日期和時間」將根據建立預約的日期設定限制。 "
 "<br> '活動開始日期和時間'將根據活動的開始日期和時間設定它。"
+
+msgid "← Book another appointment"
+msgstr ""

@@ -1,4 +1,4 @@
-<?php namespace ExtendBuilder; load_file_value('theme_default_data', array (
+<?php namespace ExtendBuilder; if ( ! defined( 'ABSPATH' ) ) { exit; } load_file_value('theme_default_data', array (
   'fonts' => 
   array (
     'google' => 

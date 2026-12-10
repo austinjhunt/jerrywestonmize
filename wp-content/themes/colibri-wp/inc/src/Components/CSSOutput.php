@@ -147,7 +147,8 @@ class CSSOutput implements ComponentInterface {
         $mod_value = get_theme_mod( $mod, $default );
         $mod_value = Formatter::sanitizeControlValue( $control_type, $mod_value );
         if ( isset( $output['value'] ) && is_array( $output['value'] ) ) {
-            $output['value'] = $output['value'][ $mod_value ];
+            // A saved value that isn't in the map outputs no CSS ( null, as before PHP 8 warned about it ).
+            $output['value'] = isset( $output['value'][ $mod_value ] ) ? $output['value'][ $mod_value ] : null;
         } else {
             $output['value'] = ComponentBase::mabyDeserializeModValue( $mod_value );
         }

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if (!function_exists('extendthemes_switch_theme')) {
 	add_action('after_switch_theme', 'extendthemes_switch_theme', 10, 2);
 

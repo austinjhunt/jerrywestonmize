@@ -3,6 +3,8 @@
 namespace AmeliaBooking\Infrastructure\WP\InstallActions\DB\Notification;
 
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
+use AmeliaBooking\Domain\Services\Database\ConnectionInterface;
+use AmeliaBooking\Infrastructure\Common\Container;
 use AmeliaBooking\Infrastructure\WP\InstallActions\DB\AbstractDatabaseTable;
 use AmeliaBooking\Infrastructure\WP\Translations\NotificationsStrings;
 
@@ -53,7 +55,7 @@ class NotificationsTableInsertRows extends AbstractDatabaseTable
      * @return array
      * @throws InvalidArgumentException
      */
-    public static function buildTable()
+    public static function buildTable(): array
     {
         global $wpdb;
 
@@ -62,6 +64,12 @@ class NotificationsTableInsertRows extends AbstractDatabaseTable
         }
 
         $table = self::getTableName();
+
+        /** @var Container $container */
+        $container = require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php';
+
+        self::appendReceiptUrlToUntouchedApprovedEmail($container->get('app.connection'), $table);
+
         $rows  = [];
 
         $addEmail = !(int)$wpdb->get_row("SELECT COUNT(*) AS count FROM {$table} WHERE type = 'email'")->count;
@@ -269,6 +277,14 @@ class NotificationsTableInsertRows extends AbstractDatabaseTable
             $rows = array_merge($rows, NotificationsStrings::getInvoiceNotification());
         }
 
+        $reviewRequestNotification = !(int)$wpdb->get_row(
+            "SELECT COUNT(*) AS count FROM {$table} WHERE name = 'customer_appointment_review_request'"
+        )->count;
+
+        if ($reviewRequestNotification) {
+            $rows = array_merge($rows, [NotificationsStrings::getCustomerAppointmentReviewRequestEmailNotification()]);
+        }
+
         $result = [];
 
         foreach ($rows as $row) {
@@ -312,5 +328,40 @@ class NotificationsTableInsertRows extends AbstractDatabaseTable
         }
 
         return $result;
+    }
+
+    /**
+     * Appends the receipt placeholder to untouched appointment, event, and cart emails
+     * when the body is still the previous default. Customized content is left as stored.
+     *
+     * @param ConnectionInterface $connection
+     * @param string              $table
+     */
+    private static function appendReceiptUrlToUntouchedApprovedEmail(ConnectionInterface $connection, $table): void
+    {
+        $targets = [
+            'customer_appointment_approved' => NotificationsStrings::getCustomerAppointmentApprovedEmailPreviousContent(),
+            'customer_event_approved'       => NotificationsStrings::getCustomerEventApprovedEmailPreviousContent(),
+            'customer_cart'                 => NotificationsStrings::getCustomerCartEmailPreviousContent(),
+        ];
+
+        $suffix = esc_sql('<br><br>%payment_receipt_url%');
+
+        foreach ($targets as $name => $previous) {
+            if ($previous === '' || strpos($previous, '%payment_receipt_url%') !== false) {
+                continue;
+            }
+
+            $escapedName     = esc_sql($name);
+            $escapedPrevious = esc_sql($previous);
+
+            $connection->query(
+                "UPDATE {$table}
+                    SET `content` = CONCAT(`content`, '{$suffix}')
+                  WHERE `name` = '{$escapedName}'
+                    AND `type` = 'email'
+                    AND BINARY `content` = '{$escapedPrevious}'"
+            );
+        }
     }
 }

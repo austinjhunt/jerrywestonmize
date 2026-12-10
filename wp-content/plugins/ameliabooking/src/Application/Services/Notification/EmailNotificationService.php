@@ -20,6 +20,7 @@ use AmeliaBooking\Domain\Entity\User\AbstractUser;
 use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Entity\User\Provider;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
+use AmeliaBooking\Domain\ValueObjects\Number\Integer\Id;
 use AmeliaBooking\Domain\ValueObjects\String\BookingStatus;
 use AmeliaBooking\Domain\ValueObjects\String\Email;
 use AmeliaBooking\Domain\ValueObjects\String\NotificationStatus;
@@ -50,9 +51,11 @@ class EmailNotificationService extends AbstractNotificationService
      * @param Notification $notification
      * @param bool         $logNotification
      * @param int|null     $bookingKey
+     * @param null         $allBookings
+     * @param array        $invoice
+     * @param array        $icsFiles
      *
      * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      * @throws Exception
      */
@@ -62,8 +65,9 @@ class EmailNotificationService extends AbstractNotificationService
         $logNotification,
         $bookingKey = null,
         $allBookings = null,
-        $invoice = []
-    ) {
+        $invoice = [],
+        $icsFiles = []
+    ): void {
         /** @var NotificationLogRepository $notificationLogRepo */
         $notificationLogRepo = $this->container->get('domain.notificationLog.repository');
 
@@ -159,7 +163,8 @@ class EmailNotificationService extends AbstractNotificationService
             null,
             $allBookings,
             false,
-            $notification->getName()->getValue()
+            $notification->getName()->getValue(),
+            $notificationContent
         );
 
         $sendIcs        = $settingsService->getSetting('ics', 'sendIcsAttachment');
@@ -169,9 +174,18 @@ class EmailNotificationService extends AbstractNotificationService
             ? $appointmentArray['bookings'][$bookingKey]['status']
             : $appointmentArray['status'];
 
+        // A customer cart email carries status "purchase", and its ICS files were already filtered per booking status
+        $isCustomerCart = $appointmentArray['type'] === Entities::APPOINTMENTS && !empty($appointmentArray['isForCustomer']);
+
         if (!empty($data['icsFiles'])) {
-            $icsFiles = ($sendIcs && $bookingStatus === BookingStatus::APPROVED || $sendIcsPending && $bookingStatus === BookingStatus::PENDING)
+            $icsFiles = $isCustomerCart ||
+                $sendIcs && $bookingStatus === BookingStatus::APPROVED ||
+                $sendIcsPending && $bookingStatus === BookingStatus::PENDING
                 ? $data['icsFiles'][($isCustomerPackage || $bookingKey !== null) && !$isBackend ? 'translated' : 'original'] : [];
+        } elseif (!empty($icsFiles)) {
+            $icsFilesKey = ($isCustomerPackage || $bookingKey !== null) && !$isBackend ? 'translated' : 'original';
+
+            $icsFiles = !empty($icsFiles[$icsFilesKey]) ? $icsFiles[$icsFilesKey] : [];
         }
 
         $subject = $placeholderService->applyPlaceholders($notificationSubject, $data);
@@ -556,6 +570,10 @@ class EmailNotificationService extends AbstractNotificationService
             return;
         }
 
+        /** @var Id|null $userId */
+        $userId = $customer->getId();
+        $resolvedUserId = $userId ? $userId->getValue() : null;
+
         foreach ($notifications->getItems() as $notification) {
             if ($notification->getStatus()->getValue() === NotificationStatus::ENABLED) {
                 $data = [
@@ -571,13 +589,15 @@ class EmailNotificationService extends AbstractNotificationService
                         null,
                         null,
                         $locale,
-                        true
+                        true,
+                        $resolvedUserId
                     ) : $helperService->getProviderCabinetUrl(
                         $customer->getEmail()->getValue(),
                         'email',
                         null,
                         null,
-                        true
+                        true,
+                        $resolvedUserId
                     )
                 ];
 

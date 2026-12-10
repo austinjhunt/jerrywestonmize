@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\ThemeHooks;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ThemeHooks::prefixed_add_filter('theme_plugins', function ($plugins) {
     $mailchimp_slug = 'mailchimp-for-wp';
     $plugins = array_merge($plugins, array(

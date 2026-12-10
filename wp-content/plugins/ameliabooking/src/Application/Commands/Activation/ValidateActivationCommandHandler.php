@@ -33,7 +33,7 @@ class ValidateActivationCommandHandler extends CommandHandler
         /** @var SettingsService $settingsService */
         $settingsService = $this->container->get('domain.settings.service');
 
-        if (!(new SuperAdminRoleService($settingsService))->canAccessActivationSettings()) {
+        if (!$this->canAccessActivationSettings($settingsService)) {
             throw new AccessDeniedException('You are not allowed to manage activation settings.');
         }
 
@@ -45,13 +45,17 @@ class ValidateActivationCommandHandler extends CommandHandler
             return $result;
         }
 
-        $response = AutoUpdateHook::checkInfo(false, 'plugin_information', (object) [ 'slug' => AMELIA_PLUGIN_SLUG ]);
+        $response = $this->getRemoteInformation();
 
-        $isValid = false;
+        if (!is_object($response) || !isset($response->valid)) {
+            $result->setResult(CommandResult::RESULT_ERROR);
+            $result->setMessage('Unable to validate activation. Please try again.');
+            $result->setData(['valid' => null]);
 
-        if (is_object($response) && isset($response->valid)) {
-            $isValid = (bool)$response->valid;
+            return $result;
         }
+
+        $isValid = (bool)$response->valid;
 
         if ($isValid === false) {
             $settingsService->setSetting('activation', 'active', false);
@@ -64,5 +68,27 @@ class ValidateActivationCommandHandler extends CommandHandler
         $result->setData(['valid' => $isValid]);
 
         return $result;
+    }
+
+    /**
+     * @param SettingsService $settingsService
+     *
+     * @return bool
+     */
+    protected function canAccessActivationSettings(SettingsService $settingsService): bool
+    {
+        return (new SuperAdminRoleService($settingsService))->canAccessActivationSettings();
+    }
+
+    /**
+     * @return bool|object
+     */
+    protected function getRemoteInformation()
+    {
+        return AutoUpdateHook::checkInfo(
+            false,
+            'plugin_information',
+            (object) ['slug' => AMELIA_PLUGIN_SLUG]
+        );
     }
 }

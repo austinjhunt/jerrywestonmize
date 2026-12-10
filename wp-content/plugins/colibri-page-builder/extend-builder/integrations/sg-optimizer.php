@@ -3,6 +3,11 @@
 /**
  *  SendGrid Optimizer skip html minify on customizer preview to ensure the proper work of Colibri Page Builder
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter( 'sgo_html_minify_exclude_params', function ( $params ) {
 
 	if ( ! in_array( 'customize_changeset_uuid', $params ) ) {

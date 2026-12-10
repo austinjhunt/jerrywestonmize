@@ -3,6 +3,7 @@
 namespace AmeliaBooking\Application\Services\Bookable;
 
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
+use AmeliaBooking\Application\Services\Reservation\PackageReservationService;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Bookable\Service\Package;
@@ -913,6 +914,9 @@ class PackageApplicationService extends AbstractPackageApplicationService
      */
     public function getPackageUnusedBookingsCount($packageCustomerServices, $appointments)
     {
+        /** @var PackageReservationService $reservationService */
+        $reservationService = $this->container->get('application.reservation.service')->get(Entities::PACKAGE);
+
         $packageData = [];
 
         $couponsIds = [];
@@ -998,6 +1002,7 @@ class PackageApplicationService extends AbstractPackageApplicationService
                         $packageCustomer->getBookingsCount()->getValue(),
                     'sharedPackageCustomerServices' => $sharedPackageCustomerServices,
                     'payments' => $packageCustomer->getPayments()->toArray(),
+                    'paymentSummary' => $reservationService->getBookingPaymentSummary($packageCustomer),
                     'coupon' => $coupon ? $coupon->toArray() : null,
                     'price'      => $packageCustomer->getPrice()->getValue(),
                     'tax'        => $packageCustomer->getTax()

@@ -276,13 +276,28 @@ use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
           margin: 0;
       }
 
-      .invoice-footer {
+      /* Nothing visible follows the last row, so its bottom padding only pushed the footer spacer to a new page while the totals still fit */
+      .invoice-body-sum-table tr:last-child td {
+          padding-bottom: 0;
+      }
+
+      /* Invisible copy of the footer that keeps its height in the flow, so long invoices move the footer to a new page instead of under the totals */
+      .invoice-footer-spacer {
+          clear: both;
+          visibility: hidden;
+      }
+
+      .invoice-footer,
+      .invoice-footer-spacer {
           width: calc(100% - 88px);
+          padding: 44px;
+          box-sizing: border-box;
+      }
+
+      .invoice-footer {
           position: absolute;
           bottom: 0;
           background-color: #F5F5F5;
-          padding: 44px;
-          box-sizing: border-box;
       }
 
       .invoice-footer-method > div:first-child {
@@ -499,6 +514,13 @@ use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
             <?php endif; ?>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="invoice-footer-spacer">
+      <div class="invoice-footer-method">
+        <div><?php echo BackendStrings::get('invoice_payment_method'); ?></div>
+        <div><?php echo esc_html($data['invoice_method']) ?></div>
       </div>
     </div>
 

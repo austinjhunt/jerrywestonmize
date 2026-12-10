@@ -5,6 +5,7 @@ namespace AmeliaBooking\Infrastructure\Services\Mailchimp;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Infrastructure\Common\Container;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 
 /**
  * Class MailchimpService
@@ -26,13 +27,10 @@ class MailchimpService extends AbstractMailchimpService
 
     public function createAuthUrl(): string
     {
-        return 'https://login.mailchimp.com/oauth2/authorize?' .
-            http_build_query([
-                'response_type' => 'code',
-                'client_id'     => AMELIA_MAILCHIMP_CLIENT_ID,
-                'redirect_uri'  => AMELIA_MIDDLEWARE_URL . 'mailchimp/redirect',
-                'state'         => urlencode(admin_url('admin-ajax.php', ''))
-            ]);
+        /** @var MiddlewareConnectService $connectService */
+        $connectService = $this->container->get('infrastructure.middleware.connect.service');
+
+        return $connectService->getStartUrl('mailchimp', AMELIA_MIDDLEWARE_URL);
     }
 
     private function makeRequest(string $endpoint, string $method = 'GET', ?array $body = null): array
@@ -200,15 +198,44 @@ class MailchimpService extends AbstractMailchimpService
                 'merge_fields' => $mergeFields
             ]);
         } catch (\Exception $e) {
-            $this->logger->error('Failed to add or update Mailchimp subscriber', [
-                'email' => $email,
-                'add' => $add,
-                'error' => $e->getMessage(),
-            ]);
+            // Mailchimp answers a refused subscriber with the reason in the response body - a contact that
+            // unsubscribed or was deleted from the audience cannot be subscribed again through the API, and
+            // without the body the log only says that "the request failed", which reads as a booking bug
+            $this->logger->error('Failed to add or update Mailchimp subscriber', array_merge(
+                [
+                    'email' => $email,
+                    'add' => $add,
+                    'error' => $e->getMessage(),
+                ],
+                $this->getRequestFailureContext($e)
+            ));
         }
     }
 
-    public function deleteSubscriber($email)
+    /**
+     * Details Mailchimp returned with a refused request, for the log entry that reports it.
+     *
+     * @param \Exception $e
+     *
+     * @return array
+     */
+    private function getRequestFailureContext(\Exception $e): array
+    {
+        if (!($e instanceof MailchimpRequestException)) {
+            return [];
+        }
+
+        $responseBody = $e->getResponseBody();
+
+        return [
+            'endpoint' => $e->getEndpoint(),
+            'method'   => $e->getMethod(),
+            'status'   => $e->getStatus(),
+            'response' => $responseBody === null ? null : mb_substr($responseBody, 0, 1000),
+        ];
+    }
+
+    public function deleteSubscriber($email): void
     {
         $mailchimpList = $this->settings['list'];
         if (!$mailchimpList) {
@@ -223,10 +250,13 @@ class MailchimpService extends AbstractMailchimpService
             // Intentionally ignore 404 Not Found when deleting non-existent subscriber
             return;
         } catch (\Exception $e) {
-            $this->logger->error('Failed to delete Mailchimp subscriber', [
-                'email' => $email,
-                'error' => $e->getMessage(),
-            ]);
+            $this->logger->error('Failed to delete Mailchimp subscriber', array_merge(
+                [
+                    'email' => $email,
+                    'error' => $e->getMessage(),
+                ],
+                $this->getRequestFailureContext($e)
+            ));
         }
     }
 }

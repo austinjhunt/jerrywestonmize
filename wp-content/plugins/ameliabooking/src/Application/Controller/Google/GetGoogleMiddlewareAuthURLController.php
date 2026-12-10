@@ -10,7 +10,6 @@ class GetGoogleMiddlewareAuthURLController extends Controller
 {
     public $allowedFields = [
         'redirectUri',
-        'isBackend'
     ];
     /**
      * Instantiates the Get Google Auth URL command to hand it over to the Command Handler
@@ -20,9 +19,11 @@ class GetGoogleMiddlewareAuthURLController extends Controller
      *
      * @return GetGoogleMiddlewareAuthURLCommand
      */
-    protected function instantiateCommand(Request $request, $args)
+    protected function instantiateCommand(Request $request, $args): GetGoogleMiddlewareAuthURLCommand
     {
         $command = new GetGoogleMiddlewareAuthURLCommand($args);
+
+        $command->setToken($request);
 
         $params = (array)$request->getQueryParams();
         if (isset($params['redirectUri'])) {

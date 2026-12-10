@@ -15,17 +15,13 @@ use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Payment\Payment;
 use AmeliaBooking\Domain\Entity\Entities;
-use AmeliaBooking\Domain\Entity\Payment\PaymentGateway;
-use AmeliaBooking\Domain\Factory\Payment\PaymentFactory;
 use AmeliaBooking\Domain\Services\Payment\PaymentServiceInterface;
-use AmeliaBooking\Domain\ValueObjects\Number\Float\Price;
 use AmeliaBooking\Domain\ValueObjects\String\PaymentStatus;
 use AmeliaBooking\Domain\ValueObjects\String\PaymentType;
 use AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Payment\PaymentRepository;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
-use Interop\Container\Exception\ContainerException;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 
 /**
  * Class RefundPaymentCommandHandler
@@ -42,7 +38,6 @@ class RefundPaymentCommandHandler extends CommandHandler
      * @throws InvalidArgumentException
      * @throws NotFoundException
      * @throws QueryExecutionException
-     * @throws ContainerException
      */
     public function handle(RefundPaymentCommand $command)
     {
@@ -87,24 +82,32 @@ class RefundPaymentCommandHandler extends CommandHandler
             return $result;
         }
 
+        $gateway = $payment->getGateway()->getName()->getValue();
+
         $amount =
             $paymentAS->hasRelatedRefundablePayment($payment) ||
-            $payment->getGateway()->getName()->getValue() === PaymentType::SQUARE ?
+            $gateway === PaymentType::SQUARE ||
+            $gateway === PaymentType::SQUARE_POS ?
                 $payment->getAmount()->getValue() :
                 null;
 
         do_action('amelia_before_payment_refunded', $payment->toArray(), $amount);
 
         if ($payment->getGateway()->getName()->getValue() === PaymentType::WC) {
-            $response = WooCommerceService::refund(
+            /** @var AbstractWooCommerceService $wooCommerceService */
+            $wooCommerceService = $this->container->get('infrastructure.woocommerce.service');
+
+            $response = $wooCommerceService::refund(
                 $payment->getWcOrderId()->getValue(),
                 $payment->getWcOrderItemId() ? $payment->getWcOrderItemId()->getValue() : null,
                 $amount
             );
         } else {
+            $serviceGateway = $gateway === PaymentType::SQUARE_POS ? PaymentType::SQUARE : $gateway;
+
             /** @var PaymentServiceInterface $paymentService */
             $paymentService = $this->container->get(
-                'infrastructure.payment.' . $payment->getGateway()->getName()->getValue() . '.service'
+                'infrastructure.payment.' . $serviceGateway . '.service'
             );
 
             $response = $paymentService->refund(

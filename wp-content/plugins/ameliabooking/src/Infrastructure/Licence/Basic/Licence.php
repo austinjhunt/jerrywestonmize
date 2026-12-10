@@ -6,6 +6,7 @@ use AmeliaBooking\Application\Commands;
 use AmeliaBooking\Infrastructure\Common\Container;
 use AmeliaBooking\Infrastructure\Routes;
 use AmeliaBooking\Infrastructure\Licence\LicenceConstants;
+use AmeliaBooking\Infrastructure\Services\ErrorTracking\SentryReporter;
 use Slim\App;
 
 /**
@@ -89,11 +90,19 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Starter\Licence
                 Commands\PaymentGateway\BarionPaymentCallbackCommand::class        => new Commands\PaymentGateway\BarionPaymentCallbackCommandHandler($c),
                 Commands\PaymentGateway\StripeValidateKeysCommand::class           => new Commands\PaymentGateway\StripeValidateKeysCommandHandler($c),
                 Commands\PaymentGateway\MollieValidateKeyCommand::class            => new Commands\PaymentGateway\MollieValidateKeyCommandHandler($c),
+                Commands\Mollie\GetMollieAuthURLCommand::class                     => new Commands\Mollie\GetMollieAuthURLCommandHandler($c),
+                Commands\Mollie\FetchAccessTokenMollieCommand::class               => new Commands\Mollie\FetchAccessTokenMollieCommandHandler($c),
+                Commands\Mollie\DisconnectFromMollieAccountDirectlyCommand::class  =>
+                    new Commands\Mollie\DisconnectFromMollieAccountDirectlyCommandHandler($c),
                 Commands\Stripe\CreateStripePaymentIntentCommand::class            => new Commands\Stripe\CreateStripePaymentIntentCommandHandler($c),
                 Commands\Stripe\CancelStripePaymentIntentCommand::class            => new Commands\Stripe\CancelStripePaymentIntentCommandHandler($c),
                 Commands\Stripe\CompleteStripePaymentIntentCommand::class          => $c->get(Commands\Stripe\CompleteStripePaymentIntentCommandHandler::class),
                 Commands\Stripe\StripePaymentCallbackCommand::class                => new Commands\Stripe\StripePaymentCallbackCommandHandler($c),
                 Commands\Stripe\StripePaymentWebhookCommand::class                 => new Commands\Stripe\StripePaymentWebhookCommandHandler($c),
+                Commands\Stripe\GetStripeAuthURLCommand::class                     => new Commands\Stripe\GetStripeAuthURLCommandHandler($c),
+                Commands\Stripe\FetchAccessTokenStripeCommand::class               => new Commands\Stripe\FetchAccessTokenStripeCommandHandler($c),
+                Commands\Stripe\DisconnectFromStripeAccountDirectlyCommand::class  =>
+                    new Commands\Stripe\DisconnectFromStripeAccountDirectlyCommandHandler($c),
 
                 // Tax
                 Commands\Tax\AddTaxCommand::class                                  => new Commands\Tax\AddTaxCommandHandler($c),
@@ -137,6 +146,9 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Starter\Licence
 
         Routes\PaymentGateway\PaymentGateway::routes($app);
 
+        Routes\Stripe\StripeOAuth::routes($app);
+        Routes\Mollie\MollieOAuth::routes($app);
+
         Routes\Payment\PaymentLink::routes($app);
 
         Routes\CustomField\CustomField::routes($app);
@@ -150,5 +162,38 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Starter\Licence
         Routes\Apple\Apple::routes($app);
 
         Routes\SocialLogin\SocialLogin::routes($app);
+    }
+
+    /**
+     * Schedules the WP-Cron event that sends scheduled notifications (reminders, follow-ups, birthday greetings).
+     * Relies on the 'amelia_fifteen_minutes' cron schedule registered by the plugin.
+     */
+    public static function setScheduledNotificationsCron(): void
+    {
+        if (!wp_next_scheduled('amelia_send_scheduled_notifications')) {
+            wp_schedule_event(time(), 'amelia_fifteen_minutes', 'amelia_send_scheduled_notifications');
+        }
+
+        // Sites that already call /notifications/scheduled/send from a server crontab keep doing so.
+        // Both triggers end in the same handler, which skips a run while another one holds its lock. When the
+        // database offers no advisory locks, the handler sends anyway, so overlapping runs are possible.
+        add_action('amelia_send_scheduled_notifications', [self::class, 'sendScheduledNotifications']);
+    }
+
+    /**
+     * WP-Cron callback for scheduled notifications.
+     */
+    public static function sendScheduledNotifications(): void
+    {
+        try {
+            /** @var Container $container */
+            $container = require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php';
+
+            $container->get('command.bus')->handle(new Commands\Notification\SendScheduledNotificationsCommand([]));
+        } catch (\Throwable $e) {
+            // The next tick picks up whatever is still due; an uncaught error would stop the other WP-Cron
+            // events due in the same request.
+            SentryReporter::report($e->getMessage(), ['exception' => $e]);
+        }
     }
 }

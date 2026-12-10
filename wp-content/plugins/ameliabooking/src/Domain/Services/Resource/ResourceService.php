@@ -276,7 +276,7 @@ class ResourceService extends AbstractResourceService
      * @return Collection
      * @throws InvalidArgumentException
      */
-    private function getResourcedAppointments($resources, $appointments, $excludeAppointmentId)
+    private function getResourcedAppointments($resources, $appointments, $excludeAppointmentId): Collection
     {
         /** @var Collection $resourcedAppointments */
         $resourcedAppointments = new Collection();
@@ -336,7 +336,9 @@ class ResourceService extends AbstractResourceService
                         $resourcedAppointments->addItem($resourceAppointment, $appointment->getId()->getValue());
                     }
 
-                    $resourceAppointment->getResources()->addItem($resource, $resourceIndex);
+                    if (!$resourceAppointment->getResources()->keyExists($resourceIndex)) {
+                        $resourceAppointment->getResources()->addItem($resource, $resourceIndex);
+                    }
                 }
             }
         }
@@ -907,7 +909,7 @@ class ResourceService extends AbstractResourceService
         $locationId,
         $excludeAppointmentId,
         $personsCount
-    ) {
+    ): array {
         /** @var Collection $locationsResources */
         $locationsResources = $this->getLocationsResources($resources);
 
@@ -961,7 +963,9 @@ class ResourceService extends AbstractResourceService
                             $providersLocationsResources->addItem(new Collection(), $providerId);
                         }
 
-                        $providersLocationsResources->getItem($providerId)->addItem($resource, $resourceIndex);
+                        if (!$providersLocationsResources->getItem($providerId)->keyExists($resourceIndex)) {
+                            $providersLocationsResources->getItem($providerId)->addItem($resource, $resourceIndex);
+                        }
                     }
                 }
             }

@@ -64,6 +64,12 @@ class AssetsController {
     $this->wp->wpEnqueueStyle('mailpoet_tags', $this->getCssUrl('mailpoet-tags.css'));
   }
 
+  public function setupEmailTemplatesDependencies(): void {
+    $this->enqueueJsEntrypoint('email_templates');
+    $this->setupDataViewsDependencies();
+    $this->wp->wpEnqueueStyle('mailpoet_email_templates', $this->getCssUrl('mailpoet-email-templates.css'));
+  }
+
   public function setupCustomFieldsDependencies(): void {
     $this->enqueueJsEntrypoint('custom_fields');
     $this->setupDataViewsDependencies();
@@ -199,7 +205,11 @@ class AssetsController {
 
   private function registerAdminDeps(): void {
     // runtime
-    $this->registerFooterScript('mailpoet_runtime', $this->getScriptUrl('runtime.js'));
+    $this->registerFooterScript(
+      'mailpoet_runtime',
+      $this->getScriptUrl('runtime.js'),
+      ['react', 'react-dom', 'react-jsx-runtime', 'wp-components', 'wp-private-apis']
+    );
 
     // vendor
     $this->registerFooterScript('mailpoet_vendor', $this->getScriptUrl('vendor.js'));

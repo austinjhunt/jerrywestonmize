@@ -123,7 +123,7 @@ class SendPreviewController {
         __('The email could not be sent: %s', 'mailpoet'),
         $result['error']->getMessage()
       );
-      throw new SendPreviewException($error);
+      throw new SendPreviewException($error, $result['error']);
     }
   }
 
@@ -133,7 +133,7 @@ class SendPreviewController {
    * @param array<string, mixed> $context Existing context
    * @return array<string, mixed> Context with sample data added
    */
-  private function addSampleDataToContext(array $context): array {
+  public function addSampleDataToContext(array $context): array {
     $order = $this->wooCommerceDummyData->getOrder();
     if ($order instanceof \WC_Order) {
       $context['order'] = $order;

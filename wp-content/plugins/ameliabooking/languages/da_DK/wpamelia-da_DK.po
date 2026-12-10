@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "# af bookinger"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr ""
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr ""
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr ""
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Event booket"
 
@@ -217,6 +241,9 @@ msgstr "15 min"
 msgid "1 day"
 msgstr "1 dag"
 
+msgid "1 hour after"
+msgstr ""
+
 msgid "1 week"
 msgstr "1 uge"
 
@@ -234,6 +261,9 @@ msgstr "1 min"
 
 msgid "20min"
 msgstr "20 min"
+
+msgid "24 hours after"
+msgstr ""
 
 msgid "2 days"
 msgstr "2 dage"
@@ -300,6 +330,14 @@ msgstr "8t"
 
 msgid "9h"
 msgstr "9t"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -439,13 +477,15 @@ msgid "Activate"
 msgstr "Aktiver"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Aktivér nu"
 
 msgid "Activate with Envato"
 msgstr "Aktivér med Envato"
 
 msgid "Activate your license to unlock the features included in your plan."
 msgstr ""
+"Aktivér din licens for at få adgang til de funktioner, der er inkluderet i "
+"dit abonnement."
 
 msgid "Activated with Envato"
 msgstr "Aktiveret med Envato"
@@ -565,6 +605,9 @@ msgstr "Tilføj dag(e)"
 msgid "Add day off"
 msgstr "Tilføj fridag"
 
+msgid "Add device"
+msgstr ""
+
 msgid "Add duration"
 msgstr "Tilføj varighed"
 
@@ -619,6 +662,11 @@ msgstr "Tilføj tjenester"
 msgid "Add special day"
 msgstr "Tilføj særlig dag"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Tilføj til kalenderen"
 
@@ -653,6 +701,12 @@ msgid ""
 "After account activation, subscribers will be created as customers in Amelia "
 msgstr ""
 "Efter kontoaktivering vil abonnenter blive oprettet som kunder i Amelia"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
 
 msgid "After with space"
 msgstr "Efter med plads"
@@ -856,7 +910,7 @@ msgid "Already have an account?"
 msgstr "Har du allerede en konto?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Har du allerede købt Amelia?"
 
 msgid "Also cancel and delete future events"
 msgstr "Annuller og slet også fremtidige arrangementer"
@@ -881,6 +935,11 @@ msgstr "Amelia Profilindstillinger"
 
 msgid "Amelia Users Settings"
 msgstr "Amelia Brugers indstillinger"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Beløb"
@@ -916,7 +975,7 @@ msgid "Apple Calendar setup"
 msgstr "Opsætning af Apple Kalender"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Begivenheder i Apple Kalender"
 
 msgid "Application (client) ID"
 msgstr "Applikations-ID (klient)"
@@ -990,6 +1049,9 @@ msgstr "Aftalen kan ikke omplanlægges"
 msgid "Appointment canceled"
 msgstr "Aftale aflyst"
 
+msgid "Appointment completed"
+msgstr ""
+
 msgid "Appointment date"
 msgstr "Aftaledato"
 
@@ -1062,6 +1124,9 @@ msgstr "Aftalenoter"
 msgid "Appointment price"
 msgstr "Aftalepris"
 
+msgid "Appointment reminder"
+msgstr ""
+
 msgid "Appointment repeats"
 msgstr "Aftaler gentages"
 
@@ -1074,6 +1139,9 @@ msgstr "Starttidspunkt for aftalen"
 msgid "Appointment status"
 msgstr "Udnævnelsesstatus er ændret til "
 
+msgid "Appointment status changed"
+msgstr ""
+
 msgid "Appointment status has been changed to "
 msgstr "Udnævnelsesstatus er ændret til "
 
@@ -1082,6 +1150,9 @@ msgstr "Aftalestatus er blevet opdateret."
 
 msgid "Appointment title"
 msgstr "Titel på aftale"
+
+msgid "Appointment updated"
+msgstr ""
 
 msgid "Appointments"
 msgstr "Aftaler"
@@ -1092,11 +1163,17 @@ msgstr "Aftalenoter"
 msgid "Appointments from the first package expire on:"
 msgstr "Aftalenoter"
 
+msgid "Appointments have been created."
+msgstr ""
+
 msgid "Appointments in this package"
 msgstr "Aftalenoter"
 
 msgid "Appointments in this service"
 msgstr "Udbyderen har aftaler for denne service"
+
+msgid "Appointments only"
+msgstr ""
 
 msgid "Appointments to book"
 msgstr "Aftaler til booking"
@@ -1109,6 +1186,9 @@ msgstr "Godkend aftalelink"
 
 msgid "Approved"
 msgstr "Godkendt"
+
+msgid "Approved reviews"
+msgstr ""
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Er du sikker? Denne handling kan ikke fortrydes."
@@ -1125,6 +1205,8 @@ msgstr "Er du sikker på at du vil slette denne aftale?"
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Er du sikker på, at du vil annullere denne booking? Denne handling kan ikke "
+"fortrydes."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Er du sikker på, at du vil aflyse dette arrangement?"
@@ -1162,6 +1244,11 @@ msgstr "Er du sikker på, at du vil slette denne kupon?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "Er du sikker på, at du vil slette kunden?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Er du sikker på, at du vil slette denne medarbejder?"
 
@@ -1185,6 +1272,10 @@ msgstr "Er du sikker på, at du vil slette denne pakkebooking?"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Er du sikker på, at du vil slette denne service?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Er du sikker på, at du vil slette denne service?"
@@ -1354,6 +1445,9 @@ msgstr "Automatisk godkendelse af reservation efter betaling"
 msgid "Auto-fill your details using:"
 msgstr "Udfyld dine oplysninger automatisk ved hjælp af:"
 
+msgid "Auto-send rating link"
+msgstr ""
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1395,12 +1489,21 @@ msgstr "Opret automatisk en eventside for nye events"
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Opret automatisk {pluginName} kundebrugerkonto"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
 msgstr ""
 "Generer automatisk fakturaer for hver booking, så betalinger bliver nemmere, "
 "mere gennemsigtige og fuldt strømlinede for både dig og dine kunder."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1435,6 +1538,12 @@ msgstr "Tilgængelig med Elite-licens"
 
 msgid "Available in package"
 msgstr "Tilgængelig i pakken"
+
+msgid "Average rating"
+msgstr ""
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1667,6 +1776,12 @@ msgstr "Booking lukker faldende"
 
 msgid "Booking Confirmed"
 msgstr "Reservation bekræftet"
+
+msgid "Booking Date Asc"
+msgstr ""
+
+msgid "Booking Date Desc"
+msgstr ""
 
 msgid "Booking Details"
 msgstr "Bookingdetaljer"
@@ -1959,6 +2074,9 @@ msgstr "Annuller efterfølgende"
 msgid "Cancel package"
 msgstr "Annuller pakke"
 
+msgid "Cancel terminal payment"
+msgstr ""
+
 msgid "Canceled"
 msgstr "Annulleret"
 
@@ -2094,11 +2212,23 @@ msgstr "Skift gruppestatus"
 msgid "Change password"
 msgstr "Skift adgangskode"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr ""
+
 msgid "Charge type"
 msgstr "Gebyrtype"
 
+msgid "Charge {amount}"
+msgstr ""
+
 msgid "Check customer's name for existing email/phone when booking"
 msgstr "Kontroller kundens navn for eksisterende e-mail ved reservation"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2242,6 +2372,9 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Vælg en gruppetjeneste"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2257,8 +2390,11 @@ msgstr "Vælg hvornår gentagelsen slutter"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "Vælg, om du vil administrere tjenester, begivenheder eller begge dele."
 
-msgid "Choose which tab users see first when they log in"
+msgid "Choose which Square POS terminal to process this {amount} payment."
 msgstr ""
+
+msgid "Choose which tab users see first when they log in"
+msgstr "Vælg, hvilken fane der vises først, når brugerne logger ind"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Valg af layout for første trin i trin-for-trin-formular"
@@ -2350,6 +2486,14 @@ msgstr ""
 "Indhent supplerende oplysninger fra dine kunder, før de gennemfører en "
 "booking."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+
 msgid "Collect the information your business truly needs"
 msgstr "Indsaml de oplysninger, din virksomhed virkelig har brug for"
 
@@ -2361,6 +2505,9 @@ msgstr "Farver"
 
 msgid "Colors & Fonts"
 msgstr "Farver & skrift typer"
+
+msgid "Coming soon"
+msgstr ""
 
 msgid "Comma-dot"
 msgstr "Komma-punktum"
@@ -2447,7 +2594,7 @@ msgid "Confirm"
 msgstr "Bekræft"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Bekræft aflysning"
 
 msgid "Confirm My Appointment"
 msgstr "Bekræft min aftale"
@@ -2968,6 +3115,11 @@ msgstr "Kunden er blevet opdateret."
 
 msgid "Customer information"
 msgstr "Kundeoplysninger"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
 
 msgid "Customer last name"
 msgstr "Kunde efter navn"
@@ -3916,6 +4068,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3925,6 +4087,17 @@ msgstr ""
 "strong>den <strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Tak, fordi du har valgt vores virksomhed,"
 "<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4106,7 +4279,7 @@ msgid "Default back end page"
 msgstr "Standard bagside"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Standardfane ved åbning"
 
 msgid "Default language"
 msgstr "Standardsprog"
@@ -4180,6 +4353,12 @@ msgstr ""
 "sprog blev brugt i en tidligere booking, vil det automatisk blive valgt; "
 "ellers kan du indstille det manuelt."
 
+msgid "Delay amount"
+msgstr ""
+
+msgid "Delay unit"
+msgstr ""
+
 msgid "Delete"
 msgstr "Slet"
 
@@ -4236,6 +4415,9 @@ msgstr "Slet profil"
 
 msgid "Delete resource"
 msgstr "Slet ressource"
+
+msgid "Delete review"
+msgstr ""
 
 msgid "Delete service"
 msgstr "Slet tjeneste"
@@ -4294,11 +4476,25 @@ msgstr "Beskrivelse"
 msgid "Description:"
 msgstr "Beskrivelse:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+
 msgid "Details"
 msgstr "Detaljer"
 
 msgid "Details changed"
 msgstr "Detaljer ændret"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+
+msgid "Device code generated successfully"
+msgstr ""
+
+msgid "Device deleted successfully"
+msgstr ""
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Modtog du ikke e-mailen? Tjek dit spamfilter, eller"
@@ -4349,6 +4545,9 @@ msgstr "Rabat faldende"
 msgid "Discount (%)"
 msgstr "Rabat (%)"
 
+msgid "Discount code"
+msgstr ""
+
 msgid "Discount type"
 msgstr "Rabattype"
 
@@ -4368,6 +4567,9 @@ msgid ""
 "Display {pluginName} booking forms and panels on BuddyBoss member profiles."
 msgstr ""
 "Vis {pluginName}-bookingformularer og -paneler på BuddyBoss-medlemsprofiler."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Afslut ikke importen, før den er fuldført."
@@ -4550,6 +4752,11 @@ msgstr "Hver:"
 msgid "Each spot counts as one attendee."
 msgstr "Hver plads tæller som én deltager."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+
 msgid "Easily export your customer data in one click"
 msgstr "Eksporter nemt dine kundedata med et enkelt klik"
 
@@ -4611,6 +4818,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Opdater aftaler/arrangementer, når tilknyttede begivenheder i Google "
+"Kalender flyttes eller slettes"
 
 msgid "Edit block time"
 msgstr "Rediger blokeret tidsrum"
@@ -4644,6 +4853,9 @@ msgstr "Rediger eventsiden"
 
 msgid "Edit location"
 msgstr "Rediger placering"
+
+msgid "Edit notification template"
+msgstr ""
 
 msgid "Edit package"
 msgstr "Rediger pakke"
@@ -4687,6 +4899,9 @@ msgstr ""
 "Opsæt og administrer nemt begivenheder, der gentages efter din foretrukne "
 "tidsplan – det giver fleksibilitet, konsistens og en problemfri oplevelse "
 "for både din virksomhed og dine kunder."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4739,6 +4954,14 @@ msgstr "Medarbejderprofil"
 
 msgid "Employee Selection"
 msgstr "Medarbejders e-mail"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr ""
 
 msgid "Employee badges"
 msgstr "Medarbejderbadges"
@@ -4855,6 +5078,9 @@ msgstr "Medarbejderopsætning"
 msgid "Employees"
 msgstr "Medarbejdere"
 
+msgid "Employees only"
+msgstr ""
+
 msgid "Empower your team with seamless integrations"
 msgstr "Giv dit team mulighed for problemfri integration"
 
@@ -4892,6 +5118,11 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Aktivér dataforbrug"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+
 msgid "Enable guest booking"
 msgstr "Aktivér gæstebooking"
 
@@ -4910,6 +5141,11 @@ msgstr "Vis tilbagevendende hold"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Aktivér ressourcebrug til gruppebooking"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5537,6 +5773,9 @@ msgstr "Event-tags er blevet gemt."
 msgid "Event tags setup"
 msgstr "Opsætning af event-tags"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Begivenhedsbilletter"
 
@@ -5587,6 +5826,9 @@ msgstr "Begivenhedsliste"
 
 msgid "Events list view"
 msgstr "Visning af begivenhedsliste"
+
+msgid "Events only"
+msgstr ""
 
 msgid "Events pagination"
 msgstr "Eventpaginering"
@@ -6014,6 +6256,18 @@ msgid "Generate"
 msgstr "Generelt"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+
+msgid "Generate code"
+msgstr ""
+
+msgid "Generate device code"
+msgstr ""
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6022,6 +6276,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Generer betalingslinks"
+
+msgid "Generated Device Codes"
+msgstr ""
 
 msgid "Get in Touch"
 msgstr "Kontakt os"
@@ -6057,6 +6314,9 @@ msgstr "Gå til meddelelser"
 
 msgid "Go to Step-by-step form"
 msgstr "Gå til trin-for-trin-formularen"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr ""
@@ -6101,7 +6361,7 @@ msgid "Google Meet setup"
 msgstr "Opsætning af Google Meet"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Begivenheder i Google Kalender"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Google reCAPTCHA v2 hemmelig nøgle"
@@ -6138,6 +6398,9 @@ msgstr "Servicen er blevet gemt"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Udvid dit team med ubegrænset medarbejderadministration"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Fitnesscentre"
@@ -6533,6 +6796,27 @@ msgstr ""
 "Hej <b>%employee_full_name%</b>, <br><br>Tak, <br> <b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6798,6 +7082,9 @@ msgstr "Skjul placering"
 msgid "Hide locked features"
 msgstr "Skjul låste funktioner"
 
+msgid "Hide logo"
+msgstr ""
+
 msgid "Hide package"
 msgstr "Skjul pakke"
 
@@ -6809,6 +7096,11 @@ msgstr "Skjul tjeneste"
 
 msgid "Hide tax"
 msgstr "Skjul moms"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
 
 msgid "Hide tips & suggestions"
 msgstr "Skjul tip og forslag"
@@ -6822,6 +7114,9 @@ msgstr "Tekst om højere pris"
 msgid "Highest price"
 msgstr "Arrangementspris"
 
+msgid "Highest rating"
+msgstr ""
+
 msgid "Host link"
 msgstr "Værtslink"
 
@@ -6833,6 +7128,9 @@ msgstr "Time"
 
 msgid "Hours"
 msgstr "Arbejdstider og fridage"
+
+msgid "How device pairing works"
+msgstr ""
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Hvor mange deltagere vil du booke begivenheden til?"
@@ -6846,8 +7144,14 @@ msgstr "Sådan gør du"
 msgid "How to get your"
 msgstr "Hvordan får du din"
 
+msgid "How was your appointment?"
+msgstr ""
+
 msgid "How will you use {pluginName}?"
 msgstr "Hvordan vil du bruge {pluginName}?"
+
+msgid "How would you rate your experience?"
+msgstr ""
 
 msgid "ID"
 msgstr "Skift Alpha sender-ID"
@@ -7031,7 +7335,7 @@ msgid "Import"
 msgstr "Importér"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "Import/eksport"
 
 msgid "Import Failed"
 msgstr "Import mislykkedes"
@@ -7064,7 +7368,7 @@ msgid "Import failed. Review the details below."
 msgstr "Import mislykkedes. Gennemgå detaljerne nedenfor."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Importér eller eksportér data fra din Amelia-installation."
 
 msgid "Import progress"
 msgstr "Importfremgang"
@@ -7463,6 +7767,9 @@ msgstr "Ugyldig Stripe publishable key."
 
 msgid "Invalid Stripe secret key."
 msgstr "Ugyldig Stripe-hemmelig nøgle."
+
+msgid "Invalid written review."
+msgstr ""
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Usynlig reCAPTCHA-badge"
@@ -7923,6 +8230,9 @@ msgstr "Tekst om lavere pris"
 msgid "Lowest price"
 msgstr "Arrangementspris"
 
+msgid "Lowest rating"
+msgstr ""
+
 msgid "Mail service"
 msgstr "Mail-tjeneste"
 
@@ -8173,14 +8483,25 @@ msgstr "Minutter"
 msgid "Missing required fields:"
 msgstr "Manglende påkrævede felter:"
 
+msgid "Mobile App"
+msgstr ""
+
 msgid "Mobile menu"
 msgstr "Mobilmenu"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Mollie-betalingslink"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Man"
@@ -8199,6 +8520,9 @@ msgstr "Måned"
 
 msgid "More Features Zero Limits"
 msgstr "Flere funktioner Ingen grænser"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Flere muligheder"
@@ -8278,6 +8602,10 @@ msgstr "Skal du opdatere virksomhedens fridage?"
 msgid "New"
 msgstr "Ny"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Ny booking"
 
@@ -8350,6 +8678,9 @@ msgstr "Ny tjeneste"
 msgid "New tax"
 msgstr "Ny skat"
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
 msgstr "Næste"
 
@@ -8361,6 +8692,9 @@ msgstr "Påmindelse næste dag"
 
 msgid "Next image"
 msgstr "Næste billede"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Nej"
@@ -8412,6 +8746,9 @@ msgstr "Ingen aftaler endnu"
 
 msgid "No attendees found"
 msgstr "Ingen deltagere fundet"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Ingen bookede aftaler"
@@ -8476,6 +8813,14 @@ msgstr "Ingen pakker fundet"
 msgid "No packages yet"
 msgstr "Ingen pakker endnu"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+
+msgid "No ratings to display"
+msgstr ""
+
 msgid "No resources yet"
 msgstr "Ingen ressourcer endnu"
 
@@ -8490,6 +8835,12 @@ msgstr "Ingen resultater fundet..."
 
 msgid "No results found for"
 msgstr "Ingen resultater fundet for"
+
+msgid "No reviews found"
+msgstr ""
+
+msgid "No reviews yet"
+msgstr ""
 
 msgid "No services or employees available"
 msgstr "Ingen tjenester eller medarbejdere tilgængelige"
@@ -8514,6 +8865,9 @@ msgstr "Ingen kommende begivenheder"
 
 msgid "No usage limit"
 msgstr "Ingen brugsbegrænsning"
+
+msgid "None"
+msgstr ""
 
 msgid "Not available"
 msgstr "Ikke tilgængelig"
@@ -8577,6 +8931,9 @@ msgstr "Notifikationsstatus er ikke blevet opdateret."
 
 msgid "Notification template"
 msgstr "Notifikationsskabelon"
+
+msgid "Notification trigger"
+msgstr ""
 
 msgid "Notification type"
 msgstr "Notifikationstype"
@@ -8690,6 +9047,9 @@ msgstr ""
 "Tilbyd mersalg eller ekstra fordele inden for en service ved hjælp af "
 "tilvalg."
 
+msgid "Oldest first"
+msgstr ""
+
 msgid "Oliver"
 msgstr ""
 
@@ -8728,6 +9088,9 @@ msgstr "Samme dag hver måned"
 
 msgid "Once Off"
 msgstr "Når slukket"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8887,6 +9250,9 @@ msgstr "Åbner den:"
 msgid "Option {number}"
 msgstr "Mulighed {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Indstillinger"
 
@@ -8949,7 +9315,7 @@ msgstr ""
 "i Outlook Integration-indstillingerne."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Begivenheder i Outlook-kalenderen"
 
 msgid "Outside of working hours"
 msgstr "Uden for arbejdstid"
@@ -9161,6 +9527,15 @@ msgstr "Betalt depositum"
 msgid "Paid remaining amount"
 msgstr "Betalt restbeløb"
 
+msgid "Paired"
+msgstr ""
+
+msgid "Pairing..."
+msgstr ""
+
+msgid "Pairing code"
+msgstr ""
+
 msgid "Panel & access permissions"
 msgstr "Panel- og adgangstilladelser"
 
@@ -9289,6 +9664,18 @@ msgstr "Betalingstype:"
 msgid "Payment amount"
 msgstr "Betalingsbeløb"
 
+msgid "Payment canceled"
+msgstr ""
+
+msgid "Payment canceled from {pluginName}."
+msgstr ""
+
+msgid "Payment canceled on terminal."
+msgstr ""
+
+msgid "Payment completed successfully"
+msgstr ""
+
 msgid "Payment created"
 msgstr "Betalingsdato"
 
@@ -9306,6 +9693,9 @@ msgstr "Forfaldent betalingsbeløb"
 
 msgid "Payment error"
 msgstr "Betalingsfejl"
+
+msgid "Payment failed"
+msgstr ""
 
 msgid "Payment history"
 msgstr "Betalingshistorik"
@@ -9325,14 +9715,23 @@ msgstr "Betalingsmetoder"
 msgid "Payment protected by policy and powered by"
 msgstr "Betaling beskyttet af politik og drevet af"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Betalingssegment"
 
 msgid "Payment status"
 msgstr "Betalingsstatus"
 
+msgid "Payment status unknown"
+msgstr ""
+
 msgid "Payment summary"
 msgstr "Betalingsoversigt"
+
+msgid "Payment timed out"
+msgstr ""
 
 msgid "Payment type"
 msgstr "Betalingstype"
@@ -9354,6 +9753,9 @@ msgstr "Afventende aftaler"
 
 msgid "Pending payment"
 msgstr "Afventende betaling"
+
+msgid "Pending reviews"
+msgstr ""
 
 msgid "People"
 msgstr "Prisen ganges med antallet af mennesker"
@@ -9387,6 +9789,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Procent af belastning"
+
+msgid "Performed by"
+msgstr ""
 
 msgid "Period"
 msgstr "Periode"
@@ -9714,8 +10119,14 @@ msgstr "Indtast venligst ventelistekapaciteten"
 msgid "Please fill in your address."
 msgstr "Udfyld venligst din adresse."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Log venligst ind på Square"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Kortlæg venligst tilsvarende data til kolonnerne:"
@@ -9780,6 +10191,9 @@ msgstr "Vælg venligst et tidspunkt."
 
 msgid "Please select a type."
 msgstr "Vælg venligst en type."
+
+msgid "Please select a valid rating."
+msgstr ""
 
 msgid "Please select an action."
 msgstr "Vælg venligst en handling."
@@ -10033,6 +10447,9 @@ msgstr "Behandl betalinger nemt med Square."
 msgid "Processing"
 msgstr "Behandler"
 
+msgid "Processing payment on terminal..."
+msgstr ""
+
 msgid "Profile"
 msgstr "Brugerprofil"
 
@@ -10082,6 +10499,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Købet opgraderer ikke automatisk dette plugin til den fulde version. Følg "
+"vores trinvise vejledning for at skifte til den fulde version."
 
 msgid "Purple"
 msgstr "Lilla"
@@ -10136,6 +10555,27 @@ msgstr "Tilfældig"
 
 msgid "Rate"
 msgstr "Takst"
+
+msgid "Rate what?"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Rating & Review Details"
+msgstr ""
+
+msgid "Rating link"
+msgstr ""
+
+msgid "Rating request has been sent."
+msgstr ""
+
+msgid "Ratings & Reviews"
+msgstr ""
+
+msgid "Ratings are currently not available."
+msgstr ""
 
 msgid "Razorpay"
 msgstr ""
@@ -10290,6 +10730,10 @@ msgstr "Resterende beløb betales på stedet."
 msgid "Remind me when my SMS balance is low"
 msgstr "Mind mig, når min SMS-saldo er lav"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr ""
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Fjern Apple Calendar-eventtidsrum"
 
@@ -10301,6 +10745,9 @@ msgstr "Fjern optagede tider i Google Kalender"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Fjern optagede tidsrum i Outlook-kalenderen"
+
+msgid "Remove coupon"
+msgstr ""
 
 msgid "Reorder Packages"
 msgstr "Omdisponér pakker"
@@ -10433,6 +10880,15 @@ msgstr "Tilbagevendende"
 
 msgid "Revenue"
 msgstr "Indtægter"
+
+msgid "Review"
+msgstr ""
+
+msgid "Review has been deleted."
+msgstr ""
+
+msgid "Review request"
+msgstr ""
 
 msgid "Ribbon"
 msgstr "Bånd"
@@ -10573,6 +11029,9 @@ msgstr "Planlagt før begivenhed"
 msgid "Scheduled notification"
 msgstr "Planlagt meddelelse"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Omfang"
 
@@ -10648,6 +11107,9 @@ msgstr "Søg pakker"
 msgid "Search resources"
 msgstr "Søg ressourcer"
 
+msgid "Search reviews"
+msgstr ""
+
 msgid "Search services"
 msgstr "Søg tjenester"
 
@@ -10685,7 +11147,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Behandl betalinger sikkert med Stripe."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Se opgraderingsvejledningen."
 
 msgid "Segment"
 msgstr ""
@@ -10792,6 +11254,9 @@ msgstr "Vælg en pladsholder for at indsætte den, hvor din markør er placeret.
 msgid "Select at least one option."
 msgstr "Vælg mindst én mulighed."
 
+msgid "Select at least one target for ratings."
+msgstr ""
+
 msgid "Select box"
 msgstr "Vælg boks"
 
@@ -10851,6 +11316,9 @@ msgstr "Vælg specifik placering for denne periode."
 
 msgid "Select specific services for each period."
 msgstr "Vælg specifikke tjenester for hver periode."
+
+msgid "Select terminal"
+msgstr ""
 
 msgid "Select the Appointment Time"
 msgstr "Vælg aftaletid"
@@ -10985,6 +11453,9 @@ msgid ""
 "Send personalized email and SMS notifications tailored to your business."
 msgstr ""
 "Send personlige e-mail- og SMS-meddelelser skræddersyet til din virksomhed."
+
+msgid "Send rating request"
+msgstr ""
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Send smarte, personaliserede meddelelser på din måde"
@@ -11375,6 +11846,9 @@ msgstr "Indstillinger"
 msgid "Settings have been saved."
 msgstr "Indstillingerne er blevet gemt."
 
+msgid "Share your experience..."
+msgstr ""
+
 msgid "Shared"
 msgstr "Delt"
 
@@ -11465,6 +11939,9 @@ msgstr "Vis i {pluginName} popup-vindue"
 msgid "Show less"
 msgstr "Vis mindre"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Vis placering"
 
@@ -11485,6 +11962,9 @@ msgstr "Vis tilbagevendende hold"
 
 msgid "Show resource"
 msgstr "Vis ressource"
+
+msgid "Show review"
+msgstr ""
 
 msgid "Show service"
 msgstr "Vis tjeneste"
@@ -11529,6 +12009,11 @@ msgstr ""
 msgid "Showing"
 msgstr "Viser"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+
 msgid "Sidebar"
 msgstr "Sidebjælke"
 
@@ -11563,7 +12048,7 @@ msgid "Sign in with Outlook"
 msgstr "Log ind med Outlook"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Log ud og brug en kundekonto"
 
 msgid "Sign out from Google"
 msgstr "Log ud fra Google"
@@ -11722,6 +12207,9 @@ msgstr "Kapacitet"
 msgid "Square"
 msgstr "Firkant"
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Square-kontoen blev afbrudt med succes"
 
@@ -11782,6 +12270,11 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Hold kontakten med WhatsApp-notifikationer"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11885,8 +12378,19 @@ msgstr "Stripe"
 msgid "Stripe Connect"
 msgstr "Tilslut"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Stripe-betalingslink"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Studier"
@@ -11902,6 +12406,12 @@ msgstr "Emne"
 
 msgid "Subject placeholders"
 msgstr "Emnepladsholdere"
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
 
 msgid "Subscribe to our mailing list"
 msgstr "Abonner på vores mailingliste"
@@ -11973,8 +12483,18 @@ msgstr "Støt {pluginName} ved at vise et backlink"
 msgid "Switch Camera"
 msgstr "Skift kamera"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Synkroniser Google-kalenderbegivenheder"
 
 msgid "Sync with"
 msgstr "Synkroniser med"
@@ -12093,6 +12613,12 @@ msgstr "Oversigt over skatter"
 msgid "Template name"
 msgstr "Skabelonnavn"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr ""
+
 msgid "Test API key"
 msgstr "Test-API-nøgle"
 
@@ -12154,6 +12680,9 @@ msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr ""
 "Tak skal du have! Din reservation er afsluttet, og nu afventer bekræftelse."
 
+msgid "Thank you for your review!"
+msgstr ""
+
 msgid "The appointment can't be rescheduled."
 msgstr "Aftalen kan ikke omlægges."
 
@@ -12205,6 +12734,11 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Pakken er tidsbegrænset til"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+
 msgid "The payment will be done on-site."
 msgstr "Betalingen vil blive foretaget på stedet."
 
@@ -12235,6 +12769,11 @@ msgstr ""
 msgid "The purchase code is invalid or it has expired"
 msgstr "Købskoden er ugyldig, eller den er udløbet"
 
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
+
 msgid "The refund amount will be"
 msgstr "Refusionsbeløbet vil være"
 
@@ -12264,6 +12803,21 @@ msgstr ""
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "Resten af aftalerne kan bookes senere på kundepanelet."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+
+msgid "The terminal payment was canceled."
+msgstr ""
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12491,17 +13045,13 @@ msgstr ""
 "at svar via WhatsApp ikke understøttes."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Denne meddelelse kræver en cron-job. Tilføj linjen nedenfor til din cron-"
-"konfiguration."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Denne indstilling gælder kun for personer, der tilføjes via \"Tager du nogen "
+"med?\". Hvis indstillingen er slået fra, opkræves prisen for tjenesten kun "
+"én gang for hele bookingen, uanset hvor mange ekstra personer der er med."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12530,6 +13080,14 @@ msgstr ""
 "Denne pakke har {count} aftale i fortiden. | Denne pakke har {count} aftaler "
 "i fortiden."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12542,6 +13100,12 @@ msgstr "Indholdet af denne pladsholder vil blive anvendt, hvor end det bruges."
 
 msgid "This range"
 msgstr "Dette interval"
+
+msgid "This review has already been submitted."
+msgstr ""
+
+msgid "This review link is invalid or has expired."
+msgstr ""
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Denne tjeneste kan ikke slettes, da den er inkluderet i en pakke."
@@ -12612,6 +13176,9 @@ msgstr "Arrangement type"
 
 msgid "Ticket ID"
 msgstr "Arrangement type"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Arrangement type"
@@ -12728,6 +13295,12 @@ msgstr "Titeltekst"
 
 msgid "To"
 msgstr "Til"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Til kunde"
@@ -12848,11 +13421,19 @@ msgstr "Samlet antal personer"
 msgid "Total price"
 msgstr "Samlet pris"
 
+msgid "Total reviews"
+msgstr ""
+
 msgid "Total services booked"
 msgstr "Samlet antal bookede tjenester"
 
 msgid "Total tickets"
 msgstr "Samlet antal billetter"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12904,11 +13485,17 @@ msgstr "Prøv at justere din søgning eller dine filtre."
 msgid "Try adjusting your search to find what you are looking for."
 msgstr "Prøv at justere din søgning for at finde det, du leder efter."
 
+msgid "Try again"
+msgstr ""
+
 msgid "Tue"
 msgstr "Tir"
 
 msgid "Tuesday"
 msgstr "Tirsdag"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr ""
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12941,14 +13528,29 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "Kunne ikke gennemføre aktivering af plugin’et. Prøv igen."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "Kan ikke deaktivere plugin. Prøv igen senere."
+
+msgid "Unable to load this review."
+msgstr ""
+
+msgid "Unable to load this review. Please try again."
+msgstr ""
 
 msgid "Unable to retrieve payments results"
 msgstr "Kan ikke hente betalingsresultater"
 
 msgid "Unable to save custom fields positions"
 msgstr "Kan ikke gemme brugerdefinerede feltpositioner"
+
+msgid "Unable to send rating request."
+msgstr ""
+
+msgid "Unable to submit your review. Please try again."
+msgstr ""
 
 msgid "Unavailable Time Slots"
 msgstr "Utilgængelige tidsrum"
@@ -12985,6 +13587,9 @@ msgstr "Enhedspris"
 
 msgid "Unlimited"
 msgstr "Ubegrænset"
+
+msgid "Unpaired"
+msgstr ""
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "URL til omdirigering ved mislykket aflysning"
@@ -13253,12 +13858,33 @@ msgstr ""
 "Vi giver dig besked, hvis der bliver en ledig plads, og din booking bliver "
 "godkendt."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Vi har forberedt en .csv-fil med de kunder, der ikke blev importeret. Efter "
 "at have rettet problemerne, kan du prøve igen."
+
+msgid "We couldn't find what you are looking for."
+msgstr ""
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13462,6 +14088,15 @@ msgstr "Indstillinger for arbejdstid og fridage"
 msgid "Working hours"
 msgstr "Arbejdstimer"
 
+msgid "Written review is required"
+msgstr ""
+
+msgid "Written review is required."
+msgstr ""
+
+msgid "Written review is too long."
+msgstr ""
+
 msgid "Wrong address?"
 msgstr "Forkert adresse?"
 
@@ -13489,6 +14124,10 @@ msgid ""
 msgstr ""
 "Du ændrer indstillinger, der er blevet individuelt konfigureret for "
 "medarbejdere. Vil du anvende disse ændringer på alle medarbejdere?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13630,6 +14269,11 @@ msgstr "Dit id skal indeholde mindst et bogstav"
 msgid "Your Information"
 msgstr "Dine oplysninger"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Dit navn"
 
@@ -13668,6 +14312,10 @@ msgstr ""
 "Din reservation blev behandlet, men kunne ikke godkendes. Kontakt "
 "administratoren, hvis du har brug for hjælp."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Dit korts udløbsdato er ufuldstændig"
 
@@ -13696,6 +14344,11 @@ msgid "Your name"
 msgstr "Dit navn"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr "Din adgangskode er nu blevet nulstillet"
 
@@ -13706,6 +14359,8 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Din betaling behandles stadig. Du modtager en bekræftelse, så snart "
+"behandlingen er afsluttet."
 
 msgid "Your postal code is incomplete"
 msgstr "Din postnummer er ufuldstændig"
@@ -13860,6 +14515,9 @@ msgstr "Skrifttype"
 msgid "opens in new tab"
 msgstr "åbnes i ny fane"
 
+msgid "optional"
+msgstr ""
+
 msgid "out of"
 msgstr "ud af"
 
@@ -13970,6 +14628,9 @@ msgstr "Uge"
 
 msgid "weeks"
 msgstr "Uge"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr ""
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} Booket"
@@ -14271,3 +14932,6 @@ msgstr ""
 "‘Bookingdato og -tid’ vil sætte grænsen baseret på datoen, hvor bookingen "
 "oprettes, uanset begivenhedens dato og tid.<br>‘Begivenhedens startdato og "
 "-tid’ vil sætte den baseret på begivenhedens startdato og -tid."
+
+msgid "← Book another appointment"
+msgstr ""

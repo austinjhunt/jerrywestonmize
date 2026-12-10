@@ -2,6 +2,10 @@
 namespace ExtendBuilder;
 use ColibriWP\PageBuilder\Utils\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Only the 'post' context; see colibri_get_svg_kses_allowed_elements() for why.
 function colibri_get_extra_kses_elements( $allowed_html = array(), $context = '' ) {
 

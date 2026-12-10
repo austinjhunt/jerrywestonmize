@@ -7,6 +7,11 @@ namespace ExtendBuilder;
  * that already has it in the media library, keeping the same filename/URL
  * so nothing that references it (page content, other plugins) breaks.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class WritingHandImageFix
 {
     const OPTION_NAME = 'colibri_media_fix_writing_hand_image_done';
@@ -65,7 +70,10 @@ class WritingHandImageFix
         try {
             self::doRun();
         } catch (\Throwable $e) {
-            error_log('WritingHandImageFix: ' . $e->getMessage());
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log('WritingHandImageFix: ' . $e->getMessage());
+            }
         }
     }
 

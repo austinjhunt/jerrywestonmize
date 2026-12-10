@@ -168,7 +168,7 @@ class OneClickDemoImport {
             wp_enqueue_script( 'extendthemes-ocdi-main-js', EXTENDTHEMES_OCDI_URL . 'assets/js/main.js', array(
                 'jquery',
                 'jquery-ui-dialog'
-            ), COLIBRI_PAGE_BUILDER_VERSION );
+            ), COLIBRI_PAGE_BUILDER_VERSION, false );
 
             // Get theme data.
             $theme = wp_get_theme();

@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
 <script type="text/template" id="tmpl-extendthemes-import-popup-pro" style="display: none">
     <div class="extendthemes-demo-import-popup-container pro-only">
         <div class="image-container">

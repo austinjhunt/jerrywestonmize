@@ -19,9 +19,8 @@ use AmeliaBooking\Domain\ValueObjects\String\PaymentType;
 use AmeliaBooking\Infrastructure\Common\Exceptions\NotFoundException;
 use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Payment\PaymentRepository;
-use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\WooCommerceService;
+use AmeliaBooking\Infrastructure\WP\Integrations\WooCommerce\AbstractWooCommerceService;
 use Exception;
-use Interop\Container\Exception\ContainerException;
 
 /**
  * Class GetTransactionAmountCommandHandler
@@ -37,7 +36,6 @@ class GetTransactionAmountCommandHandler extends CommandHandler
      * @throws AccessDeniedException
      * @throws NotFoundException
      * @throws QueryExecutionException
-     * @throws ContainerException
      * @throws InvalidArgumentException
      * @throws Exception
      */
@@ -74,7 +72,10 @@ class GetTransactionAmountCommandHandler extends CommandHandler
 
 
         if ($payment->getGateway()->getName()->getValue() === PaymentType::WC && $payment->getWcOrderId()) {
-            $amount = WooCommerceService::getOrderAmount($payment->getWcOrderId()->getValue());
+            /** @var AbstractWooCommerceService $wooCommerceService */
+            $wooCommerceService = $this->container->get('infrastructure.woocommerce.service');
+
+            $amount = $wooCommerceService::getOrderAmount($payment->getWcOrderId()->getValue());
         } else {
             /** @var PaymentServiceInterface $paymentService */
             $paymentService = $this->container->get(

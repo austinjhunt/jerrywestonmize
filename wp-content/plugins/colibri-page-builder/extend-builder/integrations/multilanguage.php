@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function colibri_polylang_is_active()
 {
     return function_exists('pll_get_post');

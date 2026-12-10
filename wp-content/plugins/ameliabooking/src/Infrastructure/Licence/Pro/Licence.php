@@ -20,7 +20,7 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Basic\Licence
     /**
      * @param Container $c
      */
-    public static function getCommands($c)
+    public static function getCommands($c): array
     {
         return array_merge(
             parent::getCommands($c),
@@ -65,6 +65,8 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Basic\Licence
                 Commands\QrCode\ScanQrCodeCommand::class                           => new Commands\QrCode\ScanQrCodeCommandHandler($c),
                 Commands\Mobile\Events\ScanEventTicketCommand::class              => new Commands\Mobile\Events\ScanEventTicketCommandHandler($c),
                 Commands\Mobile\Settings\GetMobileSettingsCommand::class          => new Commands\Mobile\Settings\GetMobileSettingsCommandHandler($c),
+                Commands\Mobile\Appointments\GetAppointmentOptionsCommand::class
+                    => new Commands\Mobile\Appointments\GetAppointmentOptionsCommandHandler($c),
                 Commands\Mobile\Devices\RegisterMobileDeviceCommand::class
                     => new Commands\Mobile\Devices\RegisterMobileDeviceCommandHandler($c),
                 Commands\Mobile\Devices\UnregisterMobileDeviceCommand::class
@@ -74,6 +76,15 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Basic\Licence
                 Commands\Mobile\NotificationPreferences\UpdateMobileNotificationPreferencesCommand::class
                     => new Commands\Mobile\NotificationPreferences\UpdateMobileNotificationPreferencesCommandHandler($c),
                 Commands\QrCode\GetQrCodeCommand::class                            => new Commands\QrCode\GetQrCodeCommandHandler($c),
+                // Review
+                Commands\Review\GetReviewsCommand::class                         => new Commands\Review\GetReviewsCommandHandler($c),
+                Commands\Review\GetReviewStatsCommand::class                     => new Commands\Review\GetReviewStatsCommandHandler($c),
+                Commands\Review\GetReviewAggregatesCommand::class                => new Commands\Review\GetReviewAggregatesCommandHandler($c),
+                Commands\Review\UpdateReviewStatusCommand::class                 => new Commands\Review\UpdateReviewStatusCommandHandler($c),
+                Commands\Review\DeleteReviewCommand::class                       => new Commands\Review\DeleteReviewCommandHandler($c),
+                Commands\Review\SendReviewRequestCommand::class                  => new Commands\Review\SendReviewRequestCommandHandler($c),
+                Commands\Review\GetPublicReviewCommand::class                    => new Commands\Review\GetPublicReviewCommandHandler($c),
+                Commands\Review\SubmitPublicReviewCommand::class                 => new Commands\Review\SubmitPublicReviewCommandHandler($c),
             ]
         );
     }
@@ -82,7 +93,7 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Basic\Licence
      * @param App       $app
      * @param Container $container
      */
-    public static function setRoutes(App $app, Container $container)
+    public static function setRoutes(App $app, Container $container): void
     {
         parent::setRoutes($app, $container);
 
@@ -99,5 +110,9 @@ class Licence extends \AmeliaBooking\Infrastructure\Licence\Basic\Licence
         Routes\Notification\WhatsApp::routes($app);
 
         Routes\QrCode\QrCode::routes($app);
+
+        Routes\Review\Review::routes($app);
+
+        Routes\Mobile\MobileV1::routes($app);
     }
 }

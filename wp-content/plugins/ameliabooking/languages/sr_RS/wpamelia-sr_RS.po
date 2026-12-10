@@ -34,6 +34,30 @@ msgid "# of bookings"
 msgstr "Број резервација"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr ""
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr ""
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr ""
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr ""
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "%event_name% Резервација потврђена"
 
@@ -218,6 +242,9 @@ msgstr "15мин"
 msgid "1 day"
 msgstr "1 дан"
 
+msgid "1 hour after"
+msgstr ""
+
 msgid "1 week"
 msgstr "1 недеља"
 
@@ -235,6 +262,9 @@ msgstr "1мин"
 
 msgid "20min"
 msgstr "20мин"
+
+msgid "24 hours after"
+msgstr ""
 
 msgid "2 days"
 msgstr "2 дана"
@@ -301,6 +331,14 @@ msgstr "8ч"
 
 msgid "9h"
 msgstr "9ч"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -439,13 +477,14 @@ msgid "Activate"
 msgstr "Активирај"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Активирајте сада"
 
 msgid "Activate with Envato"
 msgstr "Активирај са Енвато-м"
 
 msgid "Activate your license to unlock the features included in your plan."
 msgstr ""
+"Активирајте лиценцу да бисте добили приступ функцијама укљученим у ваш пакет."
 
 msgid "Activated with Envato"
 msgstr "Активирано са Енвато-м"
@@ -565,6 +604,9 @@ msgstr "Додај дан(е)"
 msgid "Add day off"
 msgstr "Додај слободан дан"
 
+msgid "Add device"
+msgstr ""
+
 msgid "Add duration"
 msgstr "Додај трајање"
 
@@ -619,6 +661,11 @@ msgstr "Додате сервисе"
 msgid "Add special day"
 msgstr "Додај посебан дан"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+
 msgid "Add to Calendar"
 msgstr "Додај у Календар"
 
@@ -654,6 +701,12 @@ msgid ""
 msgstr ""
 "Након што се налог активира, претплатници ће бити креирани као муштерије у "
 "Амелији"
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
 
 msgid "After with space"
 msgstr "После са размаком"
@@ -860,7 +913,7 @@ msgid "Already have an account?"
 msgstr "Већ имате налог?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Да ли већ имате купљен додатак Amelia?"
 
 msgid "Also cancel and delete future events"
 msgstr "Такође откажи и избриши будуће догађаје"
@@ -885,6 +938,11 @@ msgstr "Амелиа Подешавања Профила"
 
 msgid "Amelia Users Settings"
 msgstr "Амелиа Подешавања Корисника"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
 
 msgid "Amount"
 msgstr "Количина"
@@ -920,7 +978,7 @@ msgid "Apple Calendar setup"
 msgstr "Подешавање за Аппле Цалендар"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Догађаји у Apple календару"
 
 msgid "Application (client) ID"
 msgstr "ИД апликације (клијента)"
@@ -991,6 +1049,9 @@ msgstr "Термин није могуће променити"
 
 msgid "Appointment canceled"
 msgstr "Термин отказан"
+
+msgid "Appointment completed"
+msgstr ""
 
 msgid "Appointment date"
 msgstr "Датум термина"
@@ -1064,6 +1125,9 @@ msgstr "Забелешке о Термину"
 msgid "Appointment price"
 msgstr "Цена Термина"
 
+msgid "Appointment reminder"
+msgstr ""
+
 msgid "Appointment repeats"
 msgstr "Понављање термина"
 
@@ -1076,6 +1140,9 @@ msgstr "Време почетка термина"
 msgid "Appointment status"
 msgstr "Статус Термина"
 
+msgid "Appointment status changed"
+msgstr ""
+
 msgid "Appointment status has been changed to "
 msgstr "Статус термина је промењен на"
 
@@ -1084,6 +1151,9 @@ msgstr "Статус термина је ажуриран."
 
 msgid "Appointment title"
 msgstr "Наслов термина"
+
+msgid "Appointment updated"
+msgstr ""
 
 msgid "Appointments"
 msgstr "Термини"
@@ -1094,11 +1164,17 @@ msgstr "Термина остало за резервисање"
 msgid "Appointments from the first package expire on:"
 msgstr "Термина у овом пакету"
 
+msgid "Appointments have been created."
+msgstr ""
+
 msgid "Appointments in this package"
 msgstr "Термина у овом пакету"
 
 msgid "Appointments in this service"
 msgstr "Термина у овом сервису"
+
+msgid "Appointments only"
+msgstr ""
 
 msgid "Appointments to book"
 msgstr "Термина остало за резервисање"
@@ -1111,6 +1187,9 @@ msgstr "Линк за одобравање термина"
 
 msgid "Approved"
 msgstr "Одобрено"
+
+msgid "Approved reviews"
+msgstr ""
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Да ли сте сигурни? Ова радња се не може поништити."
@@ -1127,6 +1206,8 @@ msgstr "Да ли сте сигурни да желите да откажете 
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
 msgstr ""
+"Да ли сте сигурни да желите да откажете ову резервацију? Ова радња се не "
+"може опозвати."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Да ли сте сигурни да желите да откажете овај догађај?"
@@ -1164,6 +1245,11 @@ msgstr "Да ли сте сигурни да желите да избришет�
 msgid "Are you sure you want to delete this customer?"
 msgstr "Да ли сте сигурни да желите да избришете ову муштерију?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Да ли сте сигурни да желите да избришете овог запосленог?"
 
@@ -1187,6 +1273,10 @@ msgstr "Да ли сте сигурни да желите да обришете 
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Да ли сте сигурни да желите да избришете овај ресурс?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr ""
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Да ли сте сигурни да желите да избришете овај сервис?"
@@ -1356,6 +1446,9 @@ msgstr "Аутоматски одобри резервацију након пл
 msgid "Auto-fill your details using:"
 msgstr "Аутоматски попуните своје податке помоћу:"
 
+msgid "Auto-send rating link"
+msgstr ""
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1397,6 +1490,9 @@ msgstr "Аутоматски креирај страницу догађаја з
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Аутоматски креирај {pluginName} кориснички налог Купца"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
@@ -1404,6 +1500,12 @@ msgstr ""
 "Аутоматски генеришите фактуре за сваку резервацију, чинећи плаћања "
 "једноставнијим, транспарентнијим и потпуно поједностављеним и за вас и за "
 "ваше клијенте."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1438,6 +1540,12 @@ msgstr "Доступно у пакету"
 
 msgid "Available in package"
 msgstr "Доступно у пакету"
+
+msgid "Average rating"
+msgstr ""
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr ""
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1670,6 +1778,12 @@ msgstr "Затварање резервације (силазно)"
 
 msgid "Booking Confirmed"
 msgstr "Резервација потврђена"
+
+msgid "Booking Date Asc"
+msgstr ""
+
+msgid "Booking Date Desc"
+msgstr ""
 
 msgid "Booking Details"
 msgstr "Детаљи резервације"
@@ -1961,6 +2075,9 @@ msgstr "Откажи пратеће"
 msgid "Cancel package"
 msgstr "Откажи пакет"
 
+msgid "Cancel terminal payment"
+msgstr ""
+
 msgid "Canceled"
 msgstr "Отказано"
 
@@ -2096,13 +2213,25 @@ msgstr "Промени групни статус"
 msgid "Change password"
 msgstr "Промените лозинку"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr ""
+
+msgid "Charge on Terminal"
+msgstr ""
+
 msgid "Charge type"
 msgstr "Тип Окидача"
+
+msgid "Charge {amount}"
+msgstr ""
 
 msgid "Check customer's name for existing email/phone when booking"
 msgstr ""
 "Провери да ли се муштеријино име поклапа са постојећом емаил адресом "
 "приликом заказивања"
+
+msgid "Check the following weeks for open times."
+msgstr ""
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2242,6 +2371,9 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Изабери Плацехолдер"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2258,8 +2390,13 @@ msgstr "Изаберите када се понављање завршава"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "Изаберите да ли желите да управљате услугама, догађајима или обоје."
 
+msgid "Choose which Square POS terminal to process this {amount} payment."
+msgstr ""
+
 msgid "Choose which tab users see first when they log in"
 msgstr ""
+"Изаберите која ће се картица прва приказивати корисницима када се пријаве на "
+"налог"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Избор распореда првог корака у обрасцу „корак по корак“"
@@ -2349,6 +2486,14 @@ msgid ""
 "booking."
 msgstr "Прикупите додатне податке од купаца пре него што заврше резервацију."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+
 msgid "Collect the information your business truly needs"
 msgstr "Прикупите информације које су вашем пословању заиста потребне"
 
@@ -2360,6 +2505,9 @@ msgstr "Боје"
 
 msgid "Colors & Fonts"
 msgstr "Боје и Фонтови"
+
+msgid "Coming soon"
+msgstr ""
 
 msgid "Comma-dot"
 msgstr "Запета-тачка"
@@ -2446,7 +2594,7 @@ msgid "Confirm"
 msgstr "Потврди"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Потврди отказивање"
 
 msgid "Confirm My Appointment"
 msgstr "Потврди мој термин"
@@ -2969,6 +3117,11 @@ msgstr "Запис о купцу је ажуриран."
 
 msgid "Customer information"
 msgstr "Подаци о купцу"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
 
 msgid "Customer last name"
 msgstr "Презиме Муштерије"
@@ -3913,6 +4066,16 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3923,6 +4086,17 @@ msgstr ""
 "strong>.\n"
 "                     <br><br>Хвала што сте изабрали нашу компанију,"
 "<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4104,7 +4278,7 @@ msgid "Default back end page"
 msgstr "Подразумевана админ страница"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Подразумевана почетна картица"
 
 msgid "Default language"
 msgstr "Предефинисани Језик"
@@ -4184,6 +4358,12 @@ msgstr ""
 "претходној резервацији коришћен подржани језик, биће аутоматски изабран; у "
 "супротном, можете га подесити ручно."
 
+msgid "Delay amount"
+msgstr ""
+
+msgid "Delay unit"
+msgstr ""
+
 msgid "Delete"
 msgstr "Избриши"
 
@@ -4240,6 +4420,9 @@ msgstr "Избриши профил"
 
 msgid "Delete resource"
 msgstr "Избриши ресурс"
+
+msgid "Delete review"
+msgstr ""
 
 msgid "Delete service"
 msgstr "Избриши услугу"
@@ -4298,11 +4481,25 @@ msgstr "Опис"
 msgid "Description:"
 msgstr "Опис:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+
 msgid "Details"
 msgstr "Детаљи"
 
 msgid "Details changed"
 msgstr "Детаљи су промењени"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr ""
+
+msgid "Device code generated successfully"
+msgstr ""
+
+msgid "Device deleted successfully"
+msgstr ""
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Нисте примили имејл? Проверите филтер за нежељену пошту или,"
@@ -4353,6 +4550,9 @@ msgstr "Попуст (силазно)"
 msgid "Discount (%)"
 msgstr "Попуст (%)"
 
+msgid "Discount code"
+msgstr ""
+
 msgid "Discount type"
 msgstr "Тип попуста"
 
@@ -4373,6 +4573,9 @@ msgid ""
 msgstr ""
 "Приказати {pluginName} обрасце и панеле за резервацију на профилима чланова "
 "BuddyBoss-а."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Не напуштајте процес увоза док се не заврши."
@@ -4555,6 +4758,11 @@ msgstr "Сваких:"
 msgid "Each spot counts as one attendee."
 msgstr "Свако место се рачуна као један посетилац."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+
 msgid "Easily export your customer data in one click"
 msgstr "Лако извезите податке о купцима једним кликом"
 
@@ -4616,6 +4824,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Измена термина/догађаја када се повезани догађаји у Google календару "
+"презакажу или избришу"
 
 msgid "Edit block time"
 msgstr "Измени блок времена"
@@ -4649,6 +4859,9 @@ msgstr "Уреди страницу догађаја"
 
 msgid "Edit location"
 msgstr "Измени локацију"
+
+msgid "Edit notification template"
+msgstr ""
 
 msgid "Edit package"
 msgstr "Измени пакет"
@@ -4692,6 +4905,9 @@ msgstr ""
 "Без напора подесите и управљајте догађајима који се понављају по распореду "
 "који вам одговара — уз флексибилност, доследност и глатко искуство и за ваше "
 "пословање и за ваше купце."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4745,6 +4961,14 @@ msgstr "Профил Запосленог"
 
 msgid "Employee Selection"
 msgstr "Опис Запосленог"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+
+msgid "Employee avatar"
+msgstr ""
 
 msgid "Employee badges"
 msgstr "Значке запослених"
@@ -4861,6 +5085,9 @@ msgstr "Подешавање запосленог"
 msgid "Employees"
 msgstr "Запослени"
 
+msgid "Employees only"
+msgstr ""
+
 msgid "Empower your team with seamless integrations"
 msgstr "Оснажите свој тим уз беспрекорне интеграције"
 
@@ -4899,6 +5126,11 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Омогући употребу података"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+
 msgid "Enable guest booking"
 msgstr "Укључи резервације за госте"
 
@@ -4917,6 +5149,11 @@ msgstr "Прикажи догађаје који се понављају"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Омогући коришћење ресурса за групну резервацију"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5546,6 +5783,9 @@ msgstr "Ознаке догађаја су сачуване."
 msgid "Event tags setup"
 msgstr "Подешавање ознака догађаја"
 
+msgid "Event ticket IDs"
+msgstr ""
+
 msgid "Event ticketing"
 msgstr "Продаја улазница за догађаје"
 
@@ -5596,6 +5836,9 @@ msgstr "Листа догађаја"
 
 msgid "Events list view"
 msgstr "Листни приказ догађаја"
+
+msgid "Events only"
+msgstr ""
 
 msgid "Events pagination"
 msgstr "Пагинација догађаја"
@@ -6023,6 +6266,18 @@ msgid "Generate"
 msgstr "Опште"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+
+msgid "Generate code"
+msgstr ""
+
+msgid "Generate device code"
+msgstr ""
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -6031,6 +6286,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Генеришите линкове за плаћање"
+
+msgid "Generated Device Codes"
+msgstr ""
 
 msgid "Get in Touch"
 msgstr "Будите у контакту"
@@ -6066,6 +6324,9 @@ msgstr "Отвори обавештења"
 
 msgid "Go to Step-by-step form"
 msgstr "Отвори форму „Корак по корак“"
+
+msgid "Go to payment settings"
+msgstr ""
 
 msgid "Google"
 msgstr "Гоогле"
@@ -6110,7 +6371,7 @@ msgid "Google Meet setup"
 msgstr "Гоогле Меет подешавања"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Догађаји у Google календару"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr "Гоогле реЦАПТЦХА в2 тајни кључ"
@@ -6147,6 +6408,9 @@ msgstr "Сервис је сачуван"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Развијте свој тим уз неограничено управљање запосленима"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Теретане"
@@ -6538,6 +6802,27 @@ msgstr ""
 "Здраво <b>%employee_full_name%</b>, <br><br>Хвала, <br> <b>%company_name%</b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6803,6 +7088,9 @@ msgstr "Сакриј локацију"
 msgid "Hide locked features"
 msgstr "Сакриј закључане функције"
 
+msgid "Hide logo"
+msgstr ""
+
 msgid "Hide package"
 msgstr "Сакриј пакет"
 
@@ -6814,6 +7102,11 @@ msgstr "Сакриј услугу"
 
 msgid "Hide tax"
 msgstr "Сакриј порез"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
 
 msgid "Hide tips & suggestions"
 msgstr "Сакриј савете и предлоге"
@@ -6827,6 +7120,9 @@ msgstr "Боја текста (виша цена)"
 msgid "Highest price"
 msgstr "Цена Догађаја"
 
+msgid "Highest rating"
+msgstr ""
+
 msgid "Host link"
 msgstr "Линк организатора"
 
@@ -6838,6 +7134,9 @@ msgstr "Сат"
 
 msgid "Hours"
 msgstr "Сати"
+
+msgid "How device pairing works"
+msgstr ""
 
 msgid "How many attendees do you want to book event for?"
 msgstr "За колико присутних желите да резервишете догађај?"
@@ -6851,8 +7150,14 @@ msgstr "Како"
 msgid "How to get your"
 msgstr "Како да добијете свој"
 
+msgid "How was your appointment?"
+msgstr ""
+
 msgid "How will you use {pluginName}?"
 msgstr "Како ћете користити {pluginName}?"
+
+msgid "How would you rate your experience?"
+msgstr ""
 
 msgid "ID"
 msgstr "ИД"
@@ -7034,7 +7339,7 @@ msgid "Import"
 msgstr "Увези"
 
 msgid "Import/Export"
-msgstr ""
+msgstr "Увоз/Извоз"
 
 msgid "Import Failed"
 msgstr "Увоз није успео"
@@ -7067,7 +7372,7 @@ msgid "Import failed. Review the details below."
 msgstr "Увоз није успео. Прегледајте детаље испод."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Увезите или извезите своје податке у додатку Amelia."
 
 msgid "Import progress"
 msgstr "Напредак увоза"
@@ -7463,6 +7768,9 @@ msgstr "Неисправан Stripe јавни кључ."
 
 msgid "Invalid Stripe secret key."
 msgstr "Неважећи тајни кључ за Стрипе."
+
+msgid "Invalid written review."
+msgstr ""
 
 msgid "Invisible reCAPTCHA badge"
 msgstr "Невидљива реЦАПТЦХА ознака"
@@ -7923,6 +8231,9 @@ msgstr "Текст ниже цене"
 msgid "Lowest price"
 msgstr "Цена Догађаја"
 
+msgid "Lowest rating"
+msgstr ""
+
 msgid "Mail service"
 msgstr "Имејл услуга"
 
@@ -8175,14 +8486,25 @@ msgstr "Минути"
 msgid "Missing required fields:"
 msgstr "Недостају обавезна поља:"
 
+msgid "Mobile App"
+msgstr ""
+
 msgid "Mobile menu"
 msgstr "Сакриј мени"
 
 msgid "Mollie"
 msgstr "Моллие"
 
+msgid "Mollie account successfully disconnected"
+msgstr ""
+
 msgid "Mollie payment link"
 msgstr "Моллие линк за плаћање"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
 
 msgid "Mon"
 msgstr "Пон"
@@ -8201,6 +8523,9 @@ msgstr "Месеци"
 
 msgid "More Features Zero Limits"
 msgstr "Више функција Без ограничења"
+
+msgid "More dates"
+msgstr ""
 
 msgid "More options"
 msgstr "Више опција"
@@ -8280,6 +8605,10 @@ msgstr "Треба да ажурирате нерадне дане компан�
 msgid "New"
 msgstr "Ново"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr ""
+
 msgid "New Appointment"
 msgstr "Нови Термин"
 
@@ -8352,6 +8681,9 @@ msgstr "Нова услуга"
 msgid "New tax"
 msgstr "Нови порез"
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
 msgstr "Даље"
 
@@ -8363,6 +8695,9 @@ msgstr "Подсетник за наредни дан"
 
 msgid "Next image"
 msgstr "Следећа слика"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr ""
 
 msgid "No"
 msgstr "Не"
@@ -8411,6 +8746,9 @@ msgstr "Још нема термина"
 
 msgid "No attendees found"
 msgstr "Нису пронађене присутне особе"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr ""
 
 msgid "No booked appointments"
 msgstr "Нема заказаних термина"
@@ -8475,6 +8813,14 @@ msgstr "Нису пронађени пакети"
 msgid "No packages yet"
 msgstr "Још нема пакета"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+
+msgid "No ratings to display"
+msgstr ""
+
 msgid "No resources yet"
 msgstr "Још нема ресурса"
 
@@ -8489,6 +8835,12 @@ msgstr "Нема резултата..."
 
 msgid "No results found for"
 msgstr "Нема пронађених резултата за"
+
+msgid "No reviews found"
+msgstr ""
+
+msgid "No reviews yet"
+msgstr ""
 
 msgid "No services or employees available"
 msgstr "Нема доступних услуга или запослених"
@@ -8513,6 +8865,9 @@ msgstr "Нема предстојећих догађаја"
 
 msgid "No usage limit"
 msgstr "Без ограничења употребе"
+
+msgid "None"
+msgstr ""
 
 msgid "Not available"
 msgstr "Није доступно"
@@ -8576,6 +8931,9 @@ msgstr "Статус обавештења није ажуриран."
 
 msgid "Notification template"
 msgstr "Шаблон обавештења"
+
+msgid "Notification trigger"
+msgstr ""
 
 msgid "Notification type"
 msgstr "Тип обавештења"
@@ -8686,6 +9044,9 @@ msgid "Offer upsells or additional benefits within a service using extras."
 msgstr ""
 "Омогућите допродају или додатне погодности у оквиру услуге помоћу додатака."
 
+msgid "Oldest first"
+msgstr ""
+
 msgid "Oliver"
 msgstr "Оливер"
 
@@ -8724,6 +9085,9 @@ msgstr "Истог дана сваког месеца"
 
 msgid "Once Off"
 msgstr "Без Понављања"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr ""
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8883,6 +9247,9 @@ msgstr "Отвара се:"
 msgid "Option {number}"
 msgstr "Опција {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr ""
+
 msgid "Options"
 msgstr "Опције"
 
@@ -8945,7 +9312,7 @@ msgstr ""
 "подешавање налога у подешавањима Оутлоок Интегратион."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Догађаји у Outlook календару"
 
 msgid "Outside of working hours"
 msgstr "Ван радног времена"
@@ -9157,6 +9524,15 @@ msgstr "Плаћен депозит"
 msgid "Paid remaining amount"
 msgstr "Преостало за плаћање"
 
+msgid "Paired"
+msgstr ""
+
+msgid "Pairing..."
+msgstr ""
+
+msgid "Pairing code"
+msgstr ""
+
 msgid "Panel & access permissions"
 msgstr "Панел и дозволе за приступ"
 
@@ -9285,6 +9661,18 @@ msgstr "Тип Уплате:"
 msgid "Payment amount"
 msgstr "Износ плаћања"
 
+msgid "Payment canceled"
+msgstr ""
+
+msgid "Payment canceled from {pluginName}."
+msgstr ""
+
+msgid "Payment canceled on terminal."
+msgstr ""
+
+msgid "Payment completed successfully"
+msgstr ""
+
 msgid "Payment created"
 msgstr "Датум Уплате"
 
@@ -9302,6 +9690,9 @@ msgstr "Дуговани износ"
 
 msgid "Payment error"
 msgstr "Грешка при Уплати"
+
+msgid "Payment failed"
+msgstr ""
 
 msgid "Payment history"
 msgstr "Историја плаћања"
@@ -9321,14 +9712,23 @@ msgstr "Начини плаћања"
 msgid "Payment protected by policy and powered by"
 msgstr "Уплата заштићена политиком и подржана од стране"
 
+msgid "Payment receipt link"
+msgstr ""
+
 msgid "Payment segment"
 msgstr "Одељак плаћања"
 
 msgid "Payment status"
 msgstr "Статус плаћања"
 
+msgid "Payment status unknown"
+msgstr ""
+
 msgid "Payment summary"
 msgstr "Преглед плаћања"
+
+msgid "Payment timed out"
+msgstr ""
 
 msgid "Payment type"
 msgstr "Тип Уплате"
@@ -9350,6 +9750,9 @@ msgstr "Термини на чекању"
 
 msgid "Pending payment"
 msgstr "Плаћање на чекању"
+
+msgid "Pending reviews"
+msgstr ""
 
 msgid "People"
 msgstr "Особе"
@@ -9383,6 +9786,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Проценат заузетих термина"
+
+msgid "Performed by"
+msgstr ""
 
 msgid "Period"
 msgstr "Период"
@@ -9710,8 +10116,14 @@ msgstr "Молимо вас, унесите капацитет листе чек
 msgid "Please fill in your address."
 msgstr "Молимо вас, унесите адресу."
 
+msgid "Please log in to Mollie"
+msgstr ""
+
 msgid "Please log in to Square"
 msgstr "Молимо вас, пријавите се на Скуаре"
+
+msgid "Please log in to Stripe"
+msgstr ""
 
 msgid "Please map corresponding data to columns:"
 msgstr "Молимо вас, упарите одговарајуће податке са колонама:"
@@ -9776,6 +10188,9 @@ msgstr "Молимо изаберите време."
 
 msgid "Please select a type."
 msgstr "Молимо изаберите врсту."
+
+msgid "Please select a valid rating."
+msgstr ""
 
 msgid "Please select an action."
 msgstr "Молимо изаберите акцију."
@@ -10030,6 +10445,9 @@ msgstr "Лако обрађујте плаћања уз Скуаре."
 msgid "Processing"
 msgstr "У Обради"
 
+msgid "Processing payment on terminal..."
+msgstr ""
+
 msgid "Profile"
 msgstr "Мој Профил"
 
@@ -10081,6 +10499,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Куповина не пребацује аутоматски тренутно инсталирани додатак на пуну "
+"верзију. Пратите наше упутство корак по корак за прелазак на пуну верзију."
 
 msgid "Purple"
 msgstr "Љубичаста"
@@ -10134,6 +10554,27 @@ msgstr "Насумично"
 
 msgid "Rate"
 msgstr "Тарифа"
+
+msgid "Rate what?"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Rating & Review Details"
+msgstr ""
+
+msgid "Rating link"
+msgstr ""
+
+msgid "Rating request has been sent."
+msgstr ""
+
+msgid "Ratings & Reviews"
+msgstr ""
+
+msgid "Ratings are currently not available."
+msgstr ""
 
 msgid "Razorpay"
 msgstr "Разорпај"
@@ -10289,6 +10730,10 @@ msgstr "Остатак од укупне суме који ће се плати�
 msgid "Remind me when my SMS balance is low"
 msgstr "Подсети ме када ми је стање СМС кредита при крају"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr ""
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Уклони термине догађаја из Аппле календара"
 
@@ -10300,6 +10745,9 @@ msgstr "Уклони заузете термине из Гоогле кален�
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Уклони заузете термине из Оутлоок календара"
+
+msgid "Remove coupon"
+msgstr ""
 
 msgid "Reorder Packages"
 msgstr "Промени редослед пакета"
@@ -10432,6 +10880,15 @@ msgstr "Сталне муштерије"
 
 msgid "Revenue"
 msgstr "Приходи"
+
+msgid "Review"
+msgstr ""
+
+msgid "Review has been deleted."
+msgstr ""
+
+msgid "Review request"
+msgstr ""
 
 msgid "Ribbon"
 msgstr "Трака"
@@ -10570,6 +11027,9 @@ msgstr "Планирано пре догађаја"
 msgid "Scheduled notification"
 msgstr "Заказано Обавештење"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr ""
+
 msgid "Scope"
 msgstr "Опсег"
 
@@ -10645,6 +11105,9 @@ msgstr "Претражи пакете"
 msgid "Search resources"
 msgstr "Претражи ресурсе"
 
+msgid "Search reviews"
+msgstr ""
+
 msgid "Search services"
 msgstr "Претражи услуге"
 
@@ -10682,7 +11145,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Безбедно обрађујте плаћања помоћу Стрипе-а."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Погледајте упутство за надоградњу."
 
 msgid "Segment"
 msgstr "СМС сегмент"
@@ -10787,6 +11250,9 @@ msgstr "Изаберите токен да бисте га уметнули на
 msgid "Select at least one option."
 msgstr "Изаберите најмање једну опцију."
 
+msgid "Select at least one target for ratings."
+msgstr ""
+
 msgid "Select box"
 msgstr "Изаберите опцију"
 
@@ -10846,6 +11312,9 @@ msgstr "Изаберите одређену локацију за овај пе�
 
 msgid "Select specific services for each period."
 msgstr "Изаберите одређене сервисе за сваки период."
+
+msgid "Select terminal"
+msgstr ""
 
 msgid "Select the Appointment Time"
 msgstr "Изабери Време Термина"
@@ -10982,6 +11451,9 @@ msgid ""
 msgstr ""
 "Шаљите персонализована обавештења путем имејла и СМС-а, прилагођена вашем "
 "пословању."
+
+msgid "Send rating request"
+msgstr ""
 
 msgid "Send smart, personalized notifications your way"
 msgstr ""
@@ -11371,6 +11843,9 @@ msgstr "Подешавања"
 msgid "Settings have been saved."
 msgstr "Подешавања су сачувана."
 
+msgid "Share your experience..."
+msgstr ""
+
 msgid "Shared"
 msgstr "Подељено"
 
@@ -11461,6 +11936,9 @@ msgstr "Прикажи у {pluginName} искачућем прозору"
 msgid "Show less"
 msgstr "Прикажи мање"
 
+msgid "Show list view"
+msgstr ""
+
 msgid "Show location"
 msgstr "Прикажи локацију"
 
@@ -11481,6 +11959,9 @@ msgstr "Прикажи догађаје који се понављају"
 
 msgid "Show resource"
 msgstr "Прикажи ресурс"
+
+msgid "Show review"
+msgstr ""
 
 msgid "Show service"
 msgstr "Прикажи услугу"
@@ -11525,6 +12006,11 @@ msgstr ""
 msgid "Showing"
 msgstr "Приказује се"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+
 msgid "Sidebar"
 msgstr "Бочна Трака"
 
@@ -11559,7 +12045,7 @@ msgid "Sign in with Outlook"
 msgstr "Улогуј се са Оутлоок-ом"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Одјавите се и користите налог клијента"
 
 msgid "Sign out from Google"
 msgstr "Излогуј се из Гоогле-а"
@@ -11719,6 +12205,9 @@ msgstr "Капацитет места"
 msgid "Square"
 msgstr "Скуаре"
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Скуаре налог је успешно одповезан"
 
@@ -11779,6 +12268,11 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Останите повезани путем ВхатсАпп обавештења"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11882,8 +12376,19 @@ msgstr "Стрипе"
 msgid "Stripe Connect"
 msgstr "Садржај Корака"
 
+msgid "Stripe account successfully disconnected"
+msgstr ""
+
+msgid "Stripe and Mollie"
+msgstr ""
+
 msgid "Stripe payment link"
 msgstr "Стрипе линк за плаћање"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
 
 msgid "Studios"
 msgstr "Студији"
@@ -11899,6 +12404,12 @@ msgstr "Наслов"
 
 msgid "Subject placeholders"
 msgstr "Токени предмета"
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
 
 msgid "Subscribe to our mailing list"
 msgstr "Претплатите се на нашу имејл листу"
@@ -11970,8 +12481,18 @@ msgstr "Подржите {pluginName} приказивањем беклинка"
 msgid "Switch Camera"
 msgstr "Промени камеру"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+
+msgid "Sync Google Events"
+msgstr "Синхронизуј догађаје из Google календара"
 
 msgid "Sync with"
 msgstr "Синхронизуј са"
@@ -12089,6 +12610,12 @@ msgstr "Преглед пореза"
 msgid "Template name"
 msgstr "Име Шаблона"
 
+msgid "Terminal"
+msgstr ""
+
+msgid "Terminal amount is out of date"
+msgstr ""
+
 msgid "Test API key"
 msgstr "Тест АПИ кључ"
 
@@ -12149,6 +12676,9 @@ msgstr "Хвала Вам! Ваша резервација је завршена
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Хвала Вам! Ваша резервација је завршена и сада чека на одобрење."
 
+msgid "Thank you for your review!"
+msgstr ""
+
 msgid "The appointment can't be rescheduled."
 msgstr "Термин не може да се помери на други датум или време."
 
@@ -12198,6 +12728,11 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Пакет је временски ограничен на"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+
 msgid "The payment will be done on-site."
 msgstr "Плаћање ће бити извршено на лицу места."
 
@@ -12228,6 +12763,11 @@ msgstr ""
 msgid "The purchase code is invalid or it has expired"
 msgstr "Код куповине није исправан или је истекао"
 
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
+
 msgid "The refund amount will be"
 msgstr "Износ рефундације ће бити"
 
@@ -12257,6 +12797,21 @@ msgstr ""
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "Остатак термина може да се резервише касније кроз Кориснички Панел."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr ""
+
+msgid "The terminal payment was canceled."
+msgstr ""
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12481,16 +13036,13 @@ msgstr ""
 "обавештава да одговори путем ВхатсАпп-а нису подржани."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Ово обавештење захтева црон јоб. Додајте ред испод у вашу црон конфигурацију."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Ова опција се односи само на особе у пратњи додате путем опције „Водите ли "
+"некога са собом“. Ако је искључена, цена услуге се наплаћује само једном за "
+"целу резервацију, без обзира на број укључених особа у пратњи."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12519,6 +13071,14 @@ msgstr ""
 "Овај пакет има {count} термин у прошлости. | Овај пакет има {count} термина "
 "у прошлости."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12531,6 +13091,12 @@ msgstr "Садржај овог плейсхолдера ће се примен�
 
 msgid "This range"
 msgstr "Овај интервал"
+
+msgid "This review has already been submitted."
+msgstr ""
+
+msgid "This review link is invalid or has expired."
+msgstr ""
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Ова услуга не може бити обрисана јер је укључена у пакет."
@@ -12601,6 +13167,9 @@ msgstr "Тикети"
 
 msgid "Ticket ID"
 msgstr "Тикети"
+
+msgid "Ticket IDs"
+msgstr ""
 
 msgid "Ticket Name"
 msgstr "Име Карте"
@@ -12717,6 +13286,12 @@ msgstr "Текст наслова"
 
 msgid "To"
 msgstr "До"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
 
 msgid "To customer"
 msgstr "Купцу"
@@ -12837,11 +13412,19 @@ msgstr "Укупан број људи"
 msgid "Total price"
 msgstr "Укупна цена"
 
+msgid "Total reviews"
+msgstr ""
+
 msgid "Total services booked"
 msgstr "Укупно заказаних услуга"
 
 msgid "Total tickets"
 msgstr "Укупно улазница"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12892,11 +13475,17 @@ msgstr "Покушајте да прилагодите претрагу или �
 msgid "Try adjusting your search to find what you are looking for."
 msgstr "Покушајте да прилагодите претрагу како бисте пронашли оно што тражите."
 
+msgid "Try again"
+msgstr ""
+
 msgid "Tue"
 msgstr "Уто"
 
 msgid "Tuesday"
 msgstr "Уторак"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr ""
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12929,14 +13518,29 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "Није могуће довршити активирање додатка. Молимо вас, покушајте поново."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "Није могуће деактивирати плугин. Молимо пробајте касније."
+
+msgid "Unable to load this review."
+msgstr ""
+
+msgid "Unable to load this review. Please try again."
+msgstr ""
 
 msgid "Unable to retrieve payments results"
 msgstr "Неуспешно учитавање доказа о уплати"
 
 msgid "Unable to save custom fields positions"
 msgstr "Неуспешно чување позиција произвољних поља"
+
+msgid "Unable to send rating request."
+msgstr ""
+
+msgid "Unable to submit your review. Please try again."
+msgstr ""
 
 msgid "Unavailable Time Slots"
 msgstr "Недоступни Временски Слотови"
@@ -12973,6 +13577,9 @@ msgstr "Јединична цена"
 
 msgid "Unlimited"
 msgstr "Неограничено"
+
+msgid "Unpaired"
+msgstr ""
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "УРЛ за преусмеравање при неуспешном отказивању"
@@ -13242,12 +13849,33 @@ msgid "We'll notify you if a spot opens up and your booking is approved."
 msgstr ""
 "Обавестићемо вас ако се ослободи термин и ваша резервација буде одобрена."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Припремили смо .цсв датотеку са купцима који нису увезени. Након што "
 "отклоните проблеме, можете покушати поново."
+
+msgid "We couldn't find what you are looking for."
+msgstr ""
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13450,6 +14078,15 @@ msgstr "Радно Време"
 msgid "Working hours"
 msgstr "Радно време"
 
+msgid "Written review is required"
+msgstr ""
+
+msgid "Written review is required."
+msgstr ""
+
+msgid "Written review is too long."
+msgstr ""
+
 msgid "Wrong address?"
 msgstr "Погрешна адреса?"
 
@@ -13477,6 +14114,10 @@ msgid ""
 msgstr ""
 "Мењате подешавања која су појединачно подешена за запослене. Да ли желите да "
 "примените ове промене на све запослене?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13615,6 +14256,11 @@ msgstr "Ваш ИД мора да садржи бар једно слово"
 msgid "Your Information"
 msgstr "Ваше Информације"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+
 msgid "Your Name"
 msgstr "Ваше Име"
 
@@ -13653,6 +14299,10 @@ msgstr ""
 "Ваша резервација је успешно обрађена, али није одобрена. Молимо "
 "контактирајте администратора ако вам је потребна помоћ."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Датум истека ваше картице је непотпун"
 
@@ -13681,6 +14331,11 @@ msgid "Your name"
 msgstr "Ваше име"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr "Ваша лозинка је успешно ресетована"
 
@@ -13691,6 +14346,7 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Ваше плаћање се још обрађује. Добићете потврду чим се обрада плаћања заврши."
 
 msgid "Your postal code is incomplete"
 msgstr "Ваш поштански број је непотпун"
@@ -13845,6 +14501,9 @@ msgstr "на"
 msgid "opens in new tab"
 msgstr "Отвара се у новој картици"
 
+msgid "optional"
+msgstr ""
+
 msgid "out of"
 msgstr "нема"
 
@@ -13955,6 +14614,9 @@ msgstr "недеља"
 
 msgid "weeks"
 msgstr "недеље"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr ""
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked} / {total} резервисано"
@@ -14252,3 +14914,6 @@ msgstr ""
 "је резервација креирана, без обзира на датум и време догађаја.<br/>Опција "
 "'Датум и време догађаја' ће одредити лимит који се базира на почетном датуму "
 "и времену догађаја."
+
+msgid "← Book another appointment"
+msgstr ""

@@ -7,8 +7,11 @@
 
 namespace AmeliaBooking\Infrastructure\Services\Payment;
 
+use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Domain\Services\Payment\AbstractPaymentService;
 use AmeliaBooking\Domain\Services\Payment\PaymentServiceInterface;
+use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 use AmeliaBooking\Infrastructure\Services\Mollie\MollieClient;
 use AmeliaBooking\Infrastructure\Services\Mollie\MollieResponse;
 
@@ -26,6 +29,27 @@ class MollieService extends AbstractPaymentService implements PaymentServiceInte
 {
     /** @var array|null Cached `payments` settings category. */
     private $paymentsSettings = null;
+
+    /**
+     * @var MollieMiddlewareService
+     */
+    private $middlewareService;
+
+    /**
+     * @param SettingsService          $settingsService
+     * @param CurrencyService          $currencyService
+     * @param LoggerInterface          $logger
+     * @param MiddlewareConnectService $connectService
+     */
+    public function __construct(
+        SettingsService $settingsService,
+        CurrencyService $currencyService,
+        LoggerInterface $logger,
+        MiddlewareConnectService $connectService
+    ) {
+        parent::__construct($settingsService, $currencyService, $logger);
+        $this->middlewareService = new MollieMiddlewareService($logger, $connectService);
+    }
 
     /**
      * Lazy-load and return the full `payments` settings array.
@@ -50,6 +74,23 @@ class MollieService extends AbstractPaymentService implements PaymentServiceInte
     {
         $mollie = $this->getPaymentsSettings()['mollie'] ?? [];
 
+        if (!empty($mollie['accessToken']['access_token'])) {
+            $accessToken = $this->middlewareService->getAccessToken(
+                $mollie['accessToken'],
+                function (string $refreshToken): void {
+                    $this->saveRefreshToken($refreshToken);
+                }
+            );
+
+            if ($accessToken === null) {
+                throw new \RuntimeException(
+                    'Unable to refresh the Mollie Connect access token. Reconnect Mollie in payment settings.'
+                );
+            }
+
+            return $accessToken;
+        }
+
         if (empty($mollie['testApiKey']) && empty($mollie['liveApiKey'])) {
             throw new \RuntimeException('Mollie API key not configured');
         }
@@ -58,13 +99,268 @@ class MollieService extends AbstractPaymentService implements PaymentServiceInte
     }
 
     /**
-     * Return a configured MollieClient for the current API key.
+     * Return a configured MollieClient for the current API key or OAuth token.
      *
      * @return MollieClient
      */
     private function getClient(): MollieClient
     {
-        return new MollieClient($this->getApiKey());
+        $mollie  = $this->getPaymentsSettings()['mollie'] ?? [];
+        $isOAuth = !empty($mollie['accessToken']['access_token']);
+
+        return new MollieClient(
+            $this->getApiKey(),
+            $isOAuth && !PaymentConnectLivemode::isLiveMode($mollie['accessToken']['livemode'] ?? false)
+        );
+    }
+
+    /**
+     * @param bool|null $testMode
+     *
+     * @return string
+     */
+    public function getAuthUrl(?bool $testMode = null): string
+    {
+        if ($testMode === null) {
+            $testMode = !empty($this->settingsService->getCategorySettings('payments')['mollie']['testMode']);
+        }
+
+        return $this->middlewareService->getStartUrl($testMode);
+    }
+
+    /**
+     * @param array<string, mixed>|null $token
+     * @param bool                      $testMode
+     */
+    public function connect(?array $token, bool $testMode): bool
+    {
+        $connection = MollieMiddlewareService::parseConnection($token);
+
+        if ($connection === null) {
+            $this->logger->debug('Mollie connect failed', ['gateway' => 'mollie', 'step' => 'parse_connection']);
+
+            return false;
+        }
+
+        if ($connection['livemode'] === $testMode) {
+            $this->logger->debug(
+                'Mollie connect failed',
+                [
+                    'gateway'           => 'mollie',
+                    'step'              => 'livemode_mismatch',
+                    'connectionLive'    => $connection['livemode'],
+                    'requestedTestMode' => $testMode,
+                ]
+            );
+            $this->middlewareService->disconnect($connection);
+
+            return false;
+        }
+
+        $accessToken = $this->middlewareService->getAccessToken(
+            $connection,
+            function (string $refreshToken) use (&$connection): void {
+                $connection['refresh_token'] = $refreshToken;
+            }
+        );
+
+        if ($accessToken === null) {
+            $this->logger->debug('Mollie connect failed', ['gateway' => 'mollie', 'step' => 'token_refresh']);
+            $this->middlewareService->disconnect($connection);
+
+            return false;
+        }
+
+        $profileId = $this->getProfileId($accessToken, $connection['livemode']);
+
+        if ($profileId !== null && $profileId !== '') {
+            $connection['profile_id'] = $profileId;
+        }
+
+        $mollieSettings = $this->getMollieSettingsForPersist();
+
+        $mollieSettings['accessToken'] = $connection;
+        $mollieSettings['enabled']     = true;
+        $mollieSettings['testMode']    = $testMode;
+        $mollieSettings['liveApiKey']  = '';
+        $mollieSettings['testApiKey']  = '';
+
+        $this->settingsService->setSetting('payments', 'mollie', $mollieSettings);
+        $this->paymentsSettings = null;
+
+        return true;
+    }
+
+    /**
+     * @return int
+     */
+    public function disconnectAccount(): int
+    {
+        $mollieSettings = $this->getMollieSettingsForPersist();
+        $result         = PaymentConnectMiddlewareService::DISCONNECTED;
+
+        if (!empty($mollieSettings['accessToken']['access_token'])) {
+            $result = $this->middlewareService->disconnect($mollieSettings['accessToken']);
+
+            if ($result === PaymentConnectMiddlewareService::FAILED) {
+                return $result;
+            }
+        }
+
+        $mollieSettings['accessToken'] = null;
+        $this->settingsService->setSetting('payments', 'mollie', $mollieSettings);
+        $this->paymentsSettings = null;
+
+        return $result;
+    }
+
+    private const MAX_PROFILE_PAGES = 20;
+
+    private function getProfileId(string $accessToken, bool $live): ?string
+    {
+        $client   = new MollieClient($accessToken);
+        $profiles = [];
+        $from     = null;
+
+        for ($page = 0; $page < self::MAX_PROFILE_PAGES; $page++) {
+            try {
+                $response = $client->getProfiles($from);
+            } catch (\RuntimeException $e) {
+                $this->logger->error('Mollie profiles could not be read', ['gateway' => 'mollie', 'exception' => $e]);
+
+                return null;
+            }
+
+            if (($response['_http_code'] ?? 0) !== 200) {
+                $this->logger->error(
+                    'Mollie profiles could not be read',
+                    ['gateway' => 'mollie', 'status' => $response['_http_code'] ?? null]
+                );
+
+                return null;
+            }
+
+            $profiles = array_merge($profiles, $response['_embedded']['profiles'] ?? []);
+
+            parse_str((string)parse_url((string)($response['_links']['next']['href'] ?? ''), PHP_URL_QUERY), $next);
+            $from = !empty($next['from']) && is_string($next['from']) ? $next['from'] : null;
+
+            if ($from === null) {
+                break;
+            }
+        }
+
+        return self::pickProfileId($profiles, $live, (string)home_url());
+    }
+
+    /**
+     * @param array<array<string, mixed>> $profiles
+     * @param bool                        $live
+     * @param string                      $siteUrl
+     */
+    public static function pickProfileId(array $profiles, bool $live, string $siteUrl): ?string
+    {
+        $host  = static function ($url): string {
+            return preg_replace('/^www\./', '', strtolower((string)parse_url((string)$url, PHP_URL_HOST)));
+        };
+        $site  = $host($siteUrl);
+        $first = null;
+
+        foreach ($profiles as $profile) {
+            $status = $profile['status'] ?? '';
+
+            if (!is_string($profile['id'] ?? null) || !($live ? $status === 'verified' : $status !== 'blocked')) {
+                continue;
+            }
+
+            if ($site !== '' && $host($profile['website'] ?? '') === $site) {
+                return $profile['id'];
+            }
+
+            $first = $first ?? $profile['id'];
+        }
+
+        return $first;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, mixed>
+     */
+    private function withProfile(array $payload): array
+    {
+        $mollie = $this->getPaymentsSettings()['mollie'] ?? [];
+
+        if (empty($mollie['accessToken']['access_token'])) {
+            return $payload;
+        }
+
+        $profileId = $mollie['accessToken']['profile_id'] ?? null;
+
+        if (empty($profileId)) {
+            $profileId = $this->getProfileId(
+                $this->getApiKey(),
+                PaymentConnectLivemode::isLiveMode($mollie['accessToken']['livemode'] ?? false)
+            );
+
+            if ($profileId !== null) {
+                $this->saveProfileId($profileId);
+            }
+        }
+
+        if (empty($profileId)) {
+            throw new MollieMissingWebsiteProfileException();
+        }
+
+        $payload['profileId'] = $profileId;
+
+        return $payload;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getMollieSettingsForPersist(): array
+    {
+        $persisted = $this->settingsService->getPersistedCategorySetting('payments', 'mollie');
+
+        if ($persisted !== null) {
+            return $persisted;
+        }
+
+        $payments = $this->settingsService->getCategorySettings('payments');
+        $mollie   = is_array($payments) ? ($payments['mollie'] ?? null) : null;
+
+        return is_array($mollie) ? $mollie : [];
+    }
+
+    private function saveProfileId(string $profileId): void
+    {
+        $mollieSettings = $this->getMollieSettingsForPersist();
+
+        if (empty($mollieSettings['accessToken']['access_token'])) {
+            return;
+        }
+
+        $mollieSettings['accessToken']['profile_id'] = $profileId;
+
+        $this->settingsService->setSetting('payments', 'mollie', $mollieSettings);
+        $this->paymentsSettings = null;
+    }
+
+    private function saveRefreshToken(string $refreshToken): void
+    {
+        $mollieSettings = $this->getMollieSettingsForPersist();
+
+        if (empty($mollieSettings['accessToken']['access_token'])) {
+            return;
+        }
+
+        $mollieSettings['accessToken']['refresh_token'] = $refreshToken;
+
+        $this->settingsService->setSetting('payments', 'mollie', $mollieSettings);
+        $this->paymentsSettings = null;
     }
 
     /**
@@ -103,7 +399,7 @@ class MollieService extends AbstractPaymentService implements PaymentServiceInte
         }
 
         try {
-            $response = $this->getClient()->createPayment($payload);
+            $response = $this->getClient()->createPayment($this->withProfile($payload));
         } catch (\Exception $e) {
             $this->logger->error(
                 'Mollie payment creation failed',
@@ -162,12 +458,29 @@ class MollieService extends AbstractPaymentService implements PaymentServiceInte
      */
     public function getPaymentLink($data): array
     {
-        $response = $this->getClient()->createPayment([
-            'amount'      => $data['amount'],
-            'description' => $data['description'] ?? '',
-            'redirectUrl' => $data['redirectUrl'],
-            'webhookUrl'  => $data['webhookUrl'],
-        ]);
+        try {
+            $response = $this->getClient()->createPayment($this->withProfile([
+                'amount'      => $data['amount'],
+                'description' => $data['description'] ?? '',
+                'redirectUrl' => $data['redirectUrl'],
+                'webhookUrl'  => $data['webhookUrl'],
+            ]));
+        } catch (MollieMissingWebsiteProfileException $e) {
+            return [
+                'message' => $e->getMessage(),
+                'status'  => 500,
+            ];
+        } catch (\RuntimeException $e) {
+            $this->logger->error(
+                'Mollie payment link creation failed',
+                ['gateway' => 'mollie', 'exception' => $e]
+            );
+
+            return [
+                'message' => 'Unable to create Mollie payment link. Please try again later.',
+                'status'  => 500,
+            ];
+        }
 
         // Regular Mollie payments expose the checkout URL at _links.checkout.href
         if (!empty($response['_links']['checkout']['href'])) {

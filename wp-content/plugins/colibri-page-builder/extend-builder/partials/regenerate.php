@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\PageBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Regenerate
 {
 	public static function schedule()
@@ -22,7 +26,9 @@ class Regenerate
 			add_action('admin_print_footer_scripts', 'ExtendBuilder\Regenerate::printScript');
 		} else {
 			add_action('wp_enqueue_scripts', 'ExtendBuilder\Regenerate::enqueueScripts');
-			add_action('print_footer_scripts', 'ExtendBuilder\Regenerate::printScript');
+			// wp_print_footer_scripts, not the print_footer_scripts filter ( deprecated in WP 7.2 ): priority 20 runs
+			// after the footer scripts, so renderer.js is loaded before this script calls it.
+			add_action('wp_print_footer_scripts', 'ExtendBuilder\Regenerate::printScript', 20);
 		}
 	}
 
@@ -198,7 +204,7 @@ class Regenerate
 				'shortcode'
 			), $ver, true);
 		} else {
-			wp_enqueue_script('colibri-regenerate-theme', devUrl("renderer.js"), array('shortcode'));
+			wp_enqueue_script('colibri-regenerate-theme', devUrl("renderer.js"), array('shortcode'), $ver, false);
 		}
 	}
 }

@@ -2,6 +2,9 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_shortcode( 'colibri_contact_form', '\ExtendBuilder\colibri_contact_form_shortcode' );
 

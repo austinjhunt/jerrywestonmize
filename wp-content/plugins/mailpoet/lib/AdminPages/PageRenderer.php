@@ -6,11 +6,13 @@ if (!defined('ABSPATH')) exit;
 
 
 use MailPoet\AdminPages\Pages\WelcomeWizard;
+use MailPoet\API\JSON\AjaxErrorMessages;
 use MailPoet\API\JSON\ResponseBuilders\HeldCampaignsResponseBuilder;
 use MailPoet\Cache\TransientCache;
 use MailPoet\Config\AccessControl;
 use MailPoet\Config\Installer;
 use MailPoet\Config\Menu;
+use MailPoet\Config\PremiumInstallState;
 use MailPoet\Config\Renderer;
 use MailPoet\Config\ServicesChecker;
 use MailPoet\Cron\Workers\SubscribersCountCacheRecalculation;
@@ -37,6 +39,8 @@ use MailPoetVendor\Carbon\Carbon;
 use Tracy\Debugger;
 
 class PageRenderer {
+  public const CHATBOT_PRODUCT = 'MailPoet';
+
   /** @var Bridge */
   private $bridge;
 
@@ -95,6 +99,10 @@ class PageRenderer {
 
   private HeldCampaignsResponseBuilder $heldCampaignsResponseBuilder;
 
+  private AjaxErrorMessages $ajaxErrorMessages;
+
+  private PremiumInstallState $premiumInstallState;
+
   public function __construct(
     Bridge $bridge,
     Renderer $renderer,
@@ -116,7 +124,9 @@ class PageRenderer {
     WooCommerce\WooCommerceBookings\Helper $wooCommerceBookingsHelper,
     CapabilitiesManager $capabilitiesManager,
     OverdueCampaignHold $overdueCampaignHold,
-    HeldCampaignsResponseBuilder $heldCampaignsResponseBuilder
+    HeldCampaignsResponseBuilder $heldCampaignsResponseBuilder,
+    AjaxErrorMessages $ajaxErrorMessages,
+    PremiumInstallState $premiumInstallState
   ) {
     $this->bridge = $bridge;
     $this->renderer = $renderer;
@@ -139,6 +149,8 @@ class PageRenderer {
     $this->capabilitiesManager = $capabilitiesManager;
     $this->overdueCampaignHold = $overdueCampaignHold;
     $this->heldCampaignsResponseBuilder = $heldCampaignsResponseBuilder;
+    $this->ajaxErrorMessages = $ajaxErrorMessages;
+    $this->premiumInstallState = $premiumInstallState;
   }
 
   /**
@@ -159,14 +171,16 @@ class PageRenderer {
       $subscribersCacheCreatedAt = $this->transientCache->getOldestCreatedAt(TransientCache::SUBSCRIBERS_STATISTICS_COUNT_KEY) ?: Carbon::now();
     }
 
+    $referralId = $this->settings->get(ReferralDetector::REFERRAL_SETTING_NAME);
     $defaults = [
+      'ajax_error_messages' => $this->ajaxErrorMessages->getTranslations(),
       'current_page' => sanitize_text_field(wp_unslash(is_string($_GET['page'] ?? null) ? $_GET['page'] : '')),
       'site_name' => $this->wp->wpSpecialcharsDecode($this->wp->getOption('blogname'), ENT_QUOTES),
       'main_page' => Menu::MAIN_PAGE_SLUG,
       'site_url' => $this->wp->siteUrl(),
       'site_address' => $this->wp->wpParseUrl($this->wp->homeUrl(), PHP_URL_HOST),
       'feature_flags' => $this->featuresController->getAllFlags(),
-      'referral_id' => $this->settings->get(ReferralDetector::REFERRAL_SETTING_NAME),
+      'referral_id' => ReferralDetector::isValid($referralId) ? $referralId : null,
       'mailpoet_api_key_state' => $this->settings->get('mta.mailpoet_api_key_state'),
       'mta_method' => $this->settings->get('mta.method'),
       'premium_key_state' => $this->settings->get('premium.premium_key_state'),
@@ -189,6 +203,10 @@ class PageRenderer {
       'premium_plugin_installed' => Installer::isPluginInstalled(Installer::PREMIUM_PLUGIN_SLUG),
       'premium_plugin_active' => $this->servicesChecker->isPremiumPluginActive(),
       'premium_plugin_activation_url' => $installer->generatePluginActivationUrl(Installer::PREMIUM_PLUGIN_PATH),
+      'premium_install_blocker' => $this->premiumInstallState->getInstallBlocker(),
+      'premium_managed_by_platform' => $this->premiumInstallState->isPremiumManagedByPlatform(),
+      'premium_plugin_version' => $this->premiumInstallState->getInstalledPremiumVersion(),
+      'premium_plugin_out_of_date' => $this->premiumInstallState->isPremiumOutOfDate(),
       'has_valid_api_key' => $this->subscribersFeature->hasValidApiKey(),
       'has_valid_premium_key' => $this->subscribersFeature->hasValidPremiumKey(),
       'has_premium_support' => $this->subscribersFeature->hasPremiumSupport(),
@@ -211,6 +229,7 @@ class PageRenderer {
         'automationEditor' => admin_url('admin.php?page=mailpoet-automation-editor'),
         'automationTemplates' => admin_url('admin.php?page=mailpoet-automation-templates'),
         'automationAnalytics' => admin_url('admin.php?page=mailpoet-automation-analytics'),
+        'emailTemplates' => admin_url('admin.php?page=mailpoet-email-templates'),
       ],
       'woocommerce_store_config' => $this->wooCommerceHelper->isWooCommerceActive() ? $this->wooCommerceHelper->getWoocommerceStoreConfig() : null,
       'tags' => array_map(function (TagEntity $tag): array {
@@ -220,6 +239,8 @@ class PageRenderer {
         ];
       }, $this->tagRepository->findAll()),
       'display_chatbot_widget' => $this->displayChatBotWidget(),
+      'chatbot_product' => self::CHATBOT_PRODUCT,
+      'chatbot_ai_disclosure' => $this->getChatBotAiDisclosure(),
       'is_woocommerce_subscriptions_active' => $this->wooCommerceSubscriptionsHelper->isWooCommerceSubscriptionsActive(),
       'is_woocommerce_bookings_active' => $this->wooCommerceBookingsHelper->isWooCommerceBookingsActive(),
       'cron_trigger_method' => $this->settings->get('cron_trigger.method'),
@@ -280,5 +301,17 @@ class PageRenderer {
   public function displayChatBotWidget(): bool {
     $display = $this->wp->applyFilters('mailpoet_display_docsbot_widget', $this->settings->get('3rd_party_libs.enabled') === '1');
     return (bool)$display;
+  }
+
+  /**
+   * The line the support chat shows at the top.
+   * The widget only uses it if it contains the product name exactly.
+   */
+  private function getChatBotAiDisclosure(): string {
+    return sprintf(
+      // translators: %s is the product name "MailPoet". Do not translate it.
+      __('You\'re chatting with AI from %s Support.', 'mailpoet'),
+      self::CHATBOT_PRODUCT
+    );
   }
 }

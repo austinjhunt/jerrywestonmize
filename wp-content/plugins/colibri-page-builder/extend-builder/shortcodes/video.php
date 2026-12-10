@@ -1,6 +1,10 @@
 <?php
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode( 'colibri_video_player', function ( $atts ) {
 	ob_start();
 	if ( key_exists( 'type', $atts ) && $atts['type'] === 'external' ) {
@@ -36,6 +40,8 @@ function colibri_html_embed_iframe($url,$autoplay){
         'youtube.com',
         'www.youtube.com',
         'youtu.be',
+        'youtube-nocookie.com',
+        'www.youtube-nocookie.com',
         'vimeo.com',
         'www.vimeo.com',
         'player.vimeo.com',

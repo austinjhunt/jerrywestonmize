@@ -25,6 +25,26 @@ class ApplicationService extends \AmeliaBooking\Infrastructure\Licence\Basic\App
     /**
      * @param Container $c
      *
+     * @return ApplicationServices\Placeholder\AbstractPackagePlaceholderService
+     */
+    public static function getPackagePlaceholderService($c): ApplicationServices\Placeholder\AbstractPackagePlaceholderService
+    {
+        return new ApplicationServices\Placeholder\PackagePlaceholderService($c);
+    }
+
+    /**
+     * @param Container $c
+     *
+     * @return ApplicationServices\Reservation\AbstractPackageReservationService
+     */
+    public static function getPackageReservationService($c): ApplicationServices\Reservation\AbstractPackageReservationService
+    {
+        return new ApplicationServices\Reservation\PackageReservationService($c);
+    }
+
+    /**
+     * @param Container $c
+     *
      * @return ApplicationServices\Resource\AbstractResourceApplicationService
      */
     public static function getResourceService($c)

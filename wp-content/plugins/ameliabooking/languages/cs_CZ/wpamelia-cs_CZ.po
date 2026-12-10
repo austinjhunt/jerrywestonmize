@@ -33,6 +33,30 @@ msgid "# of bookings"
 msgstr "# rezervací"
 
 #, php-format
+msgid "%1$s, %2$s, was canceled."
+msgstr "%1$s, %2$s, byl zrušen."
+
+#, php-format
+msgid "%1$s, %2$s, was rejected."
+msgstr "%1$s, %2$s, byl odmítnut."
+
+#, php-format
+msgid "%1$s (+%2$d)"
+msgstr ""
+
+#, php-format
+msgid "%1$s booked %2$s at %3$s."
+msgstr "%1$s rezervoval %2$s v %3$s."
+
+#, php-format
+msgid "%1$s on %2$s had a status change."
+msgstr "Stav %1$s na %2$s se změnil."
+
+#, php-format
+msgid "%1$s on %2$s was updated."
+msgstr "%1$s na %2$s byl aktualizován."
+
+#, php-format
 msgid "%event_name% Event Booked"
 msgstr "Událost %event_name% rezervována"
 
@@ -217,6 +241,9 @@ msgstr "15 min"
 msgid "1 day"
 msgstr "1 den"
 
+msgid "1 hour after"
+msgstr "1 hodinu poté"
+
 msgid "1 week"
 msgstr "1 týden"
 
@@ -234,6 +261,9 @@ msgstr "1 min"
 
 msgid "20min"
 msgstr "20 min"
+
+msgid "24 hours after"
+msgstr "24 hodin poté"
 
 msgid "2 days"
 msgstr "2 dny"
@@ -300,6 +330,19 @@ msgstr "8 h"
 
 msgid "9h"
 msgstr "9 h"
+
+msgid ""
+"<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
+"successfully purchased several appointments. The details about your bookings "
+"are shown below.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Thank you for choosing our "
+"company,</p><p><strong>%company_name%</strong></p>"
+msgstr ""
+"<p>Milá zákaznice, milý zákazníku,</p><p><br></p><p>, úspěšně jste si "
+"zakoupili několik termínů. Podrobnosti o vašich rezervacích jsou uvedeny "
+"níže.</p><p><br></p><p>%cart_appointments_details%.</p><p><br></"
+"p><p>%payment_receipt_url%</p><p><br></p><p>Děkujeme, že jste si vybrali "
+"naši společnost,</p><p><strong>%company_name%</strong></p>"
 
 msgid ""
 "<p>Dear <strong>%customer_full_name%</strong>,</p><p><br></p><p>You have "
@@ -437,13 +480,13 @@ msgid "Activate"
 msgstr "Aktivovat"
 
 msgid "Activate now"
-msgstr ""
+msgstr "Aktivovat nyní"
 
 msgid "Activate with Envato"
 msgstr "Aktivovat s Envato"
 
 msgid "Activate your license to unlock the features included in your plan."
-msgstr ""
+msgstr "Aktivujte svou licenci a odemkněte funkce zahrnuté ve vašem tarifu."
 
 msgid "Activated with Envato"
 msgstr "Aktivováno s Envato"
@@ -562,6 +605,9 @@ msgstr "Přidat den/dny"
 msgid "Add day off"
 msgstr "Přidat den volna"
 
+msgid "Add device"
+msgstr "Přidat zařízení"
+
 msgid "Add duration"
 msgstr "Přidat dobu trvání"
 
@@ -616,6 +662,13 @@ msgstr "Přidat služby"
 msgid "Add special day"
 msgstr "Přidat mimořádný den"
 
+msgid ""
+"Add this line to your server cron to run the check every 15 minutes "
+"regardless of traffic. If you already have it, keep it."
+msgstr ""
+"Přidejte tento řádek do cronu svého serveru, aby se kontrola prováděla "
+"každých 15 minut bez ohledu na provoz. Pokud jej již máte, ponechte jej."
+
 msgid "Add to Calendar"
 msgstr "Přidat do kalendáře"
 
@@ -650,6 +703,14 @@ msgid ""
 "After account activation, subscribers will be created as customers in Amelia "
 msgstr ""
 "Po aktivaci účtu budou předplatitelé vytvořeni v Amelii jako zákazníci "
+
+msgid ""
+"After generating a code, enter it on your Square terminal to pair it with "
+"{pluginName}. The status will automatically update to 'Paired' once "
+"connected."
+msgstr ""
+"Po vygenerování kódu jej zadejte do terminálu Square a spárujte jej s "
+"{pluginName}. Po připojení se stav automaticky aktualizuje na „Spárováno“."
 
 msgid "After with space"
 msgstr "Po s mezerou"
@@ -855,7 +916,7 @@ msgid "Already have an account?"
 msgstr "Máte už účet?"
 
 msgid "Already purchased Amelia?"
-msgstr ""
+msgstr "Už jste si koupili aplikaci Amelia?"
 
 msgid "Also cancel and delete future events"
 msgstr "Zrušit a smazat také budoucí akce"
@@ -880,6 +941,14 @@ msgstr "Amelia Nastavení profilu"
 
 msgid "Amelia Users Settings"
 msgstr "Amelia Nastavení uživatelů"
+
+msgid ""
+"Amelia checks for due notifications every 15 minutes, triggered by visits to "
+"your site. On sites with little traffic they can go out later than scheduled."
+msgstr ""
+"Amelia každých 15 minut kontroluje, zda nejsou k dispozici upozornění o "
+"termínech, která se spouštějí při návštěvách vašeho webu. Na webech s malou "
+"návštěvností se mohou odeslat později, než je naplánováno."
 
 msgid "Amount"
 msgstr "Množství"
@@ -915,7 +984,7 @@ msgid "Apple Calendar setup"
 msgstr "Nastavení kalendáře Apple"
 
 msgid "Apple calendar events"
-msgstr ""
+msgstr "Události v kalendáři Apple"
 
 msgid "Application (client) ID"
 msgstr "ID aplikace (uživatelské)"
@@ -986,6 +1055,9 @@ msgstr "Termín nemůže být přeplánován"
 
 msgid "Appointment canceled"
 msgstr "Termín zrušen"
+
+msgid "Appointment completed"
+msgstr "Termín dokončen"
 
 msgid "Appointment date"
 msgstr "Datum termínu"
@@ -1059,6 +1131,9 @@ msgstr "Poznámky k termínu"
 msgid "Appointment price"
 msgstr "Cena rezervace"
 
+msgid "Appointment reminder"
+msgstr "Připomenutí termínu"
+
 msgid "Appointment repeats"
 msgstr "Termín se opakuje"
 
@@ -1071,6 +1146,9 @@ msgstr "Čas začátku termínu"
 msgid "Appointment status"
 msgstr "Stav rezervace"
 
+msgid "Appointment status changed"
+msgstr "Stav termínu se změnil"
+
 msgid "Appointment status has been changed to "
 msgstr "Stav schůzky byl změněn na "
 
@@ -1079,6 +1157,9 @@ msgstr "Stav termínu byl aktualizován."
 
 msgid "Appointment title"
 msgstr "Název termínu"
+
+msgid "Appointment updated"
+msgstr "Termín aktualizován"
 
 msgid "Appointments"
 msgstr "Rezervace"
@@ -1089,11 +1170,17 @@ msgstr "Rezervované termíny"
 msgid "Appointments from the first package expire on:"
 msgstr "Termíny z prvního balíčku vyprší dne:"
 
+msgid "Appointments have been created."
+msgstr "Termíny byly vytvořeny."
+
 msgid "Appointments in this package"
 msgstr "Termíny v tomto balíčku"
 
 msgid "Appointments in this service"
 msgstr "Termíny v této službě"
+
+msgid "Appointments only"
+msgstr "Pouze termíny"
 
 msgid "Appointments to book"
 msgstr "Termíny k rezervaci"
@@ -1106,6 +1193,9 @@ msgstr "Odkaz Schválit termín"
 
 msgid "Approved"
 msgstr "Potvrzeno"
+
+msgid "Approved reviews"
+msgstr "Schválené recenze"
 
 msgid "Are you sure? This action can't be undone."
 msgstr "Opravdu? Tuto akci nelze vrátit zpět."
@@ -1121,7 +1211,7 @@ msgstr "Opravdu chcete zrušit tento termín?"
 
 msgid ""
 "Are you sure you want to cancel this booking? This action cannot be undone."
-msgstr ""
+msgstr "Opravdu chcete tuto rezervaci zrušit? Tuto akci nelze vrátit zpět."
 
 msgid "Are you sure you want to cancel this event?"
 msgstr "Opravdu chcete zrušit tuto akci?"
@@ -1159,6 +1249,11 @@ msgstr "Opravdu chcete smazat tento slevový kód?"
 msgid "Are you sure you want to delete this customer?"
 msgstr "Opravdu chcete smazat tohoto zákazníka?"
 
+msgid ""
+"Are you sure you want to delete this device code? This action can't be "
+"undone."
+msgstr "Opravdu chcete smazat tento kód zařízení? Tuto akci nelze vrátit zpět."
+
 msgid "Are you sure you want to delete this employee?"
 msgstr "Opravdu chcete smazat tohoto pracovníka?"
 
@@ -1182,6 +1277,10 @@ msgstr "Opravdu chcete smazat tuto rezervaci balíčku?"
 
 msgid "Are you sure you want to delete this resource?"
 msgstr "Opravdu chcete smazat tento zdroj?"
+
+msgid ""
+"Are you sure you want to delete this review? This action cannot be undone."
+msgstr "Opravdu chcete tuto recenzi smazat? Tuto akci nelze vrátit zpět."
 
 msgid "Are you sure you want to delete this service?"
 msgstr "Opravdu chcete smazat tuto službu?"
@@ -1350,6 +1449,9 @@ msgstr "Automaticky schválit rezervaci po zaplacení"
 msgid "Auto-fill your details using:"
 msgstr "Automaticky vyplnit údaje pomocí:"
 
+msgid "Auto-send rating link"
+msgstr "Automatické odeslání odkazu na hodnocení"
+
 msgid ""
 "Automate communication with notifications triggered by booking status, time, "
 "or custom rules"
@@ -1392,12 +1494,25 @@ msgstr "Automaticky vytvořit stránku akce pro nové akce"
 msgid "Automatically create {pluginName} Customer user"
 msgstr "Automaticky vytvořit uživatele Zákazník {pluginName}"
 
+msgid "Automatically email customers with a unique rating link."
+msgstr ""
+"Automaticky zasílejte zákazníkům e-mail s unikátním odkazem na hodnocení."
+
 msgid ""
 "Automatically generate invoices for every booking, making payments easier, "
 "more transparent, and fully streamlined for both you and your clients."
 msgstr ""
 "Pro každou rezervaci automaticky generujte faktury, což usnadní platby, "
 "zpřehlední je a kompletně zoptimalizuje proces pro vás i vaše klienty."
+
+msgid ""
+"Automatically invite clients to rate their appointments. Review and approve "
+"feedback before it goes live, and easily track how your team and services "
+"are performing."
+msgstr ""
+"Automaticky vyzývejte klienty, aby ohodnotili své schůzky. Zkontrolujte a "
+"schvalte zpětnou vazbu před jejím zveřejněním a snadno sledujte, jak si vede "
+"váš tým a jaké jsou výsledky vašich služeb."
 
 msgid ""
 "Automatically update the booking status to \"Approved\" after a successful "
@@ -1432,6 +1547,12 @@ msgstr "Dostupné s licencí Elite"
 
 msgid "Available in package"
 msgstr "Dostupné v balíčku"
+
+msgid "Average rating"
+msgstr "Průměrné hodnocení"
+
+msgid "Average ratings will appear here once reviews are submitted."
+msgstr "Průměrná hodnocení se zobrazí zde po odeslání recenzí."
 
 msgid ""
 "Avoid double-booking by automatically coordinating shared rooms, equipment, "
@@ -1661,6 +1782,12 @@ msgstr "Možnost rezervace končí sestupně"
 
 msgid "Booking Confirmed"
 msgstr "Rezervace potvrzena"
+
+msgid "Booking Date Asc"
+msgstr "Datum rezervace Vzestupně"
+
+msgid "Booking Date Desc"
+msgstr "Datum rezervace Sestupně"
 
 msgid "Booking Details"
 msgstr "Podrobnosti o rezervaci"
@@ -1952,6 +2079,9 @@ msgstr "Zrušit následující"
 msgid "Cancel package"
 msgstr "Zrušit balíček"
 
+msgid "Cancel terminal payment"
+msgstr "Zrušit platbu přes terminál"
+
 msgid "Canceled"
 msgstr "Zrušeno"
 
@@ -2087,13 +2217,25 @@ msgstr "Změnit stav skupinového termínu"
 msgid "Change password"
 msgstr "Změnit heslo"
 
+msgid "Change this time in Features & Integrations > Ratings & Reviews."
+msgstr "Tento čas změňte v sekci Funkce a integrace > Hodnocení a recenze."
+
+msgid "Charge on Terminal"
+msgstr "Účtovat na terminálu"
+
 msgid "Charge type"
 msgstr "Typ poplatku"
+
+msgid "Charge {amount}"
+msgstr "Účtovat {amount}"
 
 msgid "Check customer's name for existing email/phone when booking"
 msgstr ""
 "Zkontrolovat během rezervace, jestli pro jméno zákazníka existuje email/"
 "telefon"
+
+msgid "Check the following weeks for open times."
+msgstr "Zkontrolujte volné termíny v následujících týdnech."
 
 msgid ""
 "Check this box to generate a payment link.<br> To include it in the "
@@ -2231,6 +2373,11 @@ msgstr ""
 msgid "Choose layout version"
 msgstr "Zvolte verzi rozvržení"
 
+msgid "Choose settings for showing ratings & reviews on booking website."
+msgstr ""
+"Zvolte nastavení pro zobrazení hodnocení a recenzí na webových stránkách "
+"rezervací."
+
 msgid ""
 "Choose the invoice format that will be used in notifications and on the "
 "customer panel."
@@ -2247,8 +2394,13 @@ msgstr "Zvolte, kdy opakování skončí"
 msgid "Choose whether you want to manage services, events, or both."
 msgstr "Zvolte si, jestli chcete spravovat služby, akce, nebo obojí."
 
-msgid "Choose which tab users see first when they log in"
+msgid "Choose which Square POS terminal to process this {amount} payment."
 msgstr ""
+"Vyberte, na kterém terminálu Square POS má být zpracována tato platba "
+"{amount}."
+
+msgid "Choose which tab users see first when they log in"
+msgstr "Vyberte, kterou kartu uživatelé uvidí jako první po přihlášení"
 
 msgid "Choosing layout of first step in step by step form"
 msgstr "Výběr rozvržení prvního kroku ve formuláři Krok za krokem"
@@ -2340,6 +2492,17 @@ msgstr ""
 "Získejte od svých zákazníků další informace ještě předtím, než dokončí "
 "rezervaci."
 
+msgid "Collect and moderate customer ratings and reviews after appointments."
+msgstr ""
+"Shromažďujte a moderujte hodnocení a recenze zákazníků po skončení termínů."
+
+msgid ""
+"Collect more feedback with rating requests sent automatically after each "
+"appointment"
+msgstr ""
+"Získejte více zpětné vazby díky automaticky odesílaným žádostem o hodnocení "
+"po každém termínu"
+
 msgid "Collect the information your business truly needs"
 msgstr "Sbírejte informace, které skutečně potřebujete"
 
@@ -2351,6 +2514,9 @@ msgstr "Barvy"
 
 msgid "Colors & Fonts"
 msgstr "Barvy a písmo"
+
+msgid "Coming soon"
+msgstr "Již brzy"
 
 msgid "Comma-dot"
 msgstr "Čárka-tečka"
@@ -2437,7 +2603,7 @@ msgid "Confirm"
 msgstr "Potvrdit"
 
 msgid "Confirm Cancellation"
-msgstr ""
+msgstr "Potvrdit zrušení"
 
 msgid "Confirm My Appointment"
 msgstr "Potvrdit můj termín"
@@ -2950,6 +3116,13 @@ msgstr "Zákazník byl aktualizován."
 
 msgid "Customer information"
 msgstr "Informace o zákazníkovi"
+
+msgid ""
+"Customer is interacting with the Square terminal. Please wait for payment "
+"confirmation."
+msgstr ""
+"Zákazník právě provádí transakci pomocí terminálu Square. Počkejte prosím na "
+"potvrzení platby."
 
 msgid "Customer last name"
 msgstr "Příjmení zákazníka"
@@ -3895,6 +4068,22 @@ msgid ""
 "                     <strong>%event_name%</strong> event. We are\n"
 "                     waiting you at <strong>%event_location% </strong>on "
 "<strong>%event_start_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+"Milá zákaznice, milý zákazníku,<br><br>\n"
+"akce <strong>%event_name%</strong> je úspěšně naplánovaná. \n"
+"Těšíme se na vás na místě <strong>%event_location% </strong> dne "
+"<strong>%event_start_date_time%</strong>.\n"
+"<br><br>%payment_receipt_url%<br><br>Děkujeme, že jste si vybrali naši "
+"společnost,<br><strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%event_name%</strong> event. We are\n"
+"                     waiting you at <strong>%event_location% </strong>on "
+"<strong>%event_start_date_time%</strong>.\n"
 "                     <br><br>Thank you for choosing our company,"
 "<br><strong>%company_name%</strong>"
 msgstr ""
@@ -3904,6 +4093,24 @@ msgstr ""
 "<strong>%event_start_date_time%</strong>. <br><br>\n"
 "Děkujeme, že jste si vybrali naši společnost,<br>\n"
 "<strong>%company_name%</strong>"
+
+msgid ""
+"Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
+"scheduled\n"
+"                     <strong>%service_name%</strong> appointment with "
+"<strong>%employee_full_name%</strong>. We are \n"
+"                     waiting you at <strong>%location_address% </strong>on "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Thank you for "
+"choosing our company,<br><strong>%company_name%</strong>"
+msgstr ""
+"Milá zákaznice, milý zákazníku,<br><br>váš termín\n"
+"                     <strong>%service_name%</strong> s pracovníkem "
+"<strong>%employee_full_name%</strong> byl úspěšně naplánován. Těšíme se na "
+"vás na adrese <strong>%location_address% </strong> dne  "
+"<strong>%appointment_date_time%</strong>.\n"
+"                     <br><br>%payment_receipt_url%<br><br>Děkujeme, že jste "
+"si vybrali naši společnost,<br><strong>%company_name%</strong>"
 
 msgid ""
 "Dear <strong>%customer_full_name%</strong>,<br><br>You have successfully "
@@ -4082,7 +4289,7 @@ msgid "Default back end page"
 msgstr "Výchozí stránka backendu"
 
 msgid "Default landing tab"
-msgstr ""
+msgstr "Výchozí vstupní karta"
 
 msgid "Default language"
 msgstr "Výchozí jazyk"
@@ -4162,6 +4369,12 @@ msgstr ""
 "v předchozí rezervaci použit podporovaný jazyk, bude automaticky vybrán; "
 "jinak jej můžete nastavit ručně."
 
+msgid "Delay amount"
+msgstr "Výše zpoždění"
+
+msgid "Delay unit"
+msgstr "Jednotka zpoždění"
+
 msgid "Delete"
 msgstr "Smazat"
 
@@ -4219,6 +4432,9 @@ msgstr "Smazat profil"
 msgid "Delete resource"
 msgstr "Smazat zdroj"
 
+msgid "Delete review"
+msgstr "Smazat recenzi"
+
 msgid "Delete service"
 msgstr "Smazat službu"
 
@@ -4275,11 +4491,27 @@ msgstr "Popis"
 msgid "Description:"
 msgstr "Popis:"
 
+msgid ""
+"Design pages and configure bookings directly in WordPress with customizable "
+"block controls."
+msgstr ""
+"Navrhujte stránky a konfigurujte rezervace přímo ve WordPressu pomocí "
+"přizpůsobitelných ovládacích prvků bloků."
+
 msgid "Details"
 msgstr "Detaily"
 
 msgid "Details changed"
 msgstr "Podrobnosti změněny"
+
+msgid "Determine when to send the follow-up email containing the rating link."
+msgstr "Určete, kdy se má odeslat následný e-mail s odkazem na hodnocení."
+
+msgid "Device code generated successfully"
+msgstr "Kód zařízení byl úspěšně vygenerován"
+
+msgid "Device deleted successfully"
+msgstr "Zařízení bylo úspěšně odstraněno"
 
 msgid "Did not receive the email? Check your spam filter, or"
 msgstr "Nedostali jste e-mail? Zkontrolujte filtr spamu nebo"
@@ -4330,6 +4562,9 @@ msgstr "Sleva sestupně"
 msgid "Discount (%)"
 msgstr "Sleva (%)"
 
+msgid "Discount code"
+msgstr "Slevový kód"
+
 msgid "Discount type"
 msgstr "Typ slevy"
 
@@ -4350,6 +4585,9 @@ msgid ""
 msgstr ""
 "Zobrazit rezervační formuláře a panely {pluginName} na profilech členů "
 "BuddyBoss."
+
+msgid "Divi"
+msgstr ""
 
 msgid "Do not exit the import until it is finished."
 msgstr "Neukončujte import, dokud není dokončen."
@@ -4532,6 +4770,14 @@ msgstr "Každý:"
 msgid "Each spot counts as one attendee."
 msgstr "Jedno místo se rovná jednomu účastníkovi."
 
+msgid ""
+"Easily add the {pluginName} booking form to your website using Elementor's "
+"intuitive drag-and-drop page builder."
+msgstr ""
+"Snadno přidejte rezervační formulář {pluginName} na svůj web pomocí "
+"intuitivního nástroje pro tvorbu stránek s funkcí drag-and-drop od "
+"Elementoru."
+
 msgid "Easily export your customer data in one click"
 msgstr "Exportujte zákaznická data snadno jedním kliknutím"
 
@@ -4593,6 +4839,8 @@ msgid ""
 "Edit appointments/events when connected Google Calendar Events are "
 "rescheduled or deleted"
 msgstr ""
+"Upravit termíny/akce v případě, že propojené události kalendáře Google jsou "
+"přeplánovány nebo smazány."
 
 msgid "Edit block time"
 msgstr "Upravit čas bloku"
@@ -4626,6 +4874,9 @@ msgstr "Upravit stránku akce"
 
 msgid "Edit location"
 msgstr "Upravit místo"
+
+msgid "Edit notification template"
+msgstr "Upravit šablonu upozornění"
 
 msgid "Edit package"
 msgstr "Upravit balíček"
@@ -4669,6 +4920,9 @@ msgstr ""
 "Snadno nastavujte a spravujte akce, které se opakují podle vámi zvoleného "
 "rozvrhu – nabízí flexibilitu, konzistenci a plynulý zážitek jak pro váš "
 "podnik, tak pro zákazníky."
+
+msgid "Elementor"
+msgstr ""
 
 msgid "Eliminate manual calculations with smart, automated tax application"
 msgstr ""
@@ -4722,6 +4976,16 @@ msgstr "Profil pracovníka"
 
 msgid "Employee Selection"
 msgstr "Výběr pracovníka"
+
+msgid ""
+"Employee Stripe Connect is currently unavailable with the new connection "
+"method."
+msgstr ""
+"Služba Employee Stripe Connect není v současné době k dispozici s novým "
+"způsobem připojení."
+
+msgid "Employee avatar"
+msgstr "Avatar pracovníka"
 
 msgid "Employee badges"
 msgstr "Štítek pracovníka"
@@ -4838,6 +5102,9 @@ msgstr "Nastavení pracovníka"
 msgid "Employees"
 msgstr "Pracovníci"
 
+msgid "Employees only"
+msgstr "Pouze pro pracovníky"
+
 msgid "Empower your team with seamless integrations"
 msgstr "Umožněte svému týmu pracovat lépe díky integracím"
 
@@ -4875,6 +5142,13 @@ msgstr ""
 msgid "Enable data usage"
 msgstr "Povolit využívání dat"
 
+msgid ""
+"Enable effortless incorporation of {pluginName}'s booking form using Divi "
+"builder modules."
+msgstr ""
+"Umožněte snadnou integraci rezervačního formuláře {pluginName} pomocí modulů "
+"Divi Builder."
+
 msgid "Enable guest booking"
 msgstr "Povolit rezervaci hosta"
 
@@ -4893,6 +5167,13 @@ msgstr "Povolit pravidelnou akci"
 
 msgid "Enable resource usage for a group booking"
 msgstr "Povolit použití zdrojů pro skupinovou rezervaci"
+
+msgid ""
+"Enable this option if you want customer reviews to be mandatory when "
+"submitting ratings."
+msgstr ""
+"Zapněte tuto volbu, pokud chcete, aby při odesílání hodnocení byly "
+"zákaznické recenze povinné."
 
 msgid ""
 "Enable this option if you want customers to select at least one extra when "
@@ -5514,6 +5795,9 @@ msgstr "Štítky akcí byly uloženy."
 msgid "Event tags setup"
 msgstr "Nastavení štítků akcí"
 
+msgid "Event ticket IDs"
+msgstr "ID vstupenek na akce"
+
 msgid "Event ticketing"
 msgstr "Vstupenky na akci"
 
@@ -5564,6 +5848,9 @@ msgstr "Seznam akcí"
 
 msgid "Events list view"
 msgstr "Zobrazení seznamu akcí"
+
+msgid "Events only"
+msgstr "Pouze akce"
 
 msgid "Events pagination"
 msgstr "Stránkování akcí"
@@ -5988,6 +6275,21 @@ msgid "Generate"
 msgstr "Vytvořit"
 
 msgid ""
+"Generate a device code here and enter it on your Square Terminal. After the "
+"code is confirmed, your terminal will automatically show as PAIRED. Only use "
+"codes generated here—codes from the Square Dashboard are not compatible."
+msgstr ""
+"Vygenerujte zde kód zařízení a zadejte jej do terminálu Square. Po potvrzení "
+"kódu se váš terminál automaticky zobrazí jako SPÁROVANÝ. Používejte pouze "
+"kódy vygenerované zde – kódy z řídicího panelu Square nejsou kompatibilní."
+
+msgid "Generate code"
+msgstr "Vygenerovat kód"
+
+msgid "Generate device code"
+msgstr "Vygenerovat kód zařízení"
+
+msgid ""
 "Generate invoices automatically for bookings to streamline payments and "
 "improve client experience."
 msgstr ""
@@ -5996,6 +6298,9 @@ msgstr ""
 
 msgid "Generate payment links"
 msgstr "Generovat platební odkazy"
+
+msgid "Generated Device Codes"
+msgstr "Generované kódy zařízení"
 
 msgid "Get in Touch"
 msgstr "Kontaktujte nás"
@@ -6030,6 +6335,9 @@ msgstr "Přejít na Upozornění"
 
 msgid "Go to Step-by-step form"
 msgstr "Jít na Formulář krok za krokem"
+
+msgid "Go to payment settings"
+msgstr "Přejít do nastavení plateb"
 
 msgid "Google"
 msgstr ""
@@ -6075,7 +6383,7 @@ msgid "Google Meet setup"
 msgstr "Nastavení Google Meet"
 
 msgid "Google calendar events"
-msgstr ""
+msgstr "Události v kalendáři Google"
 
 msgid "Google reCAPTCHA v2 secret key"
 msgstr ""
@@ -6112,6 +6420,9 @@ msgstr "Skupinová vstupenka už byla naskenována"
 
 msgid "Grow your team with unlimited employee management"
 msgstr "Rozšiřujte tým díky neomezené správě pracovníků"
+
+msgid "Gutenberg"
+msgstr ""
 
 msgid "Gyms"
 msgstr "Tělocvičny"
@@ -6505,6 +6816,45 @@ msgstr ""
 "b>"
 
 msgid ""
+"Hi <strong>%customer_first_name%</strong>,<br><br>Thank you for your "
+"appointment with <strong>%employee_full_name%</strong> on "
+"<strong>%appointment_date%</strong>. We hope you had a great experience!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">How would you rate your experience?</div><div style=\"margin: 0 0 "
+"24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Leave a review →</a><br><br>Thank you,"
+"<br><strong>%company_name%</strong>"
+msgstr ""
+"Dobrý den, <strong>%customer_first_name%</strong>,<br><br>děkujeme za Vaši "
+"návštěvu <strong>%employee_full_name%</strong> dne "
+"<strong>%appointment_date%</strong>. Doufáme, že jste měli skvělý zážitek!"
+"<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 24px "
+"0;\"><tr><td style=\"padding-right: 16px; vertical-align: top;"
+"\">%employee_avatar%</td><td style=\"vertical-align: top; font-family: "
+"Arial, sans-serif; font-size: 14px; color: "
+"#334155;\"><strong>%employee_full_name%</strong><br>%service_name% · "
+"%appointment_duration%</td></tr></table><div style=\"margin: 24px 0 8px; "
+"font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: "
+"#334155;\">Jak byste ohodnotili svoji zkušenost?</div><div style=\"margin: 0 "
+"0 24px; font-family: Arial, sans-serif; font-size: 24px; letter-spacing: 4px;"
+"\"><a href=\"%rating_link%\" style=\"color: #FFC107; text-decoration: none;"
+"\">★ ★ ★ ★ ★</a></div><a href=\"%rating_link%\" style=\"display: inline-"
+"block; padding: 12px 24px; background-color: #1a84ee; color: #ffffff; text-"
+"decoration: none; border-radius: 4px; font-family: Arial, sans-serif; font-"
+"size: 14px; font-weight: bold;\">Napsat recenzi →</a><br><br>Děkujeme,"
+"<br><strong>%company_name%</strong>"
+
+msgid ""
 "Hi <strong>%employee_full_name%</strong>,<br><br>\n"
 "                     Customer <strong>%customer_full_name%</strong> has "
 "purchased <strong>%package_name%</strong> package.<br><br>\n"
@@ -6760,6 +7110,9 @@ msgstr "Skrýt místo"
 msgid "Hide locked features"
 msgstr "Skrýt zamknuté vlastnosti"
 
+msgid "Hide logo"
+msgstr "Skrýt logo"
+
 msgid "Hide package"
 msgstr "Skrýt balíček"
 
@@ -6771,6 +7124,13 @@ msgstr "Skrýt službu"
 
 msgid "Hide tax"
 msgstr "Skrýt daň"
+
+msgid ""
+"Hide the logo from the plugin pages, the WordPress admin menu, and the admin "
+"toolbar."
+msgstr ""
+"Skrýt logo ze stránek pluginu, v administrační nabídce WordPressu a na "
+"panelu nástrojů administrátora."
 
 msgid "Hide tips & suggestions"
 msgstr "Skrýt tipy & návrhy"
@@ -6784,6 +7144,9 @@ msgstr "Text Vyšší cena"
 msgid "Highest price"
 msgstr "Nejvyšší cena"
 
+msgid "Highest rating"
+msgstr "Nejvyšší hodnocení"
+
 msgid "Host link"
 msgstr "Odkaz na hostitele"
 
@@ -6795,6 +7158,9 @@ msgstr "Hodina"
 
 msgid "Hours"
 msgstr "Hodin"
+
+msgid "How device pairing works"
+msgstr "Jak funguje párování zařízení"
 
 msgid "How many attendees do you want to book event for?"
 msgstr "Pro kolik účastníků chcete akci rezervovat?"
@@ -6808,8 +7174,14 @@ msgstr "Jak na"
 msgid "How to get your"
 msgstr "Jak získat své"
 
+msgid "How was your appointment?"
+msgstr "Jak proběhl váš termín?"
+
 msgid "How will you use {pluginName}?"
 msgstr "Jak budete používat {pluginName}?"
+
+msgid "How would you rate your experience?"
+msgstr "Jak byste ohodnotili svou zkušenost?"
 
 msgid "ID"
 msgstr ""
@@ -7020,7 +7392,7 @@ msgid "Import failed. Review the details below."
 msgstr "Import selhal. Prověřte níže uvedené podrobnosti."
 
 msgid "Import or export your Amelia data."
-msgstr ""
+msgstr "Importujte nebo exportujte svá data v aplikaci Amelia."
 
 msgid "Import progress"
 msgstr "Průběh importu"
@@ -7416,6 +7788,9 @@ msgstr "Neplatný publikovatelný klíč Stripe."
 
 msgid "Invalid Stripe secret key."
 msgstr "Neplatný tajný klíč Stripe."
+
+msgid "Invalid written review."
+msgstr "Neplatná písemná recenze."
 
 msgid "Invisible reCAPTCHA badge"
 msgstr ""
@@ -7875,6 +8250,9 @@ msgstr "Text Nižší cena"
 msgid "Lowest price"
 msgstr "Nejnižší cena"
 
+msgid "Lowest rating"
+msgstr "Nejnižší hodnocení"
+
 msgid "Mail service"
 msgstr "Emailová služba"
 
@@ -8126,14 +8504,27 @@ msgstr "Minuty"
 msgid "Missing required fields:"
 msgstr "Chybějící povinná pole:"
 
+msgid "Mobile App"
+msgstr "Mobilní aplikace"
+
 msgid "Mobile menu"
 msgstr "Mobilní menu"
 
 msgid "Mollie"
 msgstr ""
 
+msgid "Mollie account successfully disconnected"
+msgstr "Účet Mollie byl úspěšně odpojen"
+
 msgid "Mollie payment link"
 msgstr "Platební odkaz Mollie"
+
+msgid ""
+"Mollie was disconnected from this website. If Amelia is still listed in your "
+"Mollie dashboard, remove it there."
+msgstr ""
+"Služba Mollie byla od této webové stránky odpojena. Pokud je Amelia stále "
+"uvedena ve vašem ovládacím panelu Mollie, odstraňte ji tam."
 
 msgid "Mon"
 msgstr "Po"
@@ -8152,6 +8543,9 @@ msgstr "Měsíce"
 
 msgid "More Features Zero Limits"
 msgstr "Více funkcí, žádná omezení"
+
+msgid "More dates"
+msgstr "Další termíny"
 
 msgid "More options"
 msgstr "Více voleb"
@@ -8231,6 +8625,10 @@ msgstr "Potřebujete aktualizovat dny volna ve vaší společnosti?"
 msgid "New"
 msgstr "Nový"
 
+#, php-format
+msgid "New %s connection method in your booking settings"
+msgstr "Nová metoda připojení %s v nastavení rezervace"
+
 msgid "New Appointment"
 msgstr "Nová rezervace"
 
@@ -8303,6 +8701,9 @@ msgstr "Nová služba"
 msgid "New tax"
 msgstr "Nová daň"
 
+msgid "Newest first"
+msgstr "Nejnovější jako první"
+
 msgid "Next"
 msgstr "Další"
 
@@ -8314,6 +8715,9 @@ msgstr "Připomínka zítřejší akce"
 
 msgid "Next image"
 msgstr "Další obrázek"
+
+msgid "Next {weeks} weeks · available dates only"
+msgstr "Dalších {weeks} týdnů · pouze volné termíny"
 
 msgid "No"
 msgstr "Žádné"
@@ -8364,6 +8768,9 @@ msgstr "Zatím žádné termíny"
 
 msgid "No attendees found"
 msgstr "Žádní odpovídající účastníci"
+
+msgid "No available dates in the next {weeks} weeks"
+msgstr "V následujících {weeks} týdnech nejsou k dispozici žádné termíny"
 
 msgid "No booked appointments"
 msgstr "Žádné rezervované termíny"
@@ -8428,6 +8835,16 @@ msgstr "Žádné odpovídající balíčky"
 msgid "No packages yet"
 msgstr "Zatím žádné balíčky"
 
+msgid ""
+"No paired Square terminals found. Pair a terminal in Square POS settings "
+"first."
+msgstr ""
+"Nebyly nalezeny žádné spárované terminály Square. Nejprve spárujte terminál "
+"v nastavení Square POS."
+
+msgid "No ratings to display"
+msgstr "Není k dispozici žádné hodnocení"
+
 msgid "No resources yet"
 msgstr "Zatím žádné zdroje"
 
@@ -8442,6 +8859,12 @@ msgstr "Žádné odpovídající výsledky..."
 
 msgid "No results found for"
 msgstr "Žádné odpovídající výsledky pro"
+
+msgid "No reviews found"
+msgstr "Nenalezeny žádné recenze"
+
+msgid "No reviews yet"
+msgstr "Zatím žádné recenze"
 
 msgid "No services or employees available"
 msgstr "Žádné dostupné služby nebo pracovníci"
@@ -8466,6 +8889,9 @@ msgstr "Žádné nadcházející akce"
 
 msgid "No usage limit"
 msgstr "Bez omezení použití"
+
+msgid "None"
+msgstr "Žádný"
 
 msgid "Not available"
 msgstr "Není k dispozici"
@@ -8529,6 +8955,9 @@ msgstr "Stav upozornění nebyl aktualizován."
 
 msgid "Notification template"
 msgstr "Šablona upozornění"
+
+msgid "Notification trigger"
+msgstr "Spouštěč upozornění"
 
 msgid "Notification type"
 msgstr "Typ upozornění"
@@ -8640,6 +9069,9 @@ msgstr ""
 msgid "Offer upsells or additional benefits within a service using extras."
 msgstr "Nabídněte v rámci služby možnost přikoupení doplňků nebo další výhody."
 
+msgid "Oldest first"
+msgstr "Nejstarší jako první"
+
 msgid "Oliver"
 msgstr ""
 
@@ -8678,6 +9110,9 @@ msgstr "Ve stejný den každý měsíc"
 
 msgid "Once Off"
 msgstr "Jednorázové volno"
+
+msgid "Once customers submit reviews, they will appear here for moderation."
+msgstr "Jakmile zákazníci odešlou recenze, zobrazí se zde ke kontrole."
 
 msgid ""
 "Once you add your first Coupon, it will appear here. Click + Coupon above to "
@@ -8834,6 +9269,9 @@ msgstr "Otevírá v:"
 msgid "Option {number}"
 msgstr "Volba {number}"
 
+msgid "Optional: send on time on low-traffic sites"
+msgstr "Volitelné: odesílat včas na stránkách s nízkým provozem"
+
 msgid "Options"
 msgstr "Volby"
 
@@ -8896,7 +9334,7 @@ msgstr ""
 "nastavení integrace s Outlookem."
 
 msgid "Outlook calendar events"
-msgstr ""
+msgstr "Události v kalendáři Outlook"
 
 msgid "Outside of working hours"
 msgstr "Mimo pracovní dobu"
@@ -9108,6 +9546,15 @@ msgstr "Uhrazená záloha"
 msgid "Paid remaining amount"
 msgstr "Zaplacená zbývající částka"
 
+msgid "Paired"
+msgstr "Spárované"
+
+msgid "Pairing..."
+msgstr "Probíhá párování..."
+
+msgid "Pairing code"
+msgstr "Párovací kód"
+
 msgid "Panel & access permissions"
 msgstr "Panel a přístupová oprávnění"
 
@@ -9236,6 +9683,18 @@ msgstr "Typ platby:"
 msgid "Payment amount"
 msgstr "Částka platby"
 
+msgid "Payment canceled"
+msgstr "Platba zrušena"
+
+msgid "Payment canceled from {pluginName}."
+msgstr "Platba zrušena z pluginu {pluginName}."
+
+msgid "Payment canceled on terminal."
+msgstr "Platba zrušena na terminálu."
+
+msgid "Payment completed successfully"
+msgstr "Platba úspěšně dokončena"
+
 msgid "Payment created"
 msgstr "Platba vytvořena"
 
@@ -9253,6 +9712,9 @@ msgstr "Částka platby"
 
 msgid "Payment error"
 msgstr "Chyba platby"
+
+msgid "Payment failed"
+msgstr "Platba se nezdařila"
 
 msgid "Payment history"
 msgstr "Historie plateb"
@@ -9272,14 +9734,23 @@ msgstr "Způsoby platby"
 msgid "Payment protected by policy and powered by"
 msgstr "Platba chráněná zásadami a poháněná"
 
+msgid "Payment receipt link"
+msgstr "Odkaz na potvrzení o platbě"
+
 msgid "Payment segment"
 msgstr "Platební segment"
 
 msgid "Payment status"
 msgstr "Stav platby"
 
+msgid "Payment status unknown"
+msgstr "Stav platby neznámý"
+
 msgid "Payment summary"
 msgstr "Souhrn plateb"
+
+msgid "Payment timed out"
+msgstr "Vypršela časová lhůta pro platbu"
 
 msgid "Payment type"
 msgstr "Typ platby"
@@ -9301,6 +9772,9 @@ msgstr "Nepotvrzené termíny"
 
 msgid "Pending payment"
 msgstr "Čekající platba"
+
+msgid "Pending reviews"
+msgstr "Čekající recenze"
 
 msgid "People"
 msgstr "Osoby"
@@ -9334,6 +9808,9 @@ msgstr ""
 
 msgid "Percentage of Load"
 msgstr "Procento vytížení"
+
+msgid "Performed by"
+msgstr "Provádí"
 
 msgid "Period"
 msgstr "Období"
@@ -9660,8 +10137,14 @@ msgstr "Zadejte kapacitu čekací listiny"
 msgid "Please fill in your address."
 msgstr "Zadejte svoji adresu."
 
+msgid "Please log in to Mollie"
+msgstr "Přihlaste se prosím do Mollie"
+
 msgid "Please log in to Square"
 msgstr "Přihlašte se do Square"
+
+msgid "Please log in to Stripe"
+msgstr "Přihlaste se prosím do Stripe"
 
 msgid "Please map corresponding data to columns:"
 msgstr "Přiřaďte odpovídající data sloupcům:"
@@ -9726,6 +10209,9 @@ msgstr "Zvolte čas."
 
 msgid "Please select a type."
 msgstr "Zvolte typ."
+
+msgid "Please select a valid rating."
+msgstr "Vyberte prosím platné hodnocení."
 
 msgid "Please select an action."
 msgstr "Zvolte akci."
@@ -9979,6 +10465,9 @@ msgstr "Zpracujte platby jednoduše se Square."
 msgid "Processing"
 msgstr "Zpracovává se"
 
+msgid "Processing payment on terminal..."
+msgstr "Zpracovává se platba na terminálu..."
+
 msgid "Profile"
 msgstr "Profil"
 
@@ -10028,6 +10517,8 @@ msgid ""
 "Purchasing doesn't upgrade this plugin automatically. Follow our step-by-"
 "step guide to switch to the full version."
 msgstr ""
+"Zakoupením se tento plugin automaticky neaktualizuje. Chcete-li přejít na "
+"plnou verzi, postupujte podle našeho podrobného návodu."
 
 msgid "Purple"
 msgstr "Fialová"
@@ -10082,6 +10573,27 @@ msgstr "Náhodný"
 
 msgid "Rate"
 msgstr "Hodnocení"
+
+msgid "Rate what?"
+msgstr "Co hodnotit?"
+
+msgid "Rating"
+msgstr "Hodnocení"
+
+msgid "Rating & Review Details"
+msgstr "Podrobnosti o hodnocení a recenzích"
+
+msgid "Rating link"
+msgstr "Odkaz na hodnocení"
+
+msgid "Rating request has been sent."
+msgstr "Žádost o hodnocení byla odeslána."
+
+msgid "Ratings & Reviews"
+msgstr "Hodnocení a recenze"
+
+msgid "Ratings are currently not available."
+msgstr "Hodnocení momentálně nejsou k dispozici."
 
 msgid "Razorpay"
 msgstr ""
@@ -10237,6 +10749,10 @@ msgstr "Zbývající částka bude zaplacena na místě."
 msgid "Remind me when my SMS balance is low"
 msgstr "Upozornit mě, pokud je můj SMS kredit nízký"
 
+#, php-format
+msgid "Reminder: %1$s is scheduled for %2$s."
+msgstr "Připomínka: %1$s je naplánován na %2$s."
+
 msgid "Remove Apple Calendar event slots"
 msgstr "Odstranit časové sloty akcí v kalendáři Apple"
 
@@ -10248,6 +10764,9 @@ msgstr "Odstranit zaneprázdněné termíny z kalendáře Google"
 
 msgid "Remove Outlook Calendar busy slots"
 msgstr "Odstranit zaneprázdněné termíny z kalendáře Outlook"
+
+msgid "Remove coupon"
+msgstr "Odstranit slevový kód"
 
 msgid "Reorder Packages"
 msgstr "Změnit pořadí balíčků"
@@ -10380,6 +10899,15 @@ msgstr "Vracející se"
 
 msgid "Revenue"
 msgstr "Zisk"
+
+msgid "Review"
+msgstr "Recenze"
+
+msgid "Review has been deleted."
+msgstr "Recenze byla smazána."
+
+msgid "Review request"
+msgstr "Žádost o recenzi"
 
 msgid "Ribbon"
 msgstr ""
@@ -10520,6 +11048,9 @@ msgstr "Naplánováno před akcí"
 msgid "Scheduled notification"
 msgstr "Naplánované upozornění"
 
+msgid "Scheduled notifications are sent automatically"
+msgstr "Naplánovaná oznámení se odesílají automaticky"
+
 msgid "Scope"
 msgstr "Rozsah"
 
@@ -10595,6 +11126,9 @@ msgstr "Vyhledat balíčky"
 msgid "Search resources"
 msgstr "Vyhledat zdroje"
 
+msgid "Search reviews"
+msgstr "Vyhledat recenze"
+
 msgid "Search services"
 msgstr "Vyhledat služby"
 
@@ -10632,7 +11166,7 @@ msgid "Securely process payments using Stripe."
 msgstr "Bezpečně zpracovat platby s využitím Stripe."
 
 msgid "See upgrade guide."
-msgstr ""
+msgstr "Viz průvodce upgradem."
 
 msgid "Segment"
 msgstr ""
@@ -10737,6 +11271,9 @@ msgstr "Zvolte zástupný text a vložte ho na místo kurzoru."
 msgid "Select at least one option."
 msgstr "Zvolte alespoň jednu možnost."
 
+msgid "Select at least one target for ratings."
+msgstr "Vyberte alespoň jeden cíl pro hodnocení."
+
 msgid "Select box"
 msgstr "Rozbalovací nabídka"
 
@@ -10795,6 +11332,9 @@ msgstr "Vyberte konkrétní místo pro toto období."
 
 msgid "Select specific services for each period."
 msgstr "Vyberte konkrétní služby pro každé období."
+
+msgid "Select terminal"
+msgstr "Vyberte terminál"
 
 msgid "Select the Appointment Time"
 msgstr "Zvolte čas rezervace"
@@ -10931,6 +11471,9 @@ msgid ""
 msgstr ""
 "Posílejte personalizovaná e‑mailové a SMS upozornění upravené podle potřeb "
 "vašeho podnikání."
+
+msgid "Send rating request"
+msgstr "Odeslat žádost o hodnocení"
 
 msgid "Send smart, personalized notifications your way"
 msgstr "Posílejte chytrá, personalizovaná upozornění"
@@ -11311,6 +11854,9 @@ msgstr "Nastavení"
 msgid "Settings have been saved."
 msgstr "Nastavení byla uložena."
 
+msgid "Share your experience..."
+msgstr "Podělte se o své zkušenosti..."
+
 msgid "Shared"
 msgstr "Sdílené"
 
@@ -11401,6 +11947,9 @@ msgstr "Zobrazit ve vyskakovacím okně {pluginName}"
 msgid "Show less"
 msgstr "Zobrazit méně"
 
+msgid "Show list view"
+msgstr "Zobrazit seznam"
+
 msgid "Show location"
 msgstr "Zobrazit místo"
 
@@ -11421,6 +11970,9 @@ msgstr "Zobrazit pravidelné akce"
 
 msgid "Show resource"
 msgstr "Zobrazit zdroj"
+
+msgid "Show review"
+msgstr "Zobrazit recenzi"
 
 msgid "Show service"
 msgstr "Zobrazit službu"
@@ -11465,6 +12017,13 @@ msgstr ""
 msgid "Showing"
 msgstr "Zobrazuje"
 
+msgid ""
+"Showing ratings and reviews on your booking forms will be available in an "
+"upcoming version."
+msgstr ""
+"Zobrazení hodnocení a recenzí v rezervačních formulářích bude k dispozici v "
+"připravované verzi."
+
 msgid "Sidebar"
 msgstr "Postranní panel"
 
@@ -11499,7 +12058,7 @@ msgid "Sign in with Outlook"
 msgstr "Přihlásit se pomocí Outlook"
 
 msgid "Sign out and use a customer account"
-msgstr ""
+msgstr "Odhlásit se a použít zákaznický účet"
 
 msgid "Sign out from Google"
 msgstr "Odhlásit z Google"
@@ -11656,6 +12215,9 @@ msgstr "Kapacita míst"
 msgid "Square"
 msgstr ""
 
+msgid "Square POS"
+msgstr ""
+
 msgid "Square account successfully disconnected"
 msgstr "Účet Square byl úspěšně odpojen"
 
@@ -11716,6 +12278,13 @@ msgstr ""
 
 msgid "Stay connected with WhatsApp notifications"
 msgstr "Zůstaňte v kontaktu pomocí upozornění WhatsApp"
+
+msgid ""
+"Stay in full control by approving or rejecting reviews before they appear "
+"publicly"
+msgstr ""
+"Mějte plnou kontrolu nad schvalováním nebo zamítáním recenzí před jejich "
+"zveřejněním"
 
 msgid "Stay organized with export files ready for analysis or external tools"
 msgstr ""
@@ -11819,8 +12388,21 @@ msgstr "Účet Stripe"
 msgid "Stripe Connect"
 msgstr ""
 
+msgid "Stripe account successfully disconnected"
+msgstr "Účet Stripe byl úspěšně odpojen"
+
+msgid "Stripe and Mollie"
+msgstr "Stripe a Mollie"
+
 msgid "Stripe payment link"
 msgstr "Platební odkaz Stripe"
+
+msgid ""
+"Stripe was disconnected from this website. If Amelia is still listed in your "
+"Stripe dashboard, remove it there."
+msgstr ""
+"Stripe byl odpojen od této webové stránky. Pokud je Amelia stále uvedena ve "
+"vašem dashboardu Stripe, odstraňte ji tam."
 
 msgid "Studios"
 msgstr "Studia"
@@ -11836,6 +12418,12 @@ msgstr "Předmět"
 
 msgid "Subject placeholders"
 msgstr "Zástupné texty předmětu"
+
+msgid "Submit"
+msgstr "Odeslat"
+
+msgid "Submitted"
+msgstr "Odesláno"
 
 msgid "Subscribe to our mailing list"
 msgstr "Přihlaste se k odběru našeho newsletteru"
@@ -11908,8 +12496,22 @@ msgstr "Podpořte {pluginName} zobrazením zpětného odkazu"
 msgid "Switch Camera"
 msgstr "Přepnout kameru"
 
-msgid "Sync Google Events"
+msgid ""
+"Switching between Test and Live mode will disconnect the current Mollie "
+"account. You will need to log in again."
 msgstr ""
+"Přepnutím mezi testovacím a produkčním režimem dojde k odpojení aktuálního "
+"účtu Mollie. Budete se muset přihlásit znovu."
+
+msgid ""
+"Switching between Test and Live mode will disconnect the current Stripe "
+"account. You will need to log in again."
+msgstr ""
+"Přepnutím mezi testovacím a produkčním režimem dojde k odpojení aktuálního "
+"účtu Stripe. Budete se muset přihlásit znovu."
+
+msgid "Sync Google Events"
+msgstr "Synchronizace událostí Google"
 
 msgid "Sync with"
 msgstr "Synchronizovat s"
@@ -12027,6 +12629,12 @@ msgstr "Přehled daní"
 msgid "Template name"
 msgstr "Název šablony"
 
+msgid "Terminal"
+msgstr "Terminál"
+
+msgid "Terminal amount is out of date"
+msgstr "Částka na terminálu je neaktuální"
+
 msgid "Test API key"
 msgstr "Testovací API Key"
 
@@ -12087,6 +12695,9 @@ msgstr "Děkujeme! Vaše rezervace je dokončena."
 msgid "Thank you! Your booking is completed and now is pending confirmation."
 msgstr "Děkujeme! Vaše rezervace je dokončena a nyní čeká na potvrzení."
 
+msgid "Thank you for your review!"
+msgstr "Děkujeme za vaši recenzi!"
+
 msgid "The appointment can't be rescheduled."
 msgstr "Termín nelze změnit."
 
@@ -12136,6 +12747,13 @@ msgstr ""
 msgid "The package is time-limited to"
 msgstr "Balíček je časově omezený do"
 
+msgid ""
+"The payment status could not be checked. Please check the payment in Square "
+"before charging again."
+msgstr ""
+"Nedařilo se ověřit stav platby. Před opakovaným naúčtováním prosím "
+"zkontrolujte platbu v systému Square."
+
 msgid "The payment will be done on-site."
 msgstr "Platba bude provedena na místě."
 
@@ -12165,6 +12783,13 @@ msgstr ""
 
 msgid "The purchase code is invalid or it has expired"
 msgstr "Nákupní kód je neplatný nebo vypršela platnost"
+
+msgid ""
+"The rating link is created when the Review request is sent. It only works in "
+"notifications sent after it."
+msgstr ""
+"Odkaz na hodnocení se vytvoří při odeslání žádosti o recenzi. Funguje pouze "
+"v upozorněních odeslaných po tomto kroku."
 
 msgid "The refund amount will be"
 msgstr "Částka vrácené částky bude"
@@ -12196,6 +12821,25 @@ msgstr ""
 msgid ""
 "The rest of the appointments can be booked later on the Customers panel."
 msgstr "Zbytek termínů lze rezervovat později na panelu Zákazníci."
+
+msgid ""
+"The selected terminal will display a payment request. Your customer will "
+"interact with the terminal to complete the payment."
+msgstr ""
+"Na vybraném terminálu se zobrazí výzva k platbě. Váš zákazník provede platbu "
+"pomocí terminálu."
+
+msgid ""
+"The terminal did not respond. It may be offline or busy. Please try again."
+msgstr ""
+"Terminál neodpověděl. Možná je offline nebo zaneprázdněný. Zkuste to prosím "
+"znovu."
+
+msgid "The terminal payment could not be completed. Please try again."
+msgstr "Platbu terminálem se nepodařilo dokončit. Zkuste to prosím znovu."
+
+msgid "The terminal payment was canceled."
+msgstr "Platba terminálem byla zrušena."
 
 msgid ""
 "The time slot step defined here will apply to all time slots across the "
@@ -12419,17 +13063,13 @@ msgstr ""
 "že odpovědi přes WhatsApp nejsou podporovány."
 
 msgid ""
-"This notification requires a cron job. Add the line below to your cron "
-"configuration."
-msgstr ""
-"Toto upozornění vyžaduje cron úlohu. Přidejte následující řádek do "
-"konfigurace cronu."
-
-msgid ""
 "This option applies only to people added through \"Bringing anyone with "
 "you\". If disabled, the service price is charged once for the entire "
 "booking, regardless of how many additional people are included."
 msgstr ""
+"Tato možnost platí pouze pro osoby přidané prostřednictvím funkce „Přivést "
+"někoho s sebou“. Pokud je tato možnost vypnuta, cena služby se účtuje jednou "
+"za celou rezervaci, bez ohledu na to, kolik dalších osob je zahrnuto."
 
 msgid ""
 "This option requires adding the payment link placeholder to your message "
@@ -12458,6 +13098,17 @@ msgstr ""
 "Tento balíček má {count} rezervaci v minulosti. | Tento balíček má {count} "
 "rezervace/í v minulosti."
 
+msgid "This password reset link has expired. Please request a new one."
+msgstr ""
+"Platnost tohoto odkazu pro obnovení hesla vypršela. Požádejte prosím o nový."
+
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+"Tento odkaz pro obnovení hesla je neplatný nebo již byl použit. Požádejte o "
+"nový."
+
 msgid ""
 "This payment link is no longer valid. Please contact admin if you need "
 "assistance."
@@ -12470,6 +13121,12 @@ msgstr "Obsah tohoto zástupného textu bude použit všude, kde je použitý."
 
 msgid "This range"
 msgstr "Toto rozmezí"
+
+msgid "This review has already been submitted."
+msgstr "Tato recenze již byla odeslána."
+
+msgid "This review link is invalid or has expired."
+msgstr "Tento odkaz na recenzi je neplatný nebo jeho platnost vypršela."
 
 msgid "This service cannot be deleted because it is included in a package."
 msgstr "Tuto službu nelze smazat, protože je součástí balíčku."
@@ -12538,6 +13195,9 @@ msgstr "Vstupenka"
 
 msgid "Ticket ID"
 msgstr "ID vstupenky"
+
+msgid "Ticket IDs"
+msgstr "ID vstupenek"
 
 msgid "Ticket Name"
 msgstr "Název vstupenky"
@@ -12654,6 +13314,14 @@ msgstr "Text názvu"
 
 msgid "To"
 msgstr "Zákazník"
+
+msgid "To add a Mollie account, please log in using the button below."
+msgstr ""
+"Chcete-li přidat účet Mollie, přihlaste se prosím pomocí tlačítka níže."
+
+msgid "To add a Stripe account, please log in using the button below."
+msgstr ""
+"Chcete-li přidat účet Stripe, přihlaste se prosím pomocí tlačítka níže."
 
 msgid "To customer"
 msgstr "Zákazníkovi"
@@ -12774,11 +13442,21 @@ msgstr "Lidí celkem"
 msgid "Total price"
 msgstr "Cena celkem"
 
+msgid "Total reviews"
+msgstr "Celkem recenzí"
+
 msgid "Total services booked"
 msgstr "Rezervovaných služeb celkem"
 
 msgid "Total tickets"
 msgstr "Vstupenek celkem"
+
+msgid ""
+"Track average ratings for every employee, service, and category to see what "
+"works best"
+msgstr ""
+"Sledujte průměrná hodnocení jednotlivých pracovníků, služeb a kategorií, "
+"abyste zjistili, co funguje nejlépe"
 
 msgid ""
 "Track customers who miss appointments or events without sending "
@@ -12828,11 +13506,17 @@ msgid "Try adjusting your search to find what you are looking for."
 msgstr ""
 "Zkuste upravit filtry nebo kritéria vyhledávání, abyste našli, co hledáte."
 
+msgid "Try again"
+msgstr "Zkuste to znovu"
+
 msgid "Tue"
 msgstr "Út"
 
 msgid "Tuesday"
 msgstr "Úterý"
+
+msgid "Turn every appointment into valuable feedback"
+msgstr "Proměňte každý termín v cennou zpětnou vazbu"
 
 msgid ""
 "Turn your services into high-value packages that customers love. Combine "
@@ -12865,14 +13549,31 @@ msgstr ""
 msgid "Unable to complete plugin activation. Please try again."
 msgstr "Aktivaci pluginu se nepodařilo dokončit. Zkuste to prosím znovu."
 
+msgid "Unable to connect to Square. Please log out of Square and log in again."
+msgstr ""
+"Nelze se připojit k Square. Odhlaste se prosím ze Square a znovu se "
+"přihlaste."
+
 msgid "Unable to deactivate plugin. Please try again later."
 msgstr "Nepodařilo se deaktivovat polugin, zkuste to prosím později."
+
+msgid "Unable to load this review."
+msgstr "Tuto recenzi nelze načíst."
+
+msgid "Unable to load this review. Please try again."
+msgstr "Tuto recenzi nelze načíst. Zkuste to prosím znovu."
 
 msgid "Unable to retrieve payments results"
 msgstr "Není možné získat výsledek platby"
 
 msgid "Unable to save custom fields positions"
 msgstr "Není možné uložit pořadí vlastních polí"
+
+msgid "Unable to send rating request."
+msgstr "Nelze odeslat žádost o hodnocení."
+
+msgid "Unable to submit your review. Please try again."
+msgstr "Nelze odeslat vaši recenzi. Zkuste to prosím znovu."
 
 msgid "Unavailable Time Slots"
 msgstr "Nedostupná časová okna"
@@ -12909,6 +13610,9 @@ msgstr "Jednotková cena"
 
 msgid "Unlimited"
 msgstr "Neomezené"
+
+msgid "Unpaired"
+msgstr "Nezpárované"
 
 msgid "Unsuccessful cancellation redirect URL"
 msgstr "URL přesměrování po neúspěšném zrušení"
@@ -13175,12 +13879,41 @@ msgstr "Dáme vám vědět, pokud se uvolní místo."
 msgid "We'll notify you if a spot opens up and your booking is approved."
 msgstr "Upozorníme vás, pokud se uvolní místo a vaše rezervace bude schválena."
 
+#, php-format
+msgid ""
+"We're moving to a new %s account connection method for improved security. "
+"Switch now to avoid interruptions to your payments."
+msgstr ""
+"Z důvodu zvýšení bezpečnosti přecházíme na nový způsob připojení k účtu %s. "
+"Přepněte se nyní, abyste předešli přerušení plateb."
+
+msgid ""
+"We're moving to a new Mollie account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+"Z důvodu zvýšení bezpečnosti přecházíme na nový způsob připojení k účtu "
+"Mollie. Prozatím můžete nadále používat své stávající klíče, nebo se "
+"přihlásit a připojit se novým způsobem."
+
+msgid ""
+"We're moving to a new Stripe account connection method for improved "
+"security. You can keep using your existing keys for now, or log in to "
+"connect with the new method."
+msgstr ""
+"Z důvodu zvýšení bezpečnosti přecházíme na nový způsob připojení k účtu "
+"Stripe. Prozatím můžete nadále používat své stávající klíče, nebo se "
+"přihlásit a připojit se novým způsobem."
+
 msgid ""
 "We've prepared a .csv file with the customers that were not imported. After "
 "fixing the issues, you can try again."
 msgstr ""
 "Připravili jsme soubor .csv se zákazníky, kteří se nepodařilo importovat. Po "
 "opravě problémů to můžete zkusit znovu."
+
+msgid "We couldn't find what you are looking for."
+msgstr "Nenašli jsme, co hledáte."
 
 msgid ""
 "We were unable to cancel your booking. Please contact admin for assistance "
@@ -13380,6 +14113,15 @@ msgstr "Pracovní hodiny"
 msgid "Working hours"
 msgstr "Pracovní hodiny"
 
+msgid "Written review is required"
+msgstr "Je vyžadována písemná recenze"
+
+msgid "Written review is required."
+msgstr "Je vyžadována písemná recenze."
+
+msgid "Written review is too long."
+msgstr "Písemná recenze je příliš dlouhá."
+
 msgid "Wrong address?"
 msgstr "Špatná adresa?"
 
@@ -13407,6 +14149,12 @@ msgid ""
 msgstr ""
 "Měníte nastavení, která byla individuálně nastavená pro pracovníky. Chcete "
 "použít změny pro všechny pracovníky?"
+
+msgid ""
+"You're currently in Test Mode. All payments and transactions are simulated."
+msgstr ""
+"Právě se nacházíte v testovacím režimu. Všechny platby a transakce jsou "
+"simulované."
 
 msgid ""
 "You're editing a recurring event. Apply changes only to this one, or to this "
@@ -13544,6 +14292,13 @@ msgstr "Vaše ID musí obsahovat alespoň jedno písmeno"
 msgid "Your Information"
 msgstr "Osobní údaje"
 
+msgid ""
+"Your Mollie website profile is not verified yet. Live payments may fail "
+"until you verify the profile in your Mollie dashboard."
+msgstr ""
+"Váš profil na webu Mollie ještě není ověřen. Platby v ostrém provozu mohou "
+"selhat, dokud profil neověříte ve svém ovládacím panelu Mollie."
+
 msgid "Your Name"
 msgstr "Jméno"
 
@@ -13581,6 +14336,11 @@ msgstr ""
 "Vaše rezervace byla úspěšně zpracována, ale nebyla potvrzena. Pro pomoc se "
 "obraťte na administrátora."
 
+msgid ""
+"Your business, wherever you are. Discover the new {pluginName} mobile app."
+msgstr ""
+"Vaše podnikání, ať jste kdekoli. Objevte novou mobilní aplikaci {pluginName}."
+
 msgid "Your card's expiration date is incomplete"
 msgstr "Datum expirace platební karty není kompletní"
 
@@ -13609,6 +14369,13 @@ msgid "Your name"
 msgstr "Jméno"
 
 msgid ""
+"Your password could not be reset. Please check the new password and try "
+"again."
+msgstr ""
+"Vaše heslo se nepodařilo resetovat. Zkontrolujte prosím nové heslo a zkuste "
+"to znovu."
+
+msgid ""
 "Your password has been changed successfully. Use your new password to log in."
 msgstr "Heslo bylo úspěšně změněno. Použijte nové heslo pro přihlášení."
 
@@ -13619,6 +14386,7 @@ msgid ""
 "Your payment is still processing. You will receive a confirmation as soon as "
 "it is completed."
 msgstr ""
+"Vaše platba se stále zpracovává. Jakmile bude dokončena, obdržíte potvrzení."
 
 msgid "Your postal code is incomplete"
 msgstr "PSČ není kompletní"
@@ -13773,6 +14541,9 @@ msgstr "v"
 msgid "opens in new tab"
 msgstr "otevře se v nové kartě"
 
+msgid "optional"
+msgstr "volitelné"
+
 msgid "out of"
 msgstr "z"
 
@@ -13883,6 +14654,9 @@ msgstr "týden"
 
 msgid "weeks"
 msgstr "týdny"
+
+msgid "{amount} charged via Square POS terminal."
+msgstr "{amount} účtováno prostřednictvím terminálu Square POS."
 
 msgid "{booked}/{total} Booked"
 msgstr "{booked}/{total} rezervace/í"
@@ -14164,3 +14938,6 @@ msgstr ""
 "„Datum a čas rezervace“ nastaví limit na základě data vytvoření rezervace, "
 "bez ohledu na datum a čas události.<br>Datum a čas zahájení akce jej nastaví "
 "na základě data a času zahájení akce."
+
+msgid "← Book another appointment"
+msgstr "← Rezervujte si další termín"

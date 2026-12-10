@@ -7,6 +7,9 @@ use ColibriWP\PageBuilder\PageBuilder;
 use ColibriWP\PageBuilder\ThemeHooks;
 use ColibriWP\Theme\PluginsManager;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function wpmu_get_classes() {
 
@@ -60,31 +63,6 @@ function colibri_wpmu_toggle_smush_lazy_load( $params ) {
 
 }
 
-
-// count downloads by proxying request to colibriwp.com
-add_filter( 'upgrader_package_options', function ( $options ) {
-
-	if ( array_get_value( $options, 'hook_extra.action', false ) !== 'install' ) {
-		return $options;
-	}
-
-	$package  = array_get_value( $options, 'package', '' );
-	$basename = basename( $package );
-	$name     = preg_replace( '#[0-9\.]+\.zip#', '', $basename );
-
-	$wpmu_plugins = colibri_wpmu_get_recommended_plugins();
-
-	foreach ( $wpmu_plugins as $wpmu_plugin ) {
-		$free_slug = array_get_value( $wpmu_plugin, 'slug', '' );
-		if ( $free_slug === $name ) {
-			$options['package'] = 'http://colibriwp.com/wp-download/plugin/' . $basename;
-
-			return $options;
-		}
-	}
-
-	return $options;
-} );
 
 function wpmu_plugin_is_suppressed( $suppressor ) {
 
@@ -544,7 +522,12 @@ function wpmu_recommendation_customize_register( $wp_customize ) {
 	} );
 
 	add_filter( 'extendbuilder_wp_data', function ( $data ) {
-		$manager          = PageBuilder::instance()->theme()->getPluginsManager();
+		$theme = PageBuilder::instance()->theme();
+		if ( ! $theme ) {
+			return $data;
+		}
+
+		$manager          = $theme->getPluginsManager();
 		$plugins          = colibri_wpmu_get_recommended_plugins();
 		$wpmu_plugin_data = [];
 
@@ -574,105 +557,6 @@ add_action( 'colibri_page_builder/ready', function () {
 
 } );
 
-
-add_action( 'admin_notices', function () {
-	/** @var PluginsManager $manager */
-
-
-	if ( get_transient( 'colibri_wpmu_forminator_hide_notice' ) || !colibri_plugin_is_compatible('forminator')) {
-		return;
-	}
-
-	//don't display notice after import
-	if ( Regenerate::getGeneratorCallback() === "site_imported_notice" ) {
-		return;
-	}
-
-
-	// check for of7
-	if ( ! function_exists( 'get_plugins' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-	}
-
-	$installed_plugins = get_plugins();
-	$active_plugins    = get_option( 'active_plugins', array() );
-
-	foreach ( array_keys( $installed_plugins ) as $plugin_path ) {
-		if ( strpos( $plugin_path, 'contact-form-7' ) === 0 && in_array( $plugin_path, $active_plugins ) ) {
-			return;
-		}
-	}
-
-
-	$manager = PageBuilder::instance()->theme()->getPluginsManager();
-	$status  = $manager->getPluginState( 'forminator' );
-
-	$link = add_query_arg(
-		array(
-			'page'                => 'colibri-wp-page-info',
-			'install_recommended' => 'forminator'
-		),
-		admin_url( 'themes.php' ) );
-
-	$text = $status === 'not-installed' ? 'Install Forminator' : 'Activate Forminator';
-
-	if ( $status !== PluginsManager::ACTIVE_PLUGIN ) {
-
-		?>
-        <div class="colibri-notice notice notice-warning is-dismissible wpmu-forminator-recommendation">
-            <style>
-                .colibri-wpmu-notice {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    padding: 4px 20px;
-                }
-
-                .colibri-wpmu-notice-col1 {
-                    margin-right: 20px;
-                }
-
-                .colibri-wpmu-notice-col1 h3 {
-                    font-size: 16px;
-                    font-weight: normal;
-                }
-
-            </style>
-            <div class="colibri-wpmu-notice">
-                <div class="colibri-wpmu-notice-col1">
-                    <h3>Colibri recommends <strong>Forminator</strong>, an expandable form builder plugin for WordPress.
-                    </h3>
-                </div>
-                <div class="colibri-wpmu-notice-col2">
-                    <a class="button button-primary" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html($text); ?></a>
-                </div>
-            </div>
-        </div>
-
-		<?php
-
-		add_action( 'admin_footer', function () {
-			?>
-            <script>
-                jQuery(function ($) {
-                    $(document).on('click', '.wpmu-forminator-recommendation .notice-dismiss', function () {
-                        $.post("<?php echo admin_url( "/admin-ajax.php" ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>", {
-                            action: 'colibri_wpmu_forminator_hide_notice',
-                            _wpnonce: '<?php echo wp_create_nonce('colibri_wpmu_forminator_hide_notice_nonce');//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>'
-                        })
-                    });
-                });
-            </script>
-			<?php
-		} );
-	}
-} );
-
-
-add_action( 'wp_ajax_colibri_wpmu_forminator_hide_notice', function () {
-	check_ajax_referer('colibri_wpmu_forminator_hide_notice_nonce');
-	set_transient( 'colibri_wpmu_forminator_hide_notice', true, WEEK_IN_SECONDS );
-} );
 
 function colibri_wpmu_activate_flag( $plugin_data, $functionName ) {
 	$plugin_path = WP_PLUGIN_DIR . "/" . $plugin_data['plugin_path'];

@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function set_shortcode_output($tag, $output) {
     $key = "colibri_shortcodes_output";
     $colibri_run = colibri_cache_get($key);

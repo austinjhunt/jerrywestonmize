@@ -32,7 +32,6 @@ use AmeliaBooking\Infrastructure\Repository\Coupon\CouponRepository;
 use AmeliaBooking\Infrastructure\Repository\Coupon\CouponServiceRepository;
 use AmeliaBooking\Infrastructure\Repository\Coupon\CouponPackageRepository;
 use AmeliaBooking\Infrastructure\WP\Translations\FrontendStrings;
-use Slim\Exception\ContainerValueNotFoundException;
 
 /**
  * Class CouponApplicationService
@@ -46,7 +45,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return int
      *
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      */
     public function add($coupon)
@@ -91,7 +89,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return boolean
      *
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      */
     public function update($oldCoupon, $newCoupon)
@@ -162,7 +159,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return boolean
      *
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      */
     public function delete($coupon)
@@ -203,7 +199,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return Coupon|null
      *
-     * @throws ContainerValueNotFoundException
      * @throws InvalidArgumentException
      * @throws QueryExecutionException
      * @throws CouponUnknownException
@@ -315,7 +310,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return boolean
      *
-     * @throws ContainerValueNotFoundException
      * @throws CouponInvalidException
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
@@ -374,7 +368,6 @@ class CouponApplicationService extends AbstractCouponApplicationService
      *
      * @return int
      *
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
      */
@@ -419,25 +412,30 @@ class CouponApplicationService extends AbstractCouponApplicationService
     }
 
     /**
+     * Remaining uses that can still receive this coupon.
+     * A coupon limit of 0 means there is no coupon-wide cap, so only the per-customer limit applies.
+     * null means neither limit is set and the coupon can be applied without a remaining-use count.
+     *
      * @param Coupon   $coupon
      * @param int|null $userId
      *
-     * @return int
+     * @return int|null
      *
-     * @throws ContainerValueNotFoundException
      * @throws QueryExecutionException
      * @throws InvalidArgumentException
      */
-    public function getAllowedCouponLimit($coupon, $userId)
+    public function getAllowedCouponLimit($coupon, $userId): ?int
     {
         if ($coupon->getCustomerLimit()->getValue()) {
             $maxLimit = $coupon->getCustomerLimit()->getValue();
 
             $used = $userId ? $this->getCustomerCouponUsedCount($coupon->getId()->getValue(), $userId) : 0;
+        } elseif (!$coupon->getLimit()->getValue()) {
+            return null;
         } else {
             $used = $coupon->getUsed()->getValue();
 
-            $maxLimit = $coupon->getLimit()->getValue() ?: ($used + 1);
+            $maxLimit = $coupon->getLimit()->getValue();
         }
 
         return $maxLimit - $used;

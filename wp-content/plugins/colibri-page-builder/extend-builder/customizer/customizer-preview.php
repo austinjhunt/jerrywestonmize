@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action('get_footer', function () {
     if (is_customize_preview()) {
         echo '<script id="extend-builder-preview-ui-json" type="template/json"></script>';
@@ -42,7 +46,7 @@ function registerPreviewAssets($wp_customize)
                     'jquery',
                     'jquery-ui-sortable',
                     'customize-preview'
-                ));
+                ), $ver, false);
 
             wp_enqueue_script('h-iframe', devUrl("iframe.js"), array(
                 'jquery',
@@ -50,13 +54,13 @@ function registerPreviewAssets($wp_customize)
                 'customize-preview',
                 'customize-selective-refresh',
                 'colibri'
-            ));
+            ), $ver, false);
 
             wp_enqueue_style('h-style', devUrl("dist/static/css/iframe.css"),
                 array(), $ver);
 
         } else {
-            wp_enqueue_style('h-style-vendor', builderUrl("vendor.css", "css"));
+            wp_enqueue_style('h-style-vendor', builderUrl("vendor.css", "css"), array(), $ver);
 
             wp_enqueue_script('h-iframe', builderUrl("iframe.js", "js"),
                 array(
@@ -65,7 +69,7 @@ function registerPreviewAssets($wp_customize)
                     'customize-preview',
                     'customize-selective-refresh',
                     'colibri'
-                ), $ver);
+                ), $ver, false);
 
             wp_enqueue_style('h-style', builderUrl("iframe.css", "css"),
                 array('h-style-vendor'), $ver);
@@ -74,6 +78,7 @@ function registerPreviewAssets($wp_customize)
         wp_enqueue_style('colibri-icons-style',
             builderUrl('colibri-icons-style.css'), array(), $ver);
 
+        // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- remote Google Fonts URL, a ?ver= has no effect on it.
         wp_enqueue_style('h-fonts',
             "//fonts.googleapis.com/css?family=Roboto:400,500,700,400italic|Material+Icons");
 

@@ -484,7 +484,8 @@ class SendingQueue extends APIEndpoint {
     if ($heldTasks && $this->hasParentSender($newsletter) && $this->scheduledTasksRepository->hasActiveSiblingIssue($newsletter)) {
       return [
         'code' => APIError::BAD_REQUEST,
-        'message' => __('Another issue of this post notification is being sent. Wait until it finishes, then send this one.', 'mailpoet'),
+        /* translators: A post notification regularly sends an email with the latest posts. Two of its emails can’t be sent at the same time, so this held email has to wait until the one being sent finishes. */
+        'message' => __('Another email of this post notification is being sent. Wait until it finishes, then send this email.', 'mailpoet'),
         'status' => Response::STATUS_BAD_REQUEST,
       ];
     }
@@ -583,15 +584,32 @@ class SendingQueue extends APIEndpoint {
   }
 
   /**
+   * A time zone campaign goes as a whole: its other unstarted batches are deleted too, e.g. one paused for the
+   * sender domain, which the hold does not mark.
+   *
    * @param ScheduledTaskEntity[]|null $heldTasks Loaded when not given.
    */
   private function deleteHeldCampaignQueues(NewsletterEntity $newsletter, ?array $heldTasks = null): void {
     $heldTasks = $heldTasks ?? $this->scheduledTasksRepository->findHeldOverdueForNewsletter($newsletter);
+    $queues = [];
+    $campaignIds = [];
     foreach ($heldTasks as $heldTask) {
       $heldQueue = $heldTask->getSendingQueue();
-      if ($heldQueue instanceof SendingQueueEntity) {
-        $this->timeZoneCampaignScheduler->deleteCampaignQueue($heldQueue);
+      if (!$heldQueue instanceof SendingQueueEntity) {
+        continue;
       }
+      $queues[spl_object_id($heldQueue)] = $heldQueue;
+      $campaignId = $this->timeZoneCampaignScheduler->getCampaignId($heldQueue);
+      if ($campaignId === null || isset($campaignIds[$campaignId])) {
+        continue;
+      }
+      $campaignIds[$campaignId] = true;
+      foreach ($this->timeZoneCampaignScheduler->getUnstartedCampaignQueues($heldQueue) as $campaignQueue) {
+        $queues[spl_object_id($campaignQueue)] = $campaignQueue;
+      }
+    }
+    foreach ($queues as $queue) {
+      $this->timeZoneCampaignScheduler->deleteCampaignQueue($queue);
     }
     if ($heldTasks) {
       $this->scheduledTasksRepository->flush();

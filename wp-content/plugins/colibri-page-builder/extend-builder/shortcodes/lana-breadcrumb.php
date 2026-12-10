@@ -12,7 +12,6 @@
 
 namespace ExtendBuilder;
 defined('ABSPATH') or die();
-define('LANA_BREADCRUMB_VERSION', '1.0.5');
 
 /**
  * Lana Breadcrumb

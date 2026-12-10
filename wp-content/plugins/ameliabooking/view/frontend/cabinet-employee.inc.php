@@ -5,6 +5,7 @@
  */
 
 ?>
+<?php $ameliaMountId = \AmeliaBooking\Infrastructure\WP\ShortcodeService\AmeliaBookingShortcodeService::generateMountId(); ?>
 
 <?php
 if (!empty($_GET['page']) && !empty($_GET['code'])) {
@@ -31,6 +32,8 @@ window.history.replaceState(null, null, ameliaCodeUrl);
       'trigger': '<?php echo esc_js($atts['trigger']); ?>',
       'counter': '<?php echo esc_js($atts['counter']); ?>',
       'cabinetType': 'employee',
+      'rootForm': 'customerPanel',
+      'mountId': '<?php echo esc_js($ameliaMountId); ?>',
       'appointments': '<?php echo esc_js($atts['appointments']); ?>',
       'events': '<?php echo esc_js($atts['events']); ?>',
       'profile': '<?php echo $atts['profile-hidden'] == '1' ? 1 : ''; ?>'
@@ -53,7 +56,7 @@ window.history.replaceState(null, null, ameliaCodeUrl);
 
 <div
     id="amelia-v2-booking-<?php echo esc_attr($atts['counter']); ?>"
-    class="amelia-v2-booking <?php echo $atts['trigger'] !== '' ? ' amelia-skip-load amelia-skip-load-' . $atts['counter'] : ''; ?>"
+    class="amelia-v2-booking <?php echo $atts['trigger'] !== '' ? ' amelia-skip-load amelia-skip-load-' . esc_attr($atts['counter']) : ''; ?>"
+    data-amelia-mount="<?php echo esc_attr($ameliaMountId); ?>"
 >
-    <customer-panel-wrapper></customer-panel-wrapper>
 </div>

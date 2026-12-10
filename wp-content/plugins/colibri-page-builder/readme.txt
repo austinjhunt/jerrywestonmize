@@ -1,12 +1,14 @@
-=== Colibri Page Builder ===
+=== Colibri Page Builder  ===
 
 Contributors: ExtendThemes
-Tags:  page builder, editor, landing page, drag-and-drop, colibri, visual editor, wysiwyg, design, website builder, landing page builder, front-end builder
-Stable tag: 1.0.392
+Tags: page builder, drag-and-drop, landing page, visual editor, website builder
+Stable tag: 1.0.409
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
+
+Drag and drop page builder for the ColibriWP theme and its child themes.
 
 == Description ==
 

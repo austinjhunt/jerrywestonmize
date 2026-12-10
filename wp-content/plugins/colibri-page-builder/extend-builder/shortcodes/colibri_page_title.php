@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_shortcode( 'colibri_page_title', function ( $atts ) {
 	ob_start();
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

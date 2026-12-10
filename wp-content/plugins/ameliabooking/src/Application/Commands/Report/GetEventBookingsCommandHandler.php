@@ -11,12 +11,15 @@ use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
 use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
 use AmeliaBooking\Application\Services\Payment\PaymentApplicationService;
-use AmeliaBooking\Domain\Entity\Booking\Event\CustomerBookingEventTicket;
+use AmeliaBooking\Application\Services\User\UserApplicationService;
+use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Entities;
+use AmeliaBooking\Domain\Entity\User\AbstractUser;
 use AmeliaBooking\Domain\Entity\User\Customer;
 use AmeliaBooking\Domain\Services\DateTime\DateTimeService;
 use AmeliaBooking\Domain\Services\Report\ReportServiceInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException;
 use AmeliaBooking\Infrastructure\Repository\Booking\Appointment\CustomerBookingRepository;
 use AmeliaBooking\Infrastructure\WP\Translations\BackendStrings;
 
@@ -31,22 +34,31 @@ class GetEventBookingsCommandHandler extends CommandHandler
      * @param GetEventBookingsCommand $command
      *
      * @return CommandResult
-     * @throws \Slim\Exception\ContainerValueNotFoundException
      * @throws AccessDeniedException
-     * @throws \AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException
-     * @throws \AmeliaBooking\Infrastructure\Common\Exceptions\QueryExecutionException
+     * @throws InvalidArgumentException
+     * @throws QueryExecutionException
      */
-    public function handle(GetEventBookingsCommand $command)
+    public function handle(GetEventBookingsCommand $command): CommandResult
     {
-        if (!$command->getPermissionService()->currentUserCanRead(Entities::EVENTS)) {
-            throw new AccessDeniedException('You are not allowed to read events.');
-        }
+        /** @var AbstractUser $user */
+        $user = $command->authorize();
 
         $result = new CommandResult();
 
         $this->checkMandatoryFields($command);
 
         $params = $command->getField('params');
+
+        /** @var UserApplicationService $userAS */
+        $userAS = $this->container->get('application.user.service');
+
+        if ($user && $userAS->isAmeliaUser($user) && $userAS->isCustomer($user)) {
+            $params['customers'] = [$user->getId()->getValue()];
+        }
+
+        if ($user && $user->getType() === AbstractUser::USER_ROLE_PROVIDER) {
+            $params['providers'] = [$user->getId()->getValue()];
+        }
 
         if (!empty($params['dates'])) {
             if (!empty($params['dates'][0])) {
@@ -71,7 +83,7 @@ class GetEventBookingsCommandHandler extends CommandHandler
 
         $rows = [];
 
-        $fields = $command->getField('params')['fields'];
+        $fields = $command->getField('params')['fields'] ?? [];
 
         $delimiter = $command->getField('params')['delimiter'];
 
@@ -81,6 +93,18 @@ class GetEventBookingsCommandHandler extends CommandHandler
         $row = [];
 
         $bookingIds = $bookingRepository->getEventBookingIdsByCriteria($params);
+
+        if (empty($bookingIds)) {
+            $reportService->generateReport(
+                [],
+                BackendStrings::get('red_event_bookings_export'),
+                $delimiter
+            );
+
+            $result->setAttachment(true);
+
+            return $result;
+        }
 
         $bookings = $bookingRepository->getEventBookingsByIds(
             $bookingIds,
@@ -159,7 +183,6 @@ class GetEventBookingsCommandHandler extends CommandHandler
             if (in_array('booked', $fields, true)) {
                 $persons = $booking['persons'];
                 if (!empty($booking['event']['customPricing']) && !empty($booking['ticketsData'])) {
-                    /** @var CustomerBookingEventTicket $bookedTicket */
                     foreach ($booking['ticketsData'] as $bookedTicket) {
                         $persons += $bookedTicket['persons'];
                     }

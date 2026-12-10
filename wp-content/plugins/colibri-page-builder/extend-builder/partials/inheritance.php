@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function get_post_type() {
     global $wp_query;
     if ( isset( $wp_query ) ) {

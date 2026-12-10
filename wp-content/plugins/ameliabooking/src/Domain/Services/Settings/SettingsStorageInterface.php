@@ -25,6 +25,16 @@ interface SettingsStorageInterface
     public function getCategorySettings($settingCategoryKey);
 
     /**
+     * Read one setting group from the persisted option, bypassing the in-memory cache.
+     *
+     * @param string $settingCategoryKey
+     * @param string $settingKey
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getPersistedCategorySetting(string $settingCategoryKey, string $settingKey): ?array;
+
+    /**
      * @return mixed
      */
     public function getAllSettings();
@@ -40,9 +50,9 @@ interface SettingsStorageInterface
     public function getFrontendSettings();
 
     /**
-     * @return mixed
+     * @return array
      */
-    public function getBackendSettings();
+    public function getBackendSettings(): array;
 
     /**
      * @param $settingCategoryKey
@@ -64,7 +74,7 @@ interface SettingsStorageInterface
     /**
      * @param $settings
      *
-     * @return mixed
+     * @return bool
      */
-    public function setAllSettings($settings);
+    public function setAllSettings($settings): bool;
 }

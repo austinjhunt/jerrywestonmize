@@ -55,16 +55,8 @@ use Throwable;
  *
  * @package AmeliaBooking\Application\Services\Reservation
  */
-class PackageReservationService extends AppointmentReservationService
+class PackageReservationService extends AbstractPackageReservationService
 {
-    /**
-     * @return string
-     */
-    public function getType()
-    {
-        return Entities::PACKAGE;
-    }
-
     /**
      * @param array       $appointmentData
      * @param Reservation $reservation
@@ -180,6 +172,9 @@ class PackageReservationService extends AppointmentReservationService
             );
         }
 
+        $appointmentData['bookings'][0]['coupon'] = null;
+
+        $appointmentData['bookings'][0]['couponId'] = null;
 
         /** @var PackageCustomer $packageCustomer */
         $packageCustomer = $packageApplicationService->addPackageCustomer(
@@ -456,6 +451,10 @@ class PackageReservationService extends AppointmentReservationService
                         'phone'           => $customer->getPhone()->getValue(),
                         'countryPhoneIso' => $customer->getCountryPhoneIso() ?
                             $customer->getCountryPhoneIso()->getValue() : null,
+                        'birthday'        => $this->normalizeCustomerBirthday(
+                            $requestData['bookings'][0]['customer']['birthday']
+                                ?? ($customer->getBirthday() ? $customer->getBirthday()->getValue() : null)
+                        ),
                         'subscribeToMailchimp' => $this->isMailchimpSubscriptionRequested($requestData),
                     ],
                     'persons'      => 1,
@@ -542,6 +541,7 @@ class PackageReservationService extends AppointmentReservationService
                         'lastName'        => $customer['lastName'],
                         'phone'           => $customer['phone'],
                         'countryPhoneIso' => $customer['countryPhoneIso'],
+                        'birthday'        => $this->normalizeCustomerBirthday($customer['birthday'] ?? null),
                     ],
                     'persons'      => 1,
                     'extras'       => [],
@@ -569,6 +569,7 @@ class PackageReservationService extends AppointmentReservationService
                     'lastName'        => $customer['lastName'],
                     'phone'           => $customer['phone'],
                     'countryPhoneIso' => $customer['countryPhoneIso'],
+                    'birthday'        => $this->normalizeCustomerBirthday($customer['birthday'] ?? null),
                 ]
             )
         ];
@@ -683,299 +684,12 @@ class PackageReservationService extends AppointmentReservationService
     }
 
     /**
-     * @param CustomerBooking|null $booking
-     * @param Package              $bookable
-     * @param bool                 $invoice
-     *
-     * @return array
-     * @throws InvalidArgumentException
-     */
-    public function getPaymentAmount($booking, $bookable, $invoice = false)
-    {
-        /** @var TaxApplicationService $taxApplicationService */
-        $taxApplicationService = $this->container->get('application.tax.service');
-
-        /** @var Tax $packageTax */
-        $packageTax = $booking ? $this->getTax($booking->getTax()) : null;
-
-        $price = $bookable->getPrice()->getValue();
-
-        if (!$bookable->getCalculatedPrice()->getValue() && $bookable->getDiscount()->getValue()) {
-            $subtraction = $price / 100 * ((float)$bookable->getDiscount()->getValue() ?: 0);
-
-            $price = $bookable->getPrice()->getValue() - $subtraction;
-        }
-
-        $bookingPrice = $price;
-
-        $hasIncludedTax = $packageTax && !$packageTax->getExcluded()->getValue();
-        $hasCoupon = $booking && $booking->getCoupon();
-
-        if ($hasIncludedTax) {
-            // Always calculate base price for invoiceSubtotal
-            $invoiceSubtotal = $taxApplicationService->getBasePrice($price, $packageTax);
-
-            // Only adjust $price if a coupon is applied
-            if ($hasCoupon) {
-                $price = $invoiceSubtotal;
-            }
-        } else {
-            $invoiceSubtotal = $price;
-        }
-
-        $priceForTax = $invoiceSubtotal;
-
-        $subtraction = 0;
-
-        $reductionAmount = [
-            'deduction' => 0,
-            'discount'  => 0,
-        ];
-
-        if ($booking && $booking->getCoupon()) {
-            $reductionAmount['discount'] = $price / 100 * ($booking->getCoupon()->getDiscount()->getValue() ?: 0);
-
-            $reductionAmount['deduction'] = $booking->getCoupon()->getDeduction()->getValue();
-
-            $subtraction = $reductionAmount['discount'] + $reductionAmount['deduction'];
-
-            $price = max($price - $subtraction, 0);
-
-            $priceForTax = $price;
-        }
-
-        $invoiceTax = 0;
-        if ($packageTax) {
-            $invoiceTax = $this->getTaxAmount($packageTax, $priceForTax);
-        }
-
-        if ($packageTax && ($packageTax->getExcluded()->getValue() || $subtraction)) {
-            $price += $this->getTaxAmount($packageTax, $price);
-        }
-
-        $price = (float)max(round($price, 2), 0);
-
-        return [
-            'price' => apply_filters('amelia_modify_payment_amount', $price, $booking),
-            'discount' => $reductionAmount['discount'],
-            'deduction' => $reductionAmount['deduction'],
-            'unit_price' => $bookingPrice,
-            'qty'        => 1,
-            'tax'        => $packageTax ? $this->getTaxAmount($packageTax, $invoiceSubtotal) : 0,
-            'bookable'   => round($invoiceSubtotal, 4),
-            'subtotal'   => round($invoiceSubtotal, 4),
-            'total_tax'  => $invoiceTax,
-            'tax_rate'   => $packageTax ? $this->getTaxRate($packageTax) : '',
-            'tax_type'   => $packageTax ? $packageTax->getType()->getValue() : '',
-            'tax_excluded' => $packageTax ? $packageTax->getExcluded()->getValue() : false,
-            'full_discount' => $reductionAmount['discount'] + $reductionAmount['deduction']
-        ];
-    }
-
-    /**
-     * @param Payment $payment
-     * boolean $fromLink
-     *
-     * @return CommandResult
-     * @throws InvalidArgumentException
-     * @throws Exception
-     */
-    public function getReservationByPayment($payment, $fromLink = false)
-    {
-        $result = new CommandResult();
-
-        /** @var AppointmentRepository $appointmentRepository */
-        $appointmentRepository = $this->container->get('domain.booking.appointment.repository');
-
-        /** @var CustomerRepository $customerRepository */
-        $customerRepository = $this->container->get('domain.users.customers.repository');
-
-        /** @var LocationRepository $locationRepository */
-        $locationRepository = $this->container->get('domain.locations.repository');
-
-        /** @var PackageRepository $packageRepository */
-        $packageRepository = $this->container->get('domain.bookable.package.repository');
-
-        /** @var PackageCustomerServiceRepository $packageCustomerServiceRepository */
-        $packageCustomerServiceRepository = $this->container->get('domain.bookable.packageCustomerService.repository');
-
-        /** @var BookableApplicationService $bookableAS */
-        $bookableAS = $this->container->get('application.bookable.service');
-
-        /** @var Collection $packageCustomerServices */
-        $packageCustomerServices = $packageCustomerServiceRepository->getByCriteria(
-            ['packagesCustomers' => [$payment->getPackageCustomerId()->getValue()]]
-        );
-
-        $packageId = null;
-
-        $customerId = null;
-
-        $packageCustomerId = null;
-
-        $packageCustomer = null;
-
-        /** @var PackageCustomerService $packageCustomerService */
-        foreach ($packageCustomerServices->getItems() as $packageCustomerService) {
-            $packageId = $packageCustomerService->getPackageCustomer()->getPackageId()->getValue();
-
-            $customerId = $packageCustomerService->getPackageCustomer()->getCustomerId()->getValue();
-
-            $packageCustomerId = $packageCustomerService->getPackageCustomer()->getId()->getValue();
-
-            $packageCustomer = $packageCustomerService->getPackageCustomer();
-
-            break;
-        }
-
-        /** @var Package $package */
-        $package = $packageId ? $packageRepository->getById($packageId) : null;
-
-        $packageData = [];
-
-        /** @var Collection $appointments */
-        $appointments = $appointmentRepository->getFiltered(
-            ['packageCustomerServices' => $packageCustomerServices->keys()]
-        );
-
-        $firstBooking = null;
-
-        $firstAppointment = null;
-
-        $firstService = null;
-
-        /** @var Appointment $packageAppointment */
-        foreach ($appointments->getItems() as $packageAppointment) {
-            if ($packageAppointment->getLocationId()) {
-                /** @var Location $location */
-                $location = $locationRepository->getById($packageAppointment->getLocationId()->getValue());
-
-                $packageAppointment->setLocation($location);
-            }
-
-            /** @var CustomerBooking $packageBooking */
-            foreach ($packageAppointment->getBookings()->getItems() as $packageBooking) {
-                if (
-                    $packageBooking->getPackageCustomerService() &&
-                    in_array(
-                        $packageBooking->getPackageCustomerService()->getId()->getValue(),
-                        $packageCustomerServices->keys()
-                    )
-                ) {
-                    /** @var Service $packageService */
-                    $packageService = $bookableAS->getAppointmentService(
-                        $packageAppointment->getServiceId()->getValue(),
-                        $packageAppointment->getProviderId()->getValue()
-                    );
-
-                    if ($firstBooking === null) {
-                        $firstBooking = $packageBooking;
-
-                        $this->setToken($firstBooking);
-
-                        $firstAppointment = $packageAppointment;
-
-                        $firstService = $packageService;
-
-                        continue;
-                    }
-
-                    $packageData[] = [
-                        'type'                     => Entities::APPOINTMENT,
-                        Entities::APPOINTMENT      => $packageAppointment->toArray(),
-                        Entities::BOOKING          => $packageBooking->toArray(),
-                        'appointmentStatusChanged' => true,
-                        'utcTime'                  => $this->getBookingPeriods(
-                            $packageAppointment,
-                            $packageBooking,
-                            $packageService
-                        ),
-                        'isRetry'                  => !$fromLink,
-                        'fromLink'                 => $fromLink
-                    ];
-                }
-            }
-        }
-
-        /** @var AbstractUser $customer */
-        $customer = $customerRepository->getById($customerId);
-
-        $customerCabinetUrl = '';
-
-        if ($customer->getEmail() && $customer->getEmail()->getValue()) {
-            /** @var HelperService $helperService */
-            $helperService = $this->container->get('application.helper.service');
-
-            $locale = '';
-
-            if ($firstBooking && $firstBooking->getInfo() && $firstBooking->getInfo()->getValue()) {
-                $info = json_decode($firstBooking->getInfo()->getValue(), true);
-
-                $locale = !empty($info['locale']) ? $info['locale'] : '';
-            }
-
-            $customerCabinetUrl = $helperService->getCustomerCabinetUrl(
-                $customer->getEmail()->getValue(),
-                'email',
-                null,
-                null,
-                $locale
-            );
-        }
-
-        /** @var PackageCustomerRepository $packageCustomerRepository */
-        $packageCustomerRepository = $this->container->get('domain.bookable.packageCustomer.repository');
-
-        $packageCustomerToken = null;
-
-        if ($packageCustomerId) {
-            $packageToken = $packageCustomerRepository->getToken($packageCustomerId);
-
-            $packageCustomerToken = !empty($packageToken['token']) ? $packageToken['token'] : null;
-        }
-
-        $result->setData(
-            [
-                'type'                     => Entities::APPOINTMENT,
-                Entities::APPOINTMENT      => $firstAppointment ? $firstAppointment->toArray() : null,
-                Entities::BOOKING          => $firstBooking ? $firstBooking->toArray() : null,
-                'customer'                 => $customer->toArray(),
-                'packageId'                => $packageId,
-                'recurring'                => $packageData,
-                'appointmentStatusChanged' => false,
-                'utcTime'                  => $firstAppointment && $firstBooking ? $this->getBookingPeriods(
-                    $firstAppointment,
-                    $firstBooking,
-                    $firstService
-                ) : [],
-                'bookable'                 => $package ? $package->toArray() : null,
-                'isRetry'                  => !$fromLink,
-                'fromLink'                 => $fromLink,
-                'paymentId'                => $payment->getId()->getValue(),
-                'packageCustomer'          => $packageCustomer->toArray(),
-                'packageCustomerId'        => $packageCustomerId,
-                'packageCustomerToken'     => $packageCustomerToken,
-                'payment'                  => [
-                    'id'           => $payment->getId()->getValue(),
-                    'amount'       => $payment->getAmount()->getValue(),
-                    'gateway'      => $payment->getGateway()->getName()->getValue(),
-                    'gatewayTitle' => $payment->getGatewayTitle() ? $payment->getGatewayTitle()->getValue() : '',
-                    'invoiceNumber' => $payment->getInvoiceNumber() ? $payment->getInvoiceNumber()->getValue() : '',
-                ],
-                'customerCabinetUrl'       => $customerCabinetUrl,
-            ]
-        );
-
-        return $result;
-    }
-
-    /**
      * @param array $data
      *
      * @return void
      * @throws QueryExecutionException
      */
-    public function manageTaxes(&$data)
+    public function manageTaxes(&$data): void
     {
         /** @var TaxApplicationService $taxAS */
         $taxAS = $this->container->get('application.tax.service');
@@ -983,13 +697,17 @@ class PackageReservationService extends AppointmentReservationService
         /** @var SettingsService $settingsService */
         $settingsService = $this->container->get('domain.settings.service');
 
-        if ($settingsService->isFeatureEnabled('tax')) {
-            $data['tax'] = $taxAS->getTaxData(
-                $data['packageId'],
-                Entities::PACKAGE,
-                $taxAS->getAll()
-            );
+        if (!$settingsService->isFeatureEnabled('tax')) {
+            $data['tax'] = null;
+
+            return;
         }
+
+        $data['tax'] = $taxAS->getTaxData(
+            $data['packageId'],
+            Entities::PACKAGE,
+            $taxAS->getAll()
+        );
     }
 
     /**
@@ -1075,5 +793,54 @@ class PackageReservationService extends AppointmentReservationService
         $packageBookings = $packageCustomerRepository->getFiltered([$bookingId]);
 
         return $packageBookings->length() > 0 ? $packageBookings->getItem($bookingId) : null;
+    }
+
+    public function getReservationPaymentSummary($reservation): array
+    {
+        /** @var AbstractDepositApplicationService $depositAS */
+        $depositAS = $this->container->get('application.deposit.service');
+
+        /** @var Package $bookable */
+        $bookable = $reservation->getBookable();
+
+        /** @var PackageCustomer $packageCustomer */
+        $packageCustomer = $reservation->getPackageCustomer();
+
+        $paymentAmountData = $this->getPaymentAmount($packageCustomer, $bookable);
+
+        $depositAmount = $reservation->getApplyDeposit()->getValue() ?
+            $depositAS->calculateDepositAmount(
+                $paymentAmountData['price'],
+                $bookable,
+                1
+            ) : 0;
+
+        return [
+            [
+                'prepaid'        => true,
+                'entityId'       => $reservation->getBookable()->getId()->getValue(),
+                // whether 'deposit' is what is due now for this item, or its whole amount is
+                'depositApplied' => $reservation->getApplyDeposit()->getValue(),
+                'deposit'        => $depositAmount,
+                'subtotal'       => $paymentAmountData['subtotal'],
+                'bookable'       => $paymentAmountData['bookable'],
+                'discount'       => $paymentAmountData['discount'] + $paymentAmountData['deduction'],
+                'tax'            => $paymentAmountData['total_tax'],
+            ]
+        ];
+    }
+
+    public function getBookingPaymentSummary($booking): array
+    {
+        /** @var Package $bookable */
+        $bookable = PackageFactory::create(
+            [
+                'price'           => $booking->getPrice()->getValue(),
+                'calculatedPrice' => false,
+                'discount'        => 0,
+            ]
+        );
+
+        return parent::getCommonBookingPaymentSummary($booking, $bookable);
     }
 }

@@ -4,6 +4,8 @@ namespace AmeliaBooking\Application\Commands\Mailchimp;
 
 use AmeliaBooking\Application\Commands\CommandHandler;
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Common\Exceptions\AccessDeniedException;
+use AmeliaBooking\Domain\Entity\Entities;
 use AmeliaBooking\Infrastructure\Services\Mailchimp\AbstractMailchimpService;
 use Interop\Container\Exception\ContainerException;
 
@@ -19,9 +21,14 @@ class GetMailchimpAuthURLCommandHandler extends CommandHandler
      *
      * @return CommandResult
      * @throws ContainerException
+     * @throws AccessDeniedException
      */
-    public function handle(GetMailchimpAuthURLCommand $command)
+    public function handle(GetMailchimpAuthURLCommand $command): CommandResult
     {
+        if (!$this->getContainer()->getPermissionsService()->currentUserCanWrite(Entities::SETTINGS)) {
+            throw new AccessDeniedException('You are not allowed to write settings.');
+        }
+
         $result = new CommandResult();
 
         /** @var AbstractMailchimpService $mailchimpService */

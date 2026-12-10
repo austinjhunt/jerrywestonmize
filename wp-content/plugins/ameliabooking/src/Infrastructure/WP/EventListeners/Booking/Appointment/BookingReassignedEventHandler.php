@@ -8,6 +8,7 @@
 namespace AmeliaBooking\Infrastructure\WP\EventListeners\Booking\Appointment;
 
 use AmeliaBooking\Application\Commands\CommandResult;
+use AmeliaBooking\Application\Services\Booking\AppointmentApplicationService;
 use AmeliaBooking\Application\Services\Booking\BookingApplicationService;
 use AmeliaBooking\Application\Services\Booking\IcsApplicationService;
 use AmeliaBooking\Application\Services\Integration\ApplicationIntegrationService;
@@ -145,16 +146,21 @@ class BookingReassignedEventHandler
 
             if ($oldAppointmentStatusChanged || $bookingEmployeeChanged) {
                 $applicationNotificationService->sendAppointmentProviderStatusNotifications(
-                    $oldAppointment
+                    $oldAppointment,
+                    null,
+                    [
+                        'sendPush' => !$bookingEmployeeChanged,
+                    ]
                 );
+            }
+
+            if ($bookingEmployeeChanged) {
+                $applicationNotificationService->sendAppointmentAssignedNotification($oldAppointment);
             }
 
             $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
                 $oldAppointment,
-                $oldAppointment->getBookings(),
-                true,
-                true,
-                false
+                $oldAppointment->getBookings()
             );
 
             if (
@@ -173,7 +179,9 @@ class BookingReassignedEventHandler
 
                 $applicationNotificationService->sendAppointmentRescheduleNotifications(
                     $oldAppointment,
-                    !$bookingEmployeeChanged
+                    [
+                        'notifyProvider' => !$bookingEmployeeChanged,
+                    ]
                 );
             }
 
@@ -186,9 +194,11 @@ class BookingReassignedEventHandler
             ) {
                 $applicationNotificationService->sendAppointmentUpdatedNotifications(
                     $oldAppointment,
-                    $bookingEmployeeChanged,
-                    $oldAppointmentStatus === BookingStatus::APPROVED,
-                    !$oldAppointmentStatusChanged && !$bookingRescheduled
+                    [
+                        'changedProviderId' => $bookingEmployeeChanged,
+                        'notifyProvider'    => $oldAppointmentStatus === BookingStatus::APPROVED,
+                        'notifyCustomers'   => !$oldAppointmentStatusChanged && !$bookingRescheduled,
+                    ]
                 );
             }
 
@@ -199,9 +209,10 @@ class BookingReassignedEventHandler
             ) {
                 $applicationNotificationService->sendAppointmentUpdatedNotifications(
                     $oldAppointment,
-                    null,
-                    !$bookingEmployeeChanged,
-                    !$bookingEmployeeChanged
+                    [
+                        'notifyProvider'  => !$bookingEmployeeChanged,
+                        'notifyCustomers' => !$bookingEmployeeChanged,
+                    ]
                 );
             }
 
@@ -227,9 +238,10 @@ class BookingReassignedEventHandler
             if ($bookingEmployeeChanged) {
                 $applicationNotificationService->sendAppointmentUpdatedNotifications(
                     $oldAppointment,
-                    $bookingEmployeeChanged,
-                    false,
-                    true
+                    [
+                        'changedProviderId' => $bookingEmployeeChanged,
+                        'notifyProvider'    => false,
+                    ]
                 );
             }
         } else {
@@ -251,10 +263,7 @@ class BookingReassignedEventHandler
 
             $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
                 $oldAppointment,
-                $oldAppointment->getBookings(),
-                true,
-                true,
-                false
+                $oldAppointment->getBookings()
             );
         }
 
@@ -288,18 +297,23 @@ class BookingReassignedEventHandler
 
                 $applicationNotificationService->sendAppointmentRescheduleNotifications(
                     $newAppointment,
-                    true,
-                    true
+                    [
+                        'sendPush' => !$bookingEmployeeChanged,
+                    ]
                 );
 
                 $webHookService->process(self::TIME_UPDATED, $newAppointment->toArray(), []);
             } elseif ($bookingEmployeeChanged) {
                 $applicationNotificationService->sendAppointmentUpdatedNotifications(
                     $newAppointment,
-                    $bookingEmployeeChanged,
-                    true,
-                    true
+                    [
+                        'changedProviderId' => $bookingEmployeeChanged,
+                    ]
                 );
+            }
+
+            if ($bookingEmployeeChanged) {
+                $applicationNotificationService->sendAppointmentAssignedNotification($newAppointment);
             }
 
             return;
@@ -325,16 +339,28 @@ class BookingReassignedEventHandler
 
         if ($existingAppointmentStatusChanged) {
             $applicationNotificationService->sendAppointmentProviderStatusNotifications(
-                $existingAppointment
+                $existingAppointment,
+                null,
+                [
+                    'sendPush' => !$bookingEmployeeChanged,
+                ]
+            );
+        }
+
+        if ($bookingEmployeeChanged) {
+            /** @var AppointmentApplicationService $appointmentAS */
+            $appointmentAS = $container->get('application.booking.appointment.service');
+
+            // The commanded booking has no customer loaded; the existing appointment's copy does.
+            $applicationNotificationService->sendAppointmentAssignedNotification(
+                $existingAppointment,
+                $appointmentAS->getAppointmentBooking($existingAppointment, $booking->getId()->getValue())
             );
         }
 
         $applicationNotificationService->sendAppointmentCustomersStatusNotifications(
             $existingAppointment,
-            $existingAppointment->getBookings(),
-            true,
-            true,
-            false
+            $existingAppointment->getBookings()
         );
 
         $existingAppointment->setBookings(new Collection());
@@ -351,15 +377,18 @@ class BookingReassignedEventHandler
 
             $applicationNotificationService->sendAppointmentRescheduleNotifications(
                 $existingAppointment,
-                false,
-                true
+                [
+                    'notifyProvider' => false,
+                ]
             );
         } elseif ($bookingEmployeeChanged && !$existingAppointmentStatusChanged) {
             $applicationNotificationService->sendAppointmentUpdatedNotifications(
                 $existingAppointment,
-                $bookingEmployeeChanged,
-                false,
-                $existingAppointmentStatusChanged
+                [
+                    'changedProviderId' => $bookingEmployeeChanged,
+                    'notifyProvider'    => false,
+                    'notifyCustomers'   => false,
+                ]
             );
         }
     }

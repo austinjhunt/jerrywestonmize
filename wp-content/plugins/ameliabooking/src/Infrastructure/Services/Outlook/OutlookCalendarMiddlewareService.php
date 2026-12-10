@@ -4,6 +4,8 @@ namespace AmeliaBooking\Infrastructure\Services\Outlook;
 
 use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Domain\Services\Settings\SettingsService;
+use AmeliaBooking\Infrastructure\Repository\User\ProviderRepository;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 use AmeliaVendor\GuzzleHttp\Exception\GuzzleException;
 use Exception;
 use Microsoft\Kiota\Abstractions\ApiException as GraphException;
@@ -19,59 +21,37 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
     private $outlookUserInfoUrl;
     /** @var LoggerInterface */
     private $logger;
+    /** @var ProviderRepository */
+    private $providerRepository;
+    /** @var MiddlewareConnectService */
+    private $connectService;
 
     /**
      * OutlookCalendarMiddlewareService constructor.
      *
-     * @param SettingsService $settingsService
-     * @param LoggerInterface $logger
+     * @param SettingsService          $settingsService
+     * @param LoggerInterface          $logger
+     * @param ProviderRepository       $providerRepository
+     * @param MiddlewareConnectService $connectService
      */
-    public function __construct(SettingsService $settingsService, LoggerInterface $logger)
-    {
+    public function __construct(
+        SettingsService $settingsService,
+        LoggerInterface $logger,
+        ProviderRepository $providerRepository,
+        MiddlewareConnectService $connectService
+    ) {
         $this->service = $settingsService;
         $this->outlookCalendarSettings = $settingsService->getCategorySettings('outlookCalendar');
         $this->graph = new OutlookGraphClient();
         $this->outlookUserInfoUrl = self::OUTLOOK_USER_INFO_URL;
         $this->logger = $logger->channel(LoggerInterface::CHANNEL_SYNC);
+        $this->providerRepository = $providerRepository;
+        $this->connectService = $connectService;
     }
 
-    public function getAuthUrl(?int $providerId, ?string $returnUrl, bool $isBackend): ?string
+    public function getAuthUrl(?int $providerId, ?string $returnUrl): ?string
     {
-        $ajaxUrl = admin_url('admin-ajax.php', '');
-        $params = [
-            'admin_ajax_url' => $ajaxUrl,
-            'providerId' => $providerId,
-            'returnUrl' => $returnUrl,
-            'isBackend' => $isBackend,
-        ];
-
-        $url = AMELIA_MIDDLEWARE_URL . 'outlook/authorization/url?' . http_build_query($params);
-
-        $ch = curl_init($url);
-
-        // Check if curl initialization failed
-        if ($ch === false) {
-            $this->logger->error(
-                'OutlookCalendar: Failed to initialize curl for authorization URL',
-                [
-                    'endpoint'   => 'outlook/authorization/url',
-                    'providerId' => $providerId,
-                ]
-            );
-            return null;
-        }
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-        $response = curl_exec($ch);
-
-        $url = null;
-        if ($response) {
-            $response = json_decode($response, true);
-            $url      = $response['result'];
-        }
-
-        return $url;
+        return $this->connectService->getStartUrl('outlook', AMELIA_MIDDLEWARE_URL, $providerId, $returnUrl);
     }
 
     /**
@@ -175,19 +155,31 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
 
         $graph = new OutlookGraphClient();
 
+        $isProviderToken = $providerOutlookCalendar && isset($providerOutlookCalendar['token']);
+
         if ($this->isAccessTokenExpired($accessToken)) {
             $refreshToken = $accessToken['refresh_token'] ?? null;
             $newAccessToken = $refreshToken ? $this->getRefreshAccessToken($refreshToken) : null;
 
             if (!$newAccessToken) {
                 $this->logger->error(
-                    'OutlookCalendar: Failed to refresh access token'
+                    'OutlookCalendar: Failed to refresh access token',
+                    [
+                        'accountId'   => $providerOutlookCalendar['id'] ?? null,
+                        'tokenSource' => $isProviderToken ? 'provider' : 'globalSettings',
+                        'tokenIssued' => isset($accessToken['created'])
+                            ? gmdate('Y-m-d H:i:s', (int)$accessToken['created']) . ' UTC'
+                            : null,
+                    ]
                 );
                 return null;
             }
 
-            // Only update global settings if not using provider-specific token
-            if (!$providerOutlookCalendar || !isset($providerOutlookCalendar['token'])) {
+            // The refreshed token must be stored, otherwise the connect-time refresh token keeps being
+            // reused and Microsoft rejects it once its own 90 day window elapses (AMR-2563).
+            if ($isProviderToken) {
+                $this->persistProviderAccessToken($providerOutlookCalendar, $newAccessToken);
+            } else {
                 $this->outlookCalendarSettings['accessToken'] = json_encode($newAccessToken);
                 $this->service->setCategorySettings('outlookCalendar', $this->outlookCalendarSettings);
             }
@@ -198,6 +190,43 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
         }
 
         return $graph;
+    }
+
+    /**
+     * Store a refreshed token back on the employee's Outlook Calendar account row
+     *
+     * @param array $providerOutlookCalendar
+     * @param array $newAccessToken
+     *
+     * @return void
+     */
+    private function persistProviderAccessToken(array $providerOutlookCalendar, array $newAccessToken): void
+    {
+        $accountId = !empty($providerOutlookCalendar['id']) ? (int)$providerOutlookCalendar['id'] : null;
+
+        if (!$accountId) {
+            $this->logger->warning(
+                'OutlookCalendar: Refreshed access token not stored - no account id in provider calendar data'
+            );
+            return;
+        }
+
+        try {
+            $this->providerRepository->updateOutlookCalendarAccountToken(
+                $accountId,
+                json_encode($newAccessToken)
+            );
+        } catch (\Exception $e) {
+            // The refreshed token is usable for this request even when it cannot be stored,
+            // so a failed write must not break the sync that triggered it.
+            $this->logger->error(
+                'OutlookCalendar: Failed to store refreshed access token',
+                [
+                    'exception' => $e,
+                    'accountId' => $accountId,
+                ]
+            );
+        }
     }
 
     /**
@@ -213,19 +242,32 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
         $ch = curl_init($endpoint);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'Content-Length: ' . strlen(json_encode(['refresh_token' => $refreshToken])),
-        ]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(
+            [
+                'Content-Type: application/json',
+                'Content-Length: ' . strlen(json_encode(['refresh_token' => $refreshToken])),
+            ],
+            $this->connectService->getSiteHeaders(AMELIA_MIDDLEWARE_URL)
+        ));
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['refresh_token' => $refreshToken]));
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
+        if ($httpCode === 401) {
+            $this->connectService->forgetSite(AMELIA_MIDDLEWARE_URL);
+        }
+
         if ($response) {
             $responseData = json_decode($response, true);
             $result = $responseData['result'] ?? null;
             if (isset($result['access_token'])) {
+                // Microsoft rotates the refresh token on every refresh, but does not always return
+                // a new one - keep the current one so the stored token stays refreshable.
+                if (empty($result['refresh_token'])) {
+                    $result['refresh_token'] = $refreshToken;
+                }
+
                 $result['created'] = time();
                 return $result;
             }
@@ -244,6 +286,16 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
 
             return null;
         }
+
+        // Without this the reason for the failure (expired refresh token, revoked consent, ...) is lost.
+        $this->logger->error(
+            'OutlookCalendar: Token refresh request did not return an access token',
+            [
+                'httpCode' => curl_getinfo($ch, CURLINFO_HTTP_CODE),
+                'curlError' => curl_error($ch) ?: null,
+                'response' => is_string($response) ? mb_substr($response, 0, 1000) : null,
+            ]
+        );
 
         return null;
     }
@@ -479,10 +531,30 @@ class OutlookCalendarMiddlewareService extends AbstractOutlookCalendarMiddleware
     public function getCalendarListsForAccounts(array $accounts): array
     {
         foreach ($accounts as &$account) {
-            if (isset($account['token']) && $account['token']) {
-                $account['calendarList'] = $this->getCalendarList(['token' => $account['token']]);
-            } else {
-                $account['calendarList'] = [];
+            $account['calendarList'] = [];
+
+            if (empty($account['token'])) {
+                continue;
+            }
+
+            try {
+                // The id is required so an expired token can be refreshed and stored for this account.
+                $account['calendarList'] = $this->getCalendarList(
+                    [
+                        'id'    => $account['id'] ?? null,
+                        'token' => $account['token'],
+                    ]
+                );
+            } catch (\Exception $e) {
+                // One unusable account must not blank the calendar lists of the remaining ones,
+                // nor fail the request that asked for them (AMR-2563).
+                $this->logger->error(
+                    'OutlookCalendar: Failed to fetch calendar list for account',
+                    [
+                        'exception' => $e,
+                        'accountId' => $account['id'] ?? null,
+                    ]
+                );
             }
         }
 

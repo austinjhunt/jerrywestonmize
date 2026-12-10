@@ -2,6 +2,10 @@
 
 namespace ExtendBuilder;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_theme_support( 'customize-selective-refresh-widgets' );
 
 add_shortcode( 'colibri_widget_area', '\ExtendBuilder\colibri_print_widget_area' );

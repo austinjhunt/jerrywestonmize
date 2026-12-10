@@ -4,6 +4,10 @@ namespace ExtendBuilder;
 
 use ColibriWP\PageBuilder\Utils\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $colibri_cached_posts_data;
 $colibri_cached_posts_data = array();
 
@@ -51,7 +55,12 @@ function maybe_deduplicate_post($post_id) {
                 'post_type' => array('page'),
                 'lang'           => '',
                 'post_status' => 'any',
-                'post__not_in' => array($post_id),
+                // Two ids are enough to know if a page other than $post_id
+                // shares the json; filtered below instead of post__not_in.
+                'fields' => 'ids',
+                'posts_per_page' => 2,
+                'no_found_rows' => true,
+                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the json id is only stored inside this meta.
                 'meta_query' => array(
                     array(
                         'key'     => 'extend_builder',
@@ -62,7 +71,7 @@ function maybe_deduplicate_post($post_id) {
             )
         );
 
-        if ($query->post_count > 0) {
+        if (count(array_diff(array_map('intval', $query->posts), array((int) $post_id))) > 0) {
             $partial_json = $post_data->get_data('json');
             $json = json_decode( $partial_json, true );
             array_set_value($json, 'unlinkPage', $post_json_id);

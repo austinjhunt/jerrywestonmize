@@ -30,8 +30,18 @@ class DepositApplicationService extends AbstractDepositApplicationService
             return $paymentAmount;
         }
 
-        if ($bookable->getDepositPayment()->getValue() !== DepositType::DISABLED) {
-            switch ($bookable->getDepositPayment()->getValue()) {
+        $depositType = $bookable->getDepositPayment() ?
+            $bookable->getDepositPayment()->getValue() : DepositType::DISABLED;
+
+        // A deposit of 0 means there is nothing to prepay, so nothing is due now - the rest of the
+        // amount is paid later. A bookable without a deposit type is not a deposit booking at all,
+        // so its full amount stays due
+        if (!$bookable->getDeposit() || !(float)$bookable->getDeposit()->getValue()) {
+            return $depositType === DepositType::DISABLED ? $paymentAmount : 0;
+        }
+
+        if ($depositType !== DepositType::DISABLED) {
+            switch ($depositType) {
                 case DepositType::FIXED:
                     if ($bookable->getDepositPerPerson() && $bookable->getDepositPerPerson()->getValue()) {
                         if ($paymentAmount > $persons * $bookable->getDeposit()->getValue()) {

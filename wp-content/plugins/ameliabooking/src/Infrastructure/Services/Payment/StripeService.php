@@ -7,16 +7,20 @@
 
 namespace AmeliaBooking\Infrastructure\Services\Payment;
 
+use AmeliaBooking\Application\Services\Payment\StripeEmployeeConnectGate;
 use AmeliaBooking\Domain\Collection\Collection;
 use AmeliaBooking\Domain\Common\Exceptions\InvalidArgumentException;
 use AmeliaBooking\Domain\Entity\Stripe\StripeConnect;
 use AmeliaBooking\Domain\Factory\Stripe\StripeFactory;
+use AmeliaBooking\Domain\Services\Logger\LoggerInterface;
 use AmeliaBooking\Domain\Services\Payment\AbstractPaymentService;
 use AmeliaBooking\Domain\Services\Payment\PaymentServiceInterface;
+use AmeliaBooking\Domain\Services\Settings\SettingsService;
 use AmeliaBooking\Domain\ValueObjects\Number\Float\Price;
 use AmeliaBooking\Domain\ValueObjects\String\Name;
 use AmeliaBooking\Domain\ValueObjects\String\Token;
 use AmeliaBooking\Infrastructure\Repository\User\CustomerRepository;
+use AmeliaBooking\Infrastructure\Services\Middleware\MiddlewareConnectService;
 use AmeliaVendor\Stripe\Customer;
 use AmeliaVendor\Stripe\ErrorObject;
 use AmeliaVendor\Stripe\Exception\ApiErrorException;
@@ -53,6 +57,151 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
     ];
 
     /**
+     * @var StripeMiddlewareService
+     */
+    private $middlewareService;
+
+    /**
+     * @param SettingsService          $settingsService
+     * @param CurrencyService          $currencyService
+     * @param LoggerInterface          $logger
+     * @param MiddlewareConnectService $connectService
+     */
+    public function __construct(
+        SettingsService $settingsService,
+        CurrencyService $currencyService,
+        LoggerInterface $logger,
+        MiddlewareConnectService $connectService
+    ) {
+        parent::__construct($settingsService, $currencyService, $logger);
+        $this->middlewareService = new StripeMiddlewareService($logger, $connectService);
+    }
+
+    /**
+     * @return string
+     */
+    public function getSecretKey(): string
+    {
+        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
+
+        if (!empty($stripeSettings['accessToken']['access_token'])) {
+            $accessToken = $this->middlewareService->getAccessToken($stripeSettings['accessToken']);
+
+            if ($accessToken === null) {
+                throw new AuthenticationException(
+                    'Unable to decrypt the Stripe Connect access token. Reconnect Stripe in payment settings.'
+                );
+            }
+
+            return $accessToken;
+        }
+
+        return $stripeSettings['testMode'] === true ?
+            $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey'];
+    }
+
+    /**
+     * @return string
+     */
+    public function getPublishableKey(): string
+    {
+        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
+
+        if (!empty($stripeSettings['accessToken']['stripe_publishable_key'])) {
+            return (string)$stripeSettings['accessToken']['stripe_publishable_key'];
+        }
+
+        return (string)($stripeSettings['testMode'] === true ?
+            $stripeSettings['testPublishableKey'] : $stripeSettings['livePublishableKey']);
+    }
+
+    /**
+     * @param bool|null $testMode
+     *
+     * @return string
+     */
+    public function getAuthUrl(?bool $testMode = null): string
+    {
+        if ($testMode === null) {
+            $testMode = !empty($this->settingsService->getCategorySettings('payments')['stripe']['testMode']);
+        }
+
+        return $this->middlewareService->getStartUrl($testMode);
+    }
+
+    /**
+     * @param array<string, mixed>|null $token
+     * @param bool                      $testMode
+     */
+    public function connect(?array $token, bool $testMode): bool
+    {
+        $connection = StripeMiddlewareService::parseConnection($token);
+
+        if ($connection === null) {
+            return false;
+        }
+
+        if ($connection['livemode'] === $testMode || $this->middlewareService->getAccessToken($connection) === null) {
+            $this->middlewareService->disconnect($connection);
+
+            return false;
+        }
+
+        $stripeSettings = $this->getStripeSettingsForPersist();
+
+        $stripeSettings['accessToken']        = $connection;
+        $stripeSettings['enabled']            = true;
+        $stripeSettings['testMode']           = $testMode;
+        $stripeSettings['livePublishableKey'] = '';
+        $stripeSettings['liveSecretKey']      = '';
+        $stripeSettings['testPublishableKey'] = '';
+        $stripeSettings['testSecretKey']      = '';
+
+        $this->settingsService->setSetting('payments', 'stripe', $stripeSettings);
+
+        return true;
+    }
+
+    /**
+     * @return int
+     */
+    public function disconnectAccount(): int
+    {
+        $stripeSettings = $this->getStripeSettingsForPersist();
+        $result         = PaymentConnectMiddlewareService::DISCONNECTED;
+
+        if (!empty($stripeSettings['accessToken']['access_token'])) {
+            $result = $this->middlewareService->disconnect($stripeSettings['accessToken']);
+
+            if ($result === PaymentConnectMiddlewareService::FAILED) {
+                return $result;
+            }
+        }
+
+        $stripeSettings['accessToken'] = null;
+        $this->settingsService->setSetting('payments', 'stripe', $stripeSettings);
+
+        return $result;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getStripeSettingsForPersist(): array
+    {
+        $persisted = $this->settingsService->getPersistedCategorySetting('payments', 'stripe');
+
+        if ($persisted !== null) {
+            return $persisted;
+        }
+
+        $payments = $this->settingsService->getCategorySettings('payments');
+        $stripe   = is_array($payments) ? ($payments['stripe'] ?? null) : null;
+
+        return is_array($stripe) ? $stripe : [];
+    }
+
+    /**
      * @param array $data
      * @param array $transfers
      *
@@ -64,9 +213,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
         try {
             $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
-            Stripe::setApiKey(
-                $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
-            );
+            Stripe::setApiKey($this->getSecretKey());
 
             $stripeConnectSettings = $stripeSettings['connect'];
 
@@ -140,11 +287,8 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
                     $stripeData['metadata'] = $data['metaData'];
                 }
 
-                // begin mods with fallback values
                 if ($data['description']) {
                     $stripeData['description'] = $data['description'];
-                } else if (!empty($data['metaData']['Customer Name'])) {
-                    $stripeData['description'] = 'Payment for ' . $data['metaData']['Customer Name'] . ' - ' . $data['metaData']['Customer Email'] . ' - ' . $data['metaData']['Service'] . '';
                 }
 
                 $customerId = $this->createCustomer($data, $additionalStripeData);
@@ -155,10 +299,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
 
                 if (!empty($data['customerData']) && !empty($data['customerData']['email'])) {
                     $stripeData['receipt_email'] = $data['customerData']['email'];
-                } else if (!empty($data['metaData']['Customer Email'])) {
-                    $stripeData['receipt_email'] = $data['metaData']['Customer Email'];
                 }
-                // end mods with fallback values
 
                 $stripeData = apply_filters(
                     'amelia_before_stripe_payment',
@@ -268,7 +409,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
             $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
             $stripe = new StripeClient(
-                $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+                $this->getSecretKey()
             );
 
             $additionalStripeData = [];
@@ -416,7 +557,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
         try {
             $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
-            $secretKey = $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey'];
+            $secretKey = $this->getSecretKey();
 
             $stripe = new StripeClient($secretKey);
 
@@ -486,11 +627,11 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      *
      * @return array
      */
-    public function getPaymentIntent($sessionId, $method, $accountId)
+    public function getPaymentIntent($sessionId, $method, $accountId): ?array
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
-        $secretKey = $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey'];
+        $secretKey = $this->getSecretKey();
 
         $stripe = new StripeClient($secretKey);
 
@@ -517,11 +658,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      */
     public function getCheckoutSessionIdByPaymentIntent(string $paymentIntentId, ?string $accountId): ?string
     {
-        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
-
-        $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
-        );
+        $stripe = new StripeClient($this->getSecretKey());
 
         $sessions = $stripe->checkout->sessions->all(
             ['payment_intent' => $paymentIntentId, 'limit' => 1],
@@ -542,7 +679,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
-        $secretKey = $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey'];
+        $secretKey = $this->getSecretKey();
 
         $stripe = new StripeClient($secretKey);
 
@@ -628,7 +765,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
         $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $stripeConnectSettings = $stripeSettings['connect'];
@@ -784,12 +921,12 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      * @return array{status: string, message: string|null}
      * @throws ApiErrorException
      */
-    public function completePaymentIntent($paymentIntentId, &$transfers)
+    public function completePaymentIntent($paymentIntentId, &$transfers): array
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
         $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $additionalStripeData = [];
@@ -837,7 +974,16 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
                             $transferData['transfer_group'] = $transfers['transferGroup'];
                         }
 
-                        $transfer = $stripe->transfers->create($transferData);
+                        // The browser, each webhook endpoint and the reconciliation cron can all complete
+                        // the same PaymentIntent, so one key per payment and account makes them share a
+                        // single transfer instead of each paying the account again. While another request
+                        // holds the key Stripe answers 409, and the retries wait for that request's transfer.
+                        $idempotencyKey = 'amelia-transfer-' . $paymentIntentId . '-' . $accountId . '-' . $paymentId;
+
+                        $transfer = $stripe->transfers->create(
+                            $transferData,
+                            ['idempotency_key' => $idempotencyKey, 'max_network_retries' => 3]
+                        );
 
                         $transfers['accounts'][$accountId][$paymentId]['transferId'] = $transfer->id;
                         $transfers['accounts'][$accountId][$paymentId]['transferStatus'] = 'succeeded';
@@ -888,10 +1034,8 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
             return $empty;
         }
 
-        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
-
         $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $connectAccountId = !empty($transfers['method']) && !empty($transfers['accounts']) &&
@@ -941,20 +1085,39 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      */
     public function capturePaymentIntent($paymentIntentId, &$transfers): array
     {
-        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
-
         $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
-        $stripe->paymentIntents->capture(
-            $paymentIntentId,
-            [],
-            !empty($transfers['method']) && !empty($transfers['accounts']) &&
+        $additionalStripeData = !empty($transfers['method']) && !empty($transfers['accounts']) &&
             $transfers['method'] === 'direct' && count($transfers['accounts']) === 1
-                ? ['stripe_account' => array_keys($transfers['accounts'])[0]] : []
-        );
+                ? ['stripe_account' => array_keys($transfers['accounts'])[0]] : [];
 
+        try {
+            $stripe->paymentIntents->capture($paymentIntentId, [], $additionalStripeData);
+        } catch (InvalidRequestException $e) {
+            // The browser and each webhook endpoint can capture the same PaymentIntent at the same time.
+            // Stripe accepts the first capture and refuses the others as payment_intent_unexpected_state,
+            // or lock_timeout while the first is still running. The intent is read back to tell such a
+            // refusal apart from a capture that failed.
+            if (!in_array($e->getStripeCode(), ['payment_intent_unexpected_state', 'lock_timeout'], true)) {
+                throw $e;
+            }
+
+            $paymentIntent = $stripe->paymentIntents->retrieve($paymentIntentId, [], $additionalStripeData);
+
+            if ($paymentIntent->status !== 'succeeded') {
+                throw $e;
+            }
+
+            $this->logger->info(
+                'Amelia Stripe: PaymentIntent was already captured by a concurrent finalization',
+                ['paymentIntentId' => $paymentIntentId]
+            );
+        }
+
+        // Also when another request captured the funds: the Connect transfers are idempotent, so this gets
+        // back the ones that request created and creates any it did not get to before it failed.
         return $this->completePaymentIntent($paymentIntentId, $transfers);
     }
 
@@ -990,7 +1153,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      *
      * @return string|null
      */
-    public function cancelPaymentIntent($paymentIntentId, $transfers = [])
+    public function cancelPaymentIntent($paymentIntentId, $transfers = []): ?string
     {
         if (empty($paymentIntentId)) {
             return null;
@@ -999,7 +1162,7 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
         $stripe = new StripeClient(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $additionalStripeData = [];
@@ -1045,12 +1208,14 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      * @return array
      * @throws ApiErrorException
      */
-    public function onBoardProvider($providerEmail, $providerStripeConnectId, $returnUrl, $accountType)
+    public function onBoardProvider($providerEmail, $providerStripeConnectId, $returnUrl, $accountType): array
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
+        StripeEmployeeConnectGate::assertEmployeeConnectPlatformApisAllowed($stripeSettings);
+
         Stripe::setApiKey(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         if (!$providerStripeConnectId) {
@@ -1091,12 +1256,14 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      * @return Account
      * @throws Exception
      */
-    public function getAccount($stripeId)
+    public function getAccount($stripeId): Account
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
+        StripeEmployeeConnectGate::assertEmployeeConnectPlatformApisAllowed($stripeSettings);
+
         Stripe::setApiKey(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         return Account::retrieve($stripeId);
@@ -1109,8 +1276,10 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
+        StripeEmployeeConnectGate::assertEmployeeConnectPlatformApisAllowed($stripeSettings);
+
         Stripe::setApiKey(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $accounts = Account::all(['limit' => 100]);
@@ -1157,11 +1326,13 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
     /**
      * @throws ApiErrorException
      */
-    public function getExpressAccountLink($id)
+    public function getExpressAccountLink($id): ?string
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
-        $secretKey = $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey'];
+        StripeEmployeeConnectGate::assertEmployeeConnectPlatformApisAllowed($stripeSettings);
+
+        $secretKey = $this->getSecretKey();
 
         $stripe = new StripeClient($secretKey);
 
@@ -1177,12 +1348,12 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
      * @return string|null
      * @throws Exception
      */
-    private function createCustomer($data, $additionalStripeData)
+    private function createCustomer($data, $additionalStripeData): ?string
     {
         $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
 
         Stripe::setApiKey(
-            $stripeSettings['testMode'] === true ? $stripeSettings['testSecretKey'] : $stripeSettings['liveSecretKey']
+            $this->getSecretKey()
         );
 
         $customerId = $data['customerId'];
@@ -1305,6 +1476,85 @@ class StripeService extends AbstractPaymentService implements PaymentServiceInte
         }
 
         return $existingStripeConnects->toArray();
+    }
+
+    /**
+     * Copies the billing name and address the customer entered at checkout onto their Stripe customer.
+     *
+     * The customer is created together with the PaymentIntent, before the payment form is shown, so the
+     * address can only reach Stripe on the PaymentMethod; this carries it over once the payment went through.
+     * A failure is logged and swallowed: the booking is paid, and a missing address must not fail it.
+     *
+     * @param string $paymentIntentId
+     * @param array  $transfers
+     *
+     * @return void
+     */
+    public function syncCustomerBillingDetails(string $paymentIntentId, array $transfers = []): void
+    {
+        $stripeSettings = $this->settingsService->getSetting('payments', 'stripe');
+
+        if (empty($stripeSettings['address'])) {
+            return;
+        }
+
+        $additionalStripeData = !empty($transfers['method']) && !empty($transfers['accounts']) &&
+            $transfers['method'] === 'direct' && count($transfers['accounts']) === 1
+                ? ['stripe_account' => array_keys($transfers['accounts'])[0]] : [];
+
+        try {
+            $stripe = new StripeClient($this->getSecretKey());
+
+            $paymentIntent = $stripe->paymentIntents->retrieve(
+                $paymentIntentId,
+                ['expand' => ['payment_method']],
+                $additionalStripeData
+            );
+
+            $customerId = $paymentIntent->customer instanceof Customer
+                ? $paymentIntent->customer->id
+                : $paymentIntent->customer;
+
+            $paymentMethod = $paymentIntent->payment_method;
+
+            // Wallets can return a partial address (country and postal code only), which must not replace a
+            // complete one the customer saved with an earlier booking.
+            if (
+                empty($customerId) ||
+                !($paymentMethod instanceof PaymentMethod) ||
+                empty($paymentMethod->billing_details->address->line1)
+            ) {
+                return;
+            }
+
+            $billingDetails = $paymentMethod->billing_details;
+
+            $customerData = [
+                'address' => [
+                    'line1'       => $billingDetails->address->line1,
+                    'line2'       => (string)$billingDetails->address->line2,
+                    'city'        => (string)$billingDetails->address->city,
+                    'state'       => (string)$billingDetails->address->state,
+                    'postal_code' => (string)$billingDetails->address->postal_code,
+                    'country'     => (string)$billingDetails->address->country,
+                ],
+            ];
+
+            if (!empty($billingDetails->name)) {
+                $customerData['name'] = $billingDetails->name;
+            }
+
+            $stripe->customers->update($customerId, $customerData, $additionalStripeData);
+        } catch (Exception $e) {
+            $this->logger->error(
+                'Stripe: failed to copy billing details to the customer',
+                [
+                    'paymentIntentId' => $paymentIntentId,
+                    'exception'       => $e,
+                    'gateway'         => 'stripe',
+                ]
+            );
+        }
     }
 
     /**
